@@ -1,0 +1,1886 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Publication-ready single cell plots in Python, built on matplotlib and bixverse.">
+      
+      
+      
+        <link rel="canonical" href="https://bixverse.github.io/bixverse-plots/plots/qc/">
+      
+      
+      
+      
+        <link rel="prev" href="../abundance/">
+      
+      
+        <link rel="next" href="../preprocessing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/profile/assets/bixverse-icon-light.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Quality control - bixverse-plots</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/assets/mkdocs/bixverse.css">
+    
+      <link rel="stylesheet" href="../../css/gallery.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="bixverse-plots" class="md-header__button md-logo" aria-label="bixverse-plots" data-md-component="logo">
+      
+  <img src="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/profile/assets/bixverse-icon-light.png" alt="bixverse-plots">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            bixverse-plots
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Quality control
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/bixverse/bixverse-plots" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    bixverse/bixverse-plots
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Gallery
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../learn/first_plot/" class="md-tabs__link">
+          
+  
+  Learn
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../embeddings/" class="md-tabs__link">
+          
+  
+  Plots
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../panels/" class="md-tabs__link">
+        
+  
+  Panels and saving
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../data/" class="md-tabs__link">
+        
+  
+  Data
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="bixverse-plots" class="md-nav__button md-logo" aria-label="bixverse-plots" data-md-component="logo">
+      
+  <img src="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/profile/assets/bixverse-icon-light.png" alt="bixverse-plots">
+
+    </a>
+    bixverse-plots
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bixverse/bixverse-plots" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    bixverse/bixverse-plots
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gallery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Learn
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Learn
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/first_plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Your first plot
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/whole_analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A whole analysis in figures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/which_plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Which plot do I need?
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/how_it_works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How every plot works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/statistics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  p-values on a plot
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Plots
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Plots
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../embeddings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Embeddings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../expression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Expression
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distributions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Distributions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../differential/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Differential expression
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../activity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Transcription factors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../abundance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Abundance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality control
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality control
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#density_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Density by sample
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#joint_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Counts and genes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mito_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mitochondrial share
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raincloud_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cutoffs on any distribution
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preprocessing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variable genes and PCA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ATAC
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trajectories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../programmes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gene programmes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metacells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metacells
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../panels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Panels and saving
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#density_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Density by sample
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#joint_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Counts and genes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mito_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mitochondrial share
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raincloud_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cutoffs on any distribution
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/bixverse/bixverse-plots/edit/main/docs/plots/qc.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<h1 id="quality-control">Quality control<a class="headerlink" href="#quality-control" title="Permanent link">&para;</a></h1>
+<p>Which cells are broken, empty or two at once? Look at each sample by itself, because samples
+differ in how deeply they were sequenced.</p>
+<div class="thumbs">
+<ul>
+<li><a href="#density_plot"><img alt="" src="../../img/thumb/density_plot.svg" /> Density by sample</a></li>
+<li><a href="#joint_plot"><img alt="" src="../../img/thumb/joint_plot.svg" /> Counts and genes</a></li>
+<li><a href="#mito_plot"><img alt="" src="../../img/thumb/mito_plot.svg" /> Mitochondrial share</a></li>
+</ul>
+</div>
+<details>
+<summary>The data on this page</summary>
+<p>Blood cells of eight donors, untreated and treated with interferon beta. <code>data.py</code> is on the
+<a href="../../data/">Data</a> page. Run this block once, then the others from top to bottom.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bixverse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">bixverse_plots</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">data</span><span class="w"> </span><span class="kn">import</span> <span class="n">kang</span><span class="p">,</span> <span class="n">pbmc_mito</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">kang</span><span class="p">()</span>
+<span class="n">sc</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">sc</span>  <span class="c1"># the bixverse object, 24,673 cells</span>
+
+<span class="c1"># the cells of two donors: four samples</span>
+<span class="n">names</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"101 ctrl"</span><span class="p">,</span>
+    <span class="s2">"101 stim"</span><span class="p">,</span>
+    <span class="s2">"107 ctrl"</span><span class="p">,</span>
+    <span class="s2">"107 stim"</span><span class="p">,</span>
+<span class="p">]</span>
+<span class="n">four</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+    <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="c1"># other blood cells, with mitochondrial genes</span>
+<span class="n">pbmc</span> <span class="o">=</span> <span class="n">pbmc_mito</span><span class="p">()</span>
+</code></pre></div>
+</details>
+<p>In <code>obs</code>, <code>nnz</code> is the number of genes found in a cell and <code>lib_size</code> its number of counts.
+bixverse writes both while loading.</p>
+<h2 id="density_plot">Density by sample<a class="headerlink" href="#density_plot" title="Permanent link">&para;</a></h2>
+<p>Do the samples look alike, and which cells lie far from the rest?</p>
+<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">density_plot</span><span class="p">(</span><span class="n">four</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_density.png"><img alt="Genes per cell in four samples, with cutoffs" height="320" src="../../img/basic_density.png" width="490" /></a></p>
+<h3 id="how-to-read-it">How to read it<a class="headerlink" href="#how-to-read-it" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Each hill is a sample. It is high where many cells are. Every hill has the same height, so
+  read the number of cells from the column on the right.</li>
+<li>The white line is the median cell.</li>
+<li>The tall red lines are the cutoffs of that sample. They stand three median absolute
+  deviations (MAD) from the median. The MAD is like a standard deviation that a few extreme
+  cells cannot move.</li>
+<li>Each short red dash below a hill is one cell beyond a cutoff. The red column counts them.</li>
+<li>The x axis is logarithmic.</li>
+</ul>
+<p>These four samples are fine: their hills lie above each other, and at most six cells are
+flagged. A second hump on the right is usual in blood, since monocytes have more genes than
+T cells.</p>
+<p>Nothing is removed. The plot shows what would be.</p>
+<h3 id="go-further">Go further<a class="headerlink" href="#go-further" title="Permanent link">&para;</a></h3>
+<h4 id="stricter-cutoffs-one-side-only">Stricter cutoffs, one side only<a class="headerlink" href="#stricter-cutoffs-one-side-only" title="Permanent link">&para;</a></h4>
+<p><code>threshold</code> is the number of MADs, and <code>direction="below"</code> flags only cells with too few
+genes.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">density_plot</span><span class="p">(</span>
+    <span class="n">four</span><span class="p">,</span>
+    <span class="s2">"sample"</span><span class="p">,</span>
+    <span class="s2">"nnz"</span><span class="p">,</span>
+    <span class="n">threshold</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="n">direction</span><span class="o">=</span><span class="s2">"below"</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/density_below.png"><img alt="The same samples with one stricter cutoff on the left" height="320" src="../../img/density_below.png" width="490" /></a></p>
+<p>The name of 101 ctrl is now red. That is a check of the samples, not the cells: its median,
+534 genes, lies more than two MADs below the others, which have 541 to 546. Among only four
+samples that happens easily, and the hills show that nothing is wrong.</p>
+<details class="info">
+<summary>All arguments of <code>density_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>The density of a QC metric in every sample, with the cutoffs.</p>
+<p>One ridge per sample, each scaled to its own peak, with a white line at the
+median; a sample of fewer than ten cells has a line per cell instead, the
+median's taller. Red upright lines are the sample's cutoffs, red dashes under
+a ridge are its flagged cells and dashed lines are hard cutoffs. A sample whose
+median <code>bixverse</code> calls an outlier among the samples has its name in bold
+red. A density is of at most 5,000 cells drawn at random. A metric named
+<code>log10_...</code>, or shown on a log scale, gets ticks in counts.</p>
+<p>A CellQc brings the calls and cutoffs that were made with it. For a table
+<code>bixverse.qc.run_cell_qc</code> makes them here, on the scale that is drawn, and
+nothing is filtered by them.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse.qc.CellQc">CellQc</span> | <span title="bixverse_plots.look.Cells">Cells</span></code>)
+          –
+          <div class="doc-md-description">
+            <p><code>bixverse.qc.run_cell_qc</code> result, run with <code>groups</code> set to the
+sample. Or the object, or its <code>obs</code> table; an Enum sample column
+sets the order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>grouping_column</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Table only: the sample column.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>variable</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The metric to draw. A CellQc defaults to all, side by side.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>direction</code></b>
+              (<code><span title="bixverse_plots.qc.Direction">Direction</span></code>, default:
+                  <code>&#39;twosided&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Table only: which tail(s) are flagged.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>threshold</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span></code>, default:
+                  <code>3.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Table only: MADs from the median.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>log_scale</code></b>
+              (<code><span title="bool">bool</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Draw log10 of the values; a table is then called on it too, so
+a zero is below every cutoff. <code>None</code> does for a table, unless the
+column name starts with <code>log10</code>, and not for a CellQc.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>metric_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Metric name to axis label.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colours</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour per sample. Left out, all are one grey.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.ndarray">ndarray</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>variable</code> is not a metric, a table comes without
+<code>grouping_column</code> and <code>variable</code>, <code>colours</code> misses a sample, the
+metric has no value that can be drawn, or a table on a log scale has
+a negative value or a sample that is half zeros.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">density_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">,</span> <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"nnz"</span><span class="p">:</span> <span class="s2">"Genes per cell"</span><span class="p">})</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="joint_plot">Counts and genes<a class="headerlink" href="#joint_plot" title="Permanent link">&para;</a></h2>
+<p>Do cells with more counts also have more genes? They should. Like <code>FeatureScatter(object,
+"nCount_RNA", "nFeature_RNA")</code> in Seurat.</p>
+<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">joint_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_joint.png"><img alt="Genes against counts per cell in hexagons" height="364" src="../../img/basic_joint.png" width="420" /></a></p>
+<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>To the right are cells with more counts, upwards cells with more genes. Both axes are
+  logarithmic. UMIs are the counts: each one stands for one RNA molecule.</li>
+<li>Cells are counted in small hexagons. Yellow hexagons hold more than 100 cells, dark ones a
+  few.</li>
+<li>The grey hills at the edges show each of the two numbers by itself.</li>
+<li>Healthy cells lie on one band from the bottom left to the top right.</li>
+</ul>
+<p>Below the band is a second, small cloud: many counts, but fewer than 200 genes. 110 of these
+111 cells have haemoglobin (<em>HBB</em>). They are red blood cells, which make little else.</p>
+<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
+<h4 id="show-the-flagged-cells">Show the flagged cells<a class="headerlink" href="#show-the-flagged-cells" title="Permanent link">&para;</a></h4>
+<p>Give the plot the result of <code>bv.qc.run_cell_qc</code>, here run on all 16 samples. Hexagons in
+which most cells are flagged get a red outline.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">joint_plot</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">qc</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/joint_qc.png"><img alt="The same plot with flagged hexagons outlined in red" height="364" src="../../img/joint_qc.png" width="420" /></a></p>
+<p>The check catches the red blood cells and the cells with the most counts.</p>
+<details class="info">
+<summary>All arguments of <code>joint_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Genes against counts per cell, both on a log scale.</p>
+<p>With a CellQc a hexagon in which most cells are flagged, by any of its
+metrics, is outlined in red, and the flagged cells are counted.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse.qc.CellQc">CellQc</span> | <span title="bixverse_plots.look.Cells">Cells</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, its <code>obs</code> table, or a <code>bixverse.qc.run_cell_qc</code> result.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>library_size</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The column or metric on the x axis, the counts per cell.
+Defaults to <code>lib_size</code>, for a CellQc <code>log10_lib_size</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>nb_features</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The column or metric on the y axis, the genes per cell.
+Defaults to <code>nnz</code>, for a CellQc <code>log10_nnz</code>. A CellQc metric named
+<code>log10_...</code> is shown in counts.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>cmap</code></b>
+              (<code><span title="bixverse_plots.look.Scale">Scale</span></code>, default:
+                  <code>&#39;viridis&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour scale of the number of cells.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>x_label</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>x-axis label.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>y_label</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>y-axis label.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ax</code></b>
+              (<code><span title="matplotlib.axes.Axes">Axes</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Your own axes, to draw on at once. Make and save the figure inside
+<code>plt.style.context("bixverse_plots.nature")</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="matplotlib.axes.Axes">Axes</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a column is missing or a value is not positive.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">joint_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="mito_plot">Mitochondrial share<a class="headerlink" href="#mito_plot" title="Permanent link">&para;</a></h2>
+<p>Which cells are dying? A broken cell loses its RNA, but not its mitochondria, so the share
+of mitochondrial counts goes up while the number of genes goes down.</p>
+<p>The data above has no mitochondrial genes. These are blood cells from 10x Genomics, before
+any quality filter.</p>
+<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">two</span> <span class="o">=</span> <span class="n">pbmc</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+    <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"Multiome 3k"</span>
+<span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span><span class="n">two</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_mito.png"><img alt="Mitochondrial share against genes per cell in two samples" height="274" src="../../img/basic_mito.png" width="520" /></a></p>
+<p>The share is in the column <code>mito</code>, where <code>bv.qc.gene_set_proportions(sc, {"mito":
+mito_genes})</code> writes it.</p>
+<h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>To the right are cells with more genes, upwards cells with a larger mitochondrial share.</li>
+<li>The dashed line is the cutoff of that sample, three MADs above its median. The hexagons
+  above it are red, and the grey line under the name counts the cells: 92 of 2,700 above
+  4.4%.</li>
+<li>Dying cells are at the top left: few genes, large share.</li>
+<li>The other colours say how many cells are in a hexagon.</li>
+<li>The bars at the right count the cells along the share.</li>
+<li>The steps of the axis get narrower upwards, a square root scale. It gives the low values,
+  where most cells are, more room.</li>
+</ul>
+<h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
+<h4 id="a-sample-that-is-different">A sample that is different<a class="headerlink" href="#a-sample-that-is-different" title="Permanent link">&para;</a></h4>
+<p>Each sample gets its own cutoff. The third one holds nuclei, prepared in another way, and
+here it has a much larger share than the other two. Their cutoff would throw most of it
+away.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span><span class="n">pbmc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/mito.png"><img alt="Three samples, each with its own cutoff" height="246" src="../../img/mito.png" width="700" /></a></p>
+<h4 id="one-cutoff-for-all">One cutoff for all<a class="headerlink" href="#one-cutoff-for-all" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span>
+    <span class="n">two</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="n">hard_threshold</span><span class="o">=</span><span class="mf">0.05</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/mito_hard.png"><img alt="Two samples with the same cutoff at 5%" height="274" src="../../img/mito_hard.png" width="520" /></a></p>
+<details class="info">
+<summary>All arguments of <code>mito_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Mitochondrial share against genes per cell, one panel per sample.</p>
+<p>Dying cells sit at the top left: few genes, and much of what is left is
+mitochondrial. The dashed line is the sample's upper cutoff, and the hexagons
+in which most cells are above it are red. The bars at the right count the
+cells along the share. The share is on a square root scale, which gives the
+low values, where most cells are, more room.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse.qc.CellQc">CellQc</span> | <span title="bixverse_plots.look.Cells">Cells</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, its <code>obs</code> table, or a <code>bixverse.qc.run_cell_qc</code> result with
+the share and the genes per cell among its metrics.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>grouping_column</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Table only: the sample column. An Enum sets the order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>variable</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;mito&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The share, as <code>bixverse.qc.gene_set_proportions</code> writes it, from
+0 to 1, or a percentage. Values that never pass 1 are taken as shares.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>nb_features</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The genes per cell. Defaults to <code>nnz</code>, for a CellQc
+<code>log10_nnz</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>threshold</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span></code>, default:
+                  <code>3.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Table only: MADs above the median of a sample.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>hard_threshold</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Table only: one cutoff for all samples in place of the
+MADs, on the scale of <code>variable</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>cmap</code></b>
+              (<code><span title="bixverse_plots.look.Scale">Scale</span></code>, default:
+                  <code>&#39;viridis&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour scale of the number of cells.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>metric_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Column or metric to axis label.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.ndarray">ndarray</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a column or metric is missing, or no cell has genes.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">bv</span><span class="o">.</span><span class="n">qc</span><span class="o">.</span><span class="n">gene_set_proportions</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="p">{</span><span class="s2">"mito"</span><span class="p">:</span> <span class="n">mito_genes</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mito_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mito_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="n">hard_threshold</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="raincloud_plot">Cutoffs on any distribution<a class="headerlink" href="#raincloud_plot" title="Permanent link">&para;</a></h2>
+<p>The violin, the box plot, the violin with a box and the raincloud all take the result of
+<code>bv.qc.run_cell_qc</code>. They then draw the cutoffs as dashed red lines and count the flagged
+cells in red.</p>
+<div class="highlight"><pre><span></span><code><span class="n">numbers</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"log10_lib_size"</span><span class="p">:</span> <span class="n">four</span><span class="p">[</span><span class="s2">"lib_size"</span><span class="p">]</span><span class="o">.</span><span class="n">log10</span><span class="p">(),</span>
+    <span class="s2">"log10_nnz"</span><span class="p">:</span> <span class="n">four</span><span class="p">[</span><span class="s2">"nnz"</span><span class="p">]</span><span class="o">.</span><span class="n">log10</span><span class="p">(),</span>
+<span class="p">}</span>
+<span class="n">qc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">qc</span><span class="o">.</span><span class="n">run_cell_qc</span><span class="p">(</span>
+    <span class="n">numbers</span><span class="p">,</span>
+    <span class="n">four</span><span class="p">[</span><span class="s2">"cell_idx"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+    <span class="n">groups</span><span class="o">=</span><span class="n">four</span><span class="p">[</span><span class="s2">"sample"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">(),</span>
+<span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">qc</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/raincloud_qc.png"><img alt="Rainclouds of counts and genes per cell with cutoffs" height="211" src="../../img/raincloud_qc.png" width="700" /></a></p>
+<p><code>groups</code> has to be the sample, not the cell type: cell types differ in how many genes they
+use. For one of the two numbers add <code>variable="log10_nnz"</code>.</p>
+<p><code>qc.combined</code> is <code>True</code> for each cell that is flagged by any number. To drop those cells,
+pass the others to the object:</p>
+<div class="highlight"><pre><span></span><code><span class="n">good</span> <span class="o">=</span> <span class="n">qc</span><span class="o">.</span><span class="n">cell_idx</span><span class="p">[</span><span class="o">~</span><span class="n">qc</span><span class="o">.</span><span class="n">combined</span><span class="p">]</span>
+</code></pre></div>
+<p><code>sc.set_cells_to_keep(good)</code> then keeps only these.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../abundance/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Abundance">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Abundance
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../preprocessing/" class="md-footer__link md-footer__link--next" aria-label="Next: Variable genes and PCA">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Variable genes and PCA
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.top","navigation.footer","content.code.copy","content.action.edit","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+    
+  </body>
+</html>

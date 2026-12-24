@@ -1,0 +1,2611 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Publication-ready single cell plots in Python, built on matplotlib and bixverse.">
+      
+      
+      
+        <link rel="canonical" href="https://bixverse.github.io/bixverse-plots/plots/distributions/">
+      
+      
+      
+      
+        <link rel="prev" href="../expression/">
+      
+      
+        <link rel="next" href="../differential/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/profile/assets/bixverse-icon-light.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Distributions - bixverse-plots</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/assets/mkdocs/bixverse.css">
+    
+      <link rel="stylesheet" href="../../css/gallery.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="bixverse-plots" class="md-header__button md-logo" aria-label="bixverse-plots" data-md-component="logo">
+      
+  <img src="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/profile/assets/bixverse-icon-light.png" alt="bixverse-plots">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            bixverse-plots
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Distributions
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/bixverse/bixverse-plots" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    bixverse/bixverse-plots
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Gallery
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../learn/first_plot/" class="md-tabs__link">
+          
+  
+  Learn
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../embeddings/" class="md-tabs__link">
+          
+  
+  Plots
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../panels/" class="md-tabs__link">
+        
+  
+  Panels and saving
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../data/" class="md-tabs__link">
+        
+  
+  Data
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="bixverse-plots" class="md-nav__button md-logo" aria-label="bixverse-plots" data-md-component="logo">
+      
+  <img src="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/profile/assets/bixverse-icon-light.png" alt="bixverse-plots">
+
+    </a>
+    bixverse-plots
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bixverse/bixverse-plots" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    bixverse/bixverse-plots
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gallery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Learn
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Learn
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/first_plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Your first plot
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/whole_analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A whole analysis in figures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/which_plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Which plot do I need?
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/how_it_works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How every plot works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/statistics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  p-values on a plot
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Plots
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Plots
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../embeddings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Embeddings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../expression/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Expression
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Distributions
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Distributions
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#violin_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Violin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#box_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Box plot
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#violin_box_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Violin and box
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raincloud_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raincloud
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statistical-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add p-values
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../differential/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Differential expression
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../activity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Transcription factors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../abundance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Abundance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality control
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preprocessing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variable genes and PCA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ATAC
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trajectories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../programmes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gene programmes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metacells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metacells
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../panels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Panels and saving
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#violin_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Violin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#box_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Box plot
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#violin_box_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Violin and box
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raincloud_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Raincloud
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statistical-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add p-values
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/bixverse/bixverse-plots/edit/main/docs/plots/distributions.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<h1 id="distributions">Distributions<a class="headerlink" href="#distributions" title="Permanent link">&para;</a></h1>
+<p>One number per cell, compared between groups: a gene, the counts, a score. Four plots take
+the same arguments, so change the name and the same data is drawn another way. All of them
+can write <a href="#statistical-tests">p-values</a>.</p>
+<div class="thumbs">
+<ul>
+<li><a href="#violin_plot"><img alt="" src="../../img/thumb/violin_plot.svg" /> Violin</a></li>
+<li><a href="#box_plot"><img alt="" src="../../img/thumb/box_plot.svg" /> Box plot</a></li>
+<li><a href="#violin_box_plot"><img alt="" src="../../img/thumb/violin_box_plot.svg" /> Violin and box</a></li>
+<li><a href="#raincloud_plot"><img alt="" src="../../img/thumb/raincloud_plot.svg" /> Raincloud</a></li>
+</ul>
+</div>
+<table>
+<thead>
+<tr>
+<th>Plot</th>
+<th>Shows</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Violin</td>
+<td>Shape and quartiles</td>
+<td>A gene in many cells</td>
+</tr>
+<tr>
+<td>Box plot</td>
+<td>Quartiles, whiskers, outliers</td>
+<td>Many groups, or one value per donor</td>
+</tr>
+<tr>
+<td>Violin and box</td>
+<td>Shape and an exact box</td>
+<td>When readers compare the quartiles too</td>
+</tr>
+<tr>
+<td>Raincloud</td>
+<td>Shape, box and some cells</td>
+<td>When readers want to see the cells</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>The data on this page</summary>
+<p>Blood cells of eight donors, untreated and treated with interferon beta. <code>data.py</code> is on the
+<a href="../../data/">Data</a> page. Run this block once, then the others from top to bottom.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bixverse</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">bixverse_plots</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">data</span><span class="w"> </span><span class="kn">import</span> <span class="n">kang</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">kang</span><span class="p">()</span>
+<span class="n">sc</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">sc</span>  <span class="c1"># the bixverse object, 24,673 cells</span>
+
+<span class="c1"># a row per cell, like FetchData in Seurat</span>
+<span class="n">types</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"CD4 T"</span><span class="p">,</span>
+    <span class="s2">"CD8 T"</span><span class="p">,</span>
+    <span class="s2">"NK"</span><span class="p">,</span>
+    <span class="s2">"B cell"</span><span class="p">,</span>
+    <span class="s2">"CD14 mono"</span><span class="p">,</span>
+<span class="p">]</span>
+<span class="n">cells</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">extract_gene_expression</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="p">[</span><span class="s2">"CD74"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">],</span>
+    <span class="n">obs_cols</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"cell_type"</span><span class="p">,</span>
+        <span class="s2">"condition"</span><span class="p">,</span>
+        <span class="s2">"donor"</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">)</span>
+<span class="n">cells</span> <span class="o">=</span> <span class="n">cells</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+    <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cell_type"</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">types</span><span class="p">)</span>
+<span class="p">)</span>
+
+<span class="c1"># related types: sets their order and colours</span>
+<span class="n">lineages</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"T and NK"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"CD8 T"</span><span class="p">,</span> <span class="s2">"NK"</span><span class="p">],</span>
+    <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"B cell"</span><span class="p">],</span>
+    <span class="s2">"Myeloid"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"CD14 mono"</span><span class="p">,</span> <span class="s2">"CD16 mono"</span><span class="p">,</span> <span class="s2">"DC"</span><span class="p">],</span>
+    <span class="s2">"Megakaryocyte"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Megakaryocyte"</span><span class="p">],</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+<p>The first argument can also be the object itself: <code>bp.pl.violin_plot(sc, "cell_type",
+"CD74")</code> draws all eight cell types. The table is there to show five.</p>
+<h2 id="violin_plot">Violin<a class="headerlink" href="#violin_plot" title="Permanent link">&para;</a></h2>
+<p>How high is a gene in each group, and is it so in all cells or only in some? Like <code>VlnPlot</code>
+in Seurat or <code>geom_violin</code> in ggplot2.</p>
+<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"CD74"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_violin.png"><img alt="Violins of CD74 in five cell types" height="267" src="../../img/basic_violin.png" width="470" /></a></p>
+<p>The arguments are the data, the column with the groups and the column with the numbers.</p>
+<h3 id="how-to-read-it">How to read it<a class="headerlink" href="#how-to-read-it" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The wider the shape at some height, the more cells have that value. All violins have the
+  same greatest width, so the width does not say how many cells there are.</li>
+<li>The grey number on top does: 2,573 B cells.</li>
+<li>The white dot is the median. Half of the cells lie above it and half below.</li>
+<li>The dark bar is the middle half of the cells, from the first to the third quartile.</li>
+<li>A wide foot at zero is the cells without a count of the gene.</li>
+</ul>
+<p>B cells have one shape around 4.6: nearly all of them have <em>CD74</em>. CD4 T cells have a wide
+foot, and their median is zero: more than half have none. CD14 monocytes have a body and a
+small foot.</p>
+<h3 id="go-further">Go further<a class="headerlink" href="#go-further" title="Permanent link">&para;</a></h3>
+<h4 id="two-conditions-side-by-side">Two conditions side by side<a class="headerlink" href="#two-conditions-side-by-side" title="Permanent link">&para;</a></h4>
+<p><code>split_by</code> gives each condition one half of the violin, and the two stand back to back. The
+numbers on top count the cells of each half.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/violin_split.png"><img alt="Violins of ISG15, control on the left half and stimulated on the right" height="267" src="../../img/violin_split.png" width="470" /></a></p>
+<h4 id="how-many-cells-have-the-gene-at-all">How many cells have the gene at all?<a class="headerlink" href="#how-many-cells-have-the-gene-at-all" title="Permanent link">&para;</a></h4>
+<p>A median of zero does not tell you whether 10% or 40% of the cells have the gene.
+<code>detected=True</code> writes that share under the plot.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">detected</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/violin_detected.png"><img alt="Violins of ISG15 with the share of cells above zero" height="267" src="../../img/violin_detected.png" width="470" /></a></p>
+<details class="info">
+<summary>All arguments of <code>violin_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>One violin per group: the shape, the quartiles and the median.</p>
+<p>Every cell counts and every violin is as wide as the others. The dark bar
+is the middle half of the cells and the white dot their median; the grey
+number is how many cells are drawn, with <code>split_by</code> one count per half. A
+group of fewer than ten cells is drawn cell by cell. <code>box_plot</code>,
+<code>violin_box_plot</code> and <code>raincloud_plot</code> take the same arguments.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse.qc.CellQc">CellQc</span> | <span title="bixverse_plots.look.Cells">Cells</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, its <code>obs</code> table, or a <code>bixverse.qc.run_cell_qc</code> result,
+which adds its cutoffs as dashed lines and counts the flagged cells
+in red.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>grouping_column</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The groups, side by side. An Enum sets the order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>variable</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>An obs column of numbers or, from the object, a gene. A CellQc
+defaults to all its metrics, one panel each.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>split_by</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>An obs column, such as the condition, that splits every group:
+two levels share a violin, more stand side by side.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>log_scale</code></b>
+              (<code><span title="bool">bool</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Draw log10 of the values, with ticks in counts. <code>None</code> does
+for <code>lib_size</code> and <code>nnz</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>lineages</code></b>
+              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Lineage name to its cell types, which sets the order and the
+colours.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>metric_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Variable to axis label.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colours</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour per group, or per level of <code>split_by</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>detected</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Write under every violin, or half, the share of its cells
+above zero. Not for a CellQc or a log scale.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>method</code></b>
+              (<code><span title="bixverse_plots.significance.Test">Test</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Compare the groups, or with <code>split_by</code> the parts of every group.
+Two at a time: "wilcoxon" (rank-sum; signed-rank if paired) or "t-test"
+(Welch; paired). One p-value over all: "kruskal" (Kruskal-Wallis),
+"friedman" (its paired form) or "anova" (one-way). Two-sided, by SciPy,
+on what is drawn: log10 of the values on a log scale, without the zeros.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>comparisons</code></b>
+              (<code><span title="bixverse_plots.significance.Comparisons">Comparisons</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The pairs of names to compare, of groups or of parts. <code>None</code>
+compares every pair, up to ten. After a test over all they are optional
+and made by rank-sum, signed-rank or Welch's test.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ref_group</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>One name that every other is compared with, instead of pairs.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>paired</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Compare the same donors, or whatever <code>id</code> names, in every group.
+Those that lack a group are left out and counted.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>id</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The column with the donor or sample. The <code>method</code> then compares one mean
+per donor. Cells of one donor are not independent: without <code>id</code> every
+cell counts, and p-values are far too small.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>p_adjust_method</code></b>
+              (<code><span title="bixverse_plots.significance.Adjust">Adjust</span></code>, default:
+                  <code>&#39;holm&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Adjust the p-values for their number: "holm", "bonferroni",
+"BH", "BY" or "none".</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>label</code></b>
+              (<code><span title="bixverse_plots.significance.Label">Label</span></code>, default:
+                  <code>&#39;p.format&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>"p.format" writes p-values; "p.signif" writes ns, *, **, *** and ****
+for 0.05, 0.01, 0.001 and 0.0001.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.ndarray">ndarray</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a column or gene is missing, <code>colours</code> or <code>lineages</code> miss
+a group, there is nothing to draw, <code>detected</code> comes with a CellQc
+or a log scale, or the <code>method</code> cannot be run.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">violin_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">violin_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="box_plot">Box plot<a class="headerlink" href="#box_plot" title="Permanent link">&para;</a></h2>
+<p>Where is the middle of each group, and how far do the values spread? Like <code>geom_boxplot</code> in
+ggplot2.</p>
+<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"CD74"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_box.png"><img alt="Box plots of CD74 in five cell types" height="267" src="../../img/basic_box.png" width="470" /></a></p>
+<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The thick line is the median, and the box is the middle half of the cells.</li>
+<li>The whiskers, the thin lines, reach the last cell within 1.5 times the height of the box.</li>
+<li>Dots are the cells beyond the whiskers. They are not errors: among thousands of cells some
+  always lie there.</li>
+<li>The grey number on top is the number of cells.</li>
+</ul>
+<p>Compare this with the violin above. The boxes of the T cells begin at zero, with the median
+on the floor. A box cannot show that some of these cells have the gene and others do not.
+For a gene in single cells, take the violin.</p>
+<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
+<h4 id="many-groups">Many groups<a class="headerlink" href="#many-groups" title="Permanent link">&para;</a></h4>
+<p>This is where a box plot is at its best. Here are the counts per cell in all 16 samples.
+<code>lib_size</code> gets a log axis without asking.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"lib_size"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/box_samples.png"><img alt="Box plots of the counts per cell in 16 samples" height="227" src="../../img/box_samples.png" width="700" /></a></p>
+<h4 id="one-value-per-donor">One value per donor<a class="headerlink" href="#one-value-per-donor" title="Permanent link">&para;</a></h4>
+<p>Average the cells of each donor, then draw the averages. A box over 50 values or fewer shows
+all of them as dots.</p>
+<div class="highlight"><pre><span></span><code><span class="n">donors</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">cells</span><span class="o">.</span><span class="n">group_by</span><span class="p">(</span>
+        <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"donor"</span>
+    <span class="p">)</span>
+    <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"ISG15"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+    <span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"donor"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
+    <span class="n">donors</span><span class="p">,</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"ISG15"</span><span class="p">:</span> <span class="s2">"ISG15, mean per donor"</span>
+    <span class="p">},</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/box_donor.png"><img alt="Mean ISG15 of eight donors in five cell types" height="267" src="../../img/box_donor.png" width="470" /></a></p>
+<h4 id="join-the-dots-of-a-donor">Join the dots of a donor<a class="headerlink" href="#join-the-dots-of-a-donor" title="Permanent link">&para;</a></h4>
+<p><code>paired=True</code> draws a line between the two dots of each donor, and <code>id</code> is the column that
+says who is who. It shows whether the change goes the same way in everybody. The table must
+have one row per donor in each box. The violins do not need that, they average the cells
+themselves.</p>
+<div class="highlight"><pre><span></span><code><span class="n">n</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"len"</span><span class="p">)</span>
+<span class="n">total</span> <span class="o">=</span> <span class="n">n</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="s2">"donor"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">)</span>
+<span class="n">shares</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="s2">"donor"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">len</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">share</span><span class="o">=</span><span class="mi">100</span> <span class="o">*</span> <span class="n">n</span> <span class="o">/</span> <span class="n">total</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cell_type"</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">types</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">,</span> <span class="s2">"donor"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
+    <span class="n">shares</span><span class="p">,</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"share"</span><span class="p">,</span>
+    <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"share"</span><span class="p">:</span> <span class="s2">"</span><span class="si">% o</span><span class="s2">f cells"</span><span class="p">},</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/box_pair.png"><img alt="Share of five cell types per donor, the two conditions joined" height="267" src="../../img/box_pair.png" width="470" /></a></p>
+<details class="info">
+<summary>All arguments of <code>box_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>One box per group: median, quartiles, whiskers and what lies beyond.</p>
+<p>Whiskers reach the last value within 1.5 times the height of the box. A box
+over at most 50 values, such as one per donor, has all of them drawn. The
+grey number is how many values, or cells, are drawn, with <code>split_by</code> one
+count per half. A gene that most cells lack has its box at zero: draw it
+with <code>violin_plot</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse.qc.CellQc">CellQc</span> | <span title="bixverse_plots.look.Cells">Cells</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, a table with one row per cell or sample, or a
+<code>bixverse.qc.run_cell_qc</code> result, which adds its cutoffs and counts
+the flagged cells in red.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>grouping_column</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The groups, side by side. An Enum sets the order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>variable</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>A column of numbers or, from the object, a gene. A CellQc
+defaults to all its metrics, one panel each.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>split_by</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>A column, such as the condition, that puts one box per level
+side by side in every group.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>log_scale</code></b>
+              (<code><span title="bool">bool</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Draw log10 of the values, with ticks in counts. <code>None</code> does
+for <code>lib_size</code> and <code>nnz</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>lineages</code></b>
+              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Lineage name to its cell types, which sets the order and the
+colours.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>metric_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Variable to axis label.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colours</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour per group, or per level of <code>split_by</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>method</code></b>
+              (<code><span title="bixverse_plots.significance.Test">Test</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Compare the groups, or with <code>split_by</code> the parts of every group.
+Two at a time: "wilcoxon" (rank-sum; signed-rank if paired) or "t-test"
+(Welch; paired). One p-value over all: "kruskal" (Kruskal-Wallis),
+"friedman" (its paired form) or "anova" (one-way). Two-sided, by SciPy,
+on what is drawn: log10 of the values on a log scale, without the zeros.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>comparisons</code></b>
+              (<code><span title="bixverse_plots.significance.Comparisons">Comparisons</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The pairs of names to compare, of groups or of parts. <code>None</code>
+compares every pair, up to ten. After a test over all they are optional
+and made by rank-sum, signed-rank or Welch's test.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ref_group</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>One name that every other is compared with, instead of pairs.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>paired</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Compare the same donors, or whatever <code>id</code> names, in every group,
+and join their dots from box to box, also without a <code>method</code>. Needs one
+value per donor in each box, at most 50. Donors that lack a group are
+left out of the test and counted.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>id</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The column with the donor or sample. The <code>method</code> then compares one mean
+per donor. Cells of one donor are not independent: without <code>id</code> every
+cell counts, and p-values are far too small.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>p_adjust_method</code></b>
+              (<code><span title="bixverse_plots.significance.Adjust">Adjust</span></code>, default:
+                  <code>&#39;holm&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Adjust the p-values for their number: "holm", "bonferroni",
+"BH", "BY" or "none".</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>label</code></b>
+              (<code><span title="bixverse_plots.significance.Label">Label</span></code>, default:
+                  <code>&#39;p.format&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>"p.format" writes p-values; "p.signif" writes ns, *, **, *** and ****
+for 0.05, 0.01, 0.001 and 0.0001.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.ndarray">ndarray</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a column or gene is missing, <code>colours</code> or <code>lineages</code> miss
+a group, there is nothing to draw, <code>paired</code> finds more than one
+value per donor in a box, or the <code>method</code> cannot be run.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">box_plot</span><span class="p">(</span><span class="n">per_donor</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="violin_box_plot">Violin and box<a class="headerlink" href="#violin_box_plot" title="Permanent link">&para;</a></h2>
+<p>What is the shape, and where exactly are the quartiles?</p>
+<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"CD74"</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_violin_box.png"><img alt="Violins with a white box inside, CD74 in five cell types" height="267" src="../../img/basic_violin_box.png" width="470" /></a></p>
+<h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The coloured shape is the violin: wide where many cells are.</li>
+<li>The white box is the middle half of the cells and its line the median, as in a box plot.</li>
+<li>The whiskers reach the last cell within 1.5 times the height of the box.</li>
+<li>Cells beyond the whiskers have no dots. The tip of the violin shows how far they go.</li>
+</ul>
+<h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
+<h4 id="two-conditions-side-by-side_1">Two conditions side by side<a class="headerlink" href="#two-conditions-side-by-side_1" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/violin_box_split.png"><img alt="Split violins with a box in each half, ISG15 in control and stimulated cells" height="267" src="../../img/violin_box_split.png" width="470" /></a></p>
+<details class="info">
+<summary>All arguments of <code>violin_box_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>One violin per group with a box inside: shape, quartiles and whiskers.</p>
+<p>The white box holds the middle half of the cells, its line is the median and
+the whiskers reach the last cell within 1.5 times the height of the box. The
+violin covers every cell; the grey number is how many cells are drawn, with
+<code>split_by</code> one count per half. A group of fewer than ten cells is drawn cell
+by cell.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse.qc.CellQc">CellQc</span> | <span title="bixverse_plots.look.Cells">Cells</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, its <code>obs</code> table, or a <code>bixverse.qc.run_cell_qc</code> result,
+which adds its cutoffs as dashed lines and counts the flagged cells
+in red.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>grouping_column</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The groups, side by side. An Enum sets the order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>variable</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>An obs column of numbers or, from the object, a gene. A CellQc
+defaults to all its metrics, one panel each.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>split_by</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>An obs column, such as the condition, that splits every group:
+two levels share a violin, more stand side by side.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>log_scale</code></b>
+              (<code><span title="bool">bool</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Draw log10 of the values, with ticks in counts. <code>None</code> does
+for <code>lib_size</code> and <code>nnz</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>lineages</code></b>
+              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Lineage name to its cell types, which sets the order and the
+colours.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>metric_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Variable to axis label.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colours</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour per group, or per level of <code>split_by</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>detected</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Write under every violin, or half, the share of its cells
+above zero. Not for a CellQc or a log scale.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>method</code></b>
+              (<code><span title="bixverse_plots.significance.Test">Test</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Compare the groups, or with <code>split_by</code> the parts of every group.
+Two at a time: "wilcoxon" (rank-sum; signed-rank if paired) or "t-test"
+(Welch; paired). One p-value over all: "kruskal" (Kruskal-Wallis),
+"friedman" (its paired form) or "anova" (one-way). Two-sided, by SciPy,
+on what is drawn: log10 of the values on a log scale, without the zeros.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>comparisons</code></b>
+              (<code><span title="bixverse_plots.significance.Comparisons">Comparisons</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The pairs of names to compare, of groups or of parts. <code>None</code>
+compares every pair, up to ten. After a test over all they are optional
+and made by rank-sum, signed-rank or Welch's test.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ref_group</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>One name that every other is compared with, instead of pairs.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>paired</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Compare the same donors, or whatever <code>id</code> names, in every group.
+Those that lack a group are left out and counted.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>id</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The column with the donor or sample. The <code>method</code> then compares one mean
+per donor. Cells of one donor are not independent: without <code>id</code> every
+cell counts, and p-values are far too small.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>p_adjust_method</code></b>
+              (<code><span title="bixverse_plots.significance.Adjust">Adjust</span></code>, default:
+                  <code>&#39;holm&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Adjust the p-values for their number: "holm", "bonferroni",
+"BH", "BY" or "none".</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>label</code></b>
+              (<code><span title="bixverse_plots.significance.Label">Label</span></code>, default:
+                  <code>&#39;p.format&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>"p.format" writes p-values; "p.signif" writes ns, *, **, *** and ****
+for 0.05, 0.01, 0.001 and 0.0001.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.ndarray">ndarray</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a column or gene is missing, <code>colours</code> or <code>lineages</code> miss
+a group, there is nothing to draw, <code>detected</code> comes with a CellQc
+or a log scale, or the <code>method</code> cannot be run.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="raincloud_plot">Raincloud<a class="headerlink" href="#raincloud_plot" title="Permanent link">&para;</a></h2>
+<p>What do the cells themselves look like?</p>
+<h3 id="basic_3">Basic<a class="headerlink" href="#basic_3" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"CD74"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_raincloud.png"><img alt="Rainclouds of CD74 in five cell types" height="267" src="../../img/basic_raincloud.png" width="470" /></a></p>
+<h3 id="how-to-read-it_3">How to read it<a class="headerlink" href="#how-to-read-it_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The cloud on the left is half a violin, of all cells.</li>
+<li>The white box is the box plot, also of all cells.</li>
+<li>The rain on the right is 300 cells drawn at random, since all of them would make one solid
+  block. How far a dot lies to the side means nothing. It only keeps the dots apart.</li>
+<li>The grey number is the number of cells in the cloud and the box.</li>
+</ul>
+<h3 id="go-further_3">Go further<a class="headerlink" href="#go-further_3" title="Permanent link">&para;</a></h3>
+<h4 id="two-conditions-side-by-side_2">Two conditions side by side<a class="headerlink" href="#two-conditions-side-by-side_2" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">raincloud_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/raincloud_split.png"><img alt="Rainclouds of ISG15, one for control and one for stimulated cells in each type" height="268" src="../../img/raincloud_split.png" width="600" /></a></p>
+<p>A raincloud also takes the result of a quality control and draws its cutoffs, see <a href="../qc/#raincloud_plot">Cutoffs
+on any distribution</a>.</p>
+<details class="info">
+<summary>All arguments of <code>raincloud_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>One raincloud per group: half a violin, a box and the cells.</p>
+<p>The violin and the box are those of <code>violin_box_plot</code>, of all cells. The dots
+are 300 cells drawn at random; the grey number is how many cells are drawn,
+with <code>split_by</code> one count per half. With a CellQc the flagged cells are drawn
+too, all of them, in red and counted in red over the plot.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse.qc.CellQc">CellQc</span> | <span title="bixverse_plots.look.Cells">Cells</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, its <code>obs</code> table, or a <code>bixverse.qc.run_cell_qc</code> result,
+which adds its cutoffs as dashed lines and the flagged cells in red.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>grouping_column</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The groups, side by side. An Enum sets the order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>variable</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>An obs column of numbers or, from the object, a gene. A CellQc
+defaults to all its metrics, one panel each.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>split_by</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>An obs column, such as the condition, that splits every group in
+two or more rainclouds.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>log_scale</code></b>
+              (<code><span title="bool">bool</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Draw log10 of the values, with ticks in counts. <code>None</code> does
+for <code>lib_size</code> and <code>nnz</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>lineages</code></b>
+              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Lineage name to its cell types, which sets the order and the
+colours.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>metric_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Variable to axis label.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colours</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour per group, or per level of <code>split_by</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>method</code></b>
+              (<code><span title="bixverse_plots.significance.Test">Test</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Compare the groups, or with <code>split_by</code> the parts of every group.
+Two at a time: "wilcoxon" (rank-sum; signed-rank if paired) or "t-test"
+(Welch; paired). One p-value over all: "kruskal" (Kruskal-Wallis),
+"friedman" (its paired form) or "anova" (one-way). Two-sided, by SciPy,
+on what is drawn: log10 of the values on a log scale, without the zeros.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>comparisons</code></b>
+              (<code><span title="bixverse_plots.significance.Comparisons">Comparisons</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The pairs of names to compare, of groups or of parts. <code>None</code>
+compares every pair, up to ten. After a test over all they are optional
+and made by rank-sum, signed-rank or Welch's test.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ref_group</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>One name that every other is compared with, instead of pairs.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>paired</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Compare the same donors, or whatever <code>id</code> names, in every group.
+Those that lack a group are left out and counted.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>id</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The column with the donor or sample. The <code>method</code> then compares one mean
+per donor. Cells of one donor are not independent: without <code>id</code> every
+cell counts, and p-values are far too small.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>p_adjust_method</code></b>
+              (<code><span title="bixverse_plots.significance.Adjust">Adjust</span></code>, default:
+                  <code>&#39;holm&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Adjust the p-values for their number: "holm", "bonferroni",
+"BH", "BY" or "none".</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>label</code></b>
+              (<code><span title="bixverse_plots.significance.Label">Label</span></code>, default:
+                  <code>&#39;p.format&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>"p.format" writes p-values; "p.signif" writes ns, *, **, *** and ****
+for 0.05, 0.01, 0.001 and 0.0001.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="numpy.ndarray">ndarray</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a column or gene is missing, <code>colours</code> or <code>lineages</code> miss
+a group, there is nothing to draw, or the <code>method</code> cannot be run.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="statistical-tests">Add p-values<a class="headerlink" href="#statistical-tests" title="Permanent link">&para;</a></h2>
+<p>Is the difference more than chance? <code>method=</code> writes p-values over any of the four plots.
+The arguments and their defaults are those of ggpubr in R, the names of the tests those of
+scanpy, and SciPy does the computing. <a href="../../learn/statistics/">p-values on a plot</a> explains
+which test to take and why.</p>
+<table>
+<thead>
+<tr>
+<th>Groups</th>
+<th>Different donors in each</th>
+<th>The same donors in each</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two</td>
+<td><code>"t-test"</code> or <code>"wilcoxon"</code></td>
+<td>the same, with <code>paired=True</code></td>
+</tr>
+<tr>
+<td>Three or more</td>
+<td><code>"anova"</code> or <code>"kruskal"</code></td>
+<td><code>"friedman"</code>, with <code>paired=True</code></td>
+</tr>
+</tbody>
+</table>
+<p>Always name the donor column in <code>id</code>. Otherwise each cell counts as an experiment of its
+own, and almost every difference becomes significant.</p>
+<h3 id="two-conditions-in-each-cell-type">Two conditions in each cell type<a class="headerlink" href="#two-conditions-in-each-cell-type" title="Permanent link">&para;</a></h3>
+<p>The violins show the cells, and the test compares the means of the eight donors.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
+    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/test_split.png"><img alt="Violins of ISG15 with a p-value for each cell type" height="306" src="../../img/test_split.png" width="560" /></a></p>
+<p>The bracket shows what is compared, and the number is the p-value. The grey line under the
+plot says which test it was, how many donors it had (n = 8), and that the five p-values were
+adjusted by Holm's method.</p>
+<h3 id="stars">Stars<a class="headerlink" href="#stars" title="Permanent link">&para;</a></h3>
+<p><code>label="p.signif"</code> writes stars. The line under the plot explains them.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
+    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">label</span><span class="o">=</span><span class="s2">"p.signif"</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/test_stars.png"><img alt="The same violins with stars" height="321" src="../../img/test_stars.png" width="560" /></a></p>
+<h3 id="pairs-that-you-choose">Pairs that you choose<a class="headerlink" href="#pairs-that-you-choose" title="Permanent link">&para;</a></h3>
+<p><code>comparisons</code> names the pairs, as in ggpubr. With <code>"friedman"</code>, <code>"kruskal"</code> or <code>"anova"</code> you
+also get one p-value over all groups, the top line. These cell types come from the same
+donors, so the test is paired.</p>
+<div class="highlight"><pre><span></span><code><span class="n">obs</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
+    <span class="n">obs</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+        <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cell_type"</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">types</span><span class="p">)</span>
+    <span class="p">),</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"nnz"</span><span class="p">,</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"friedman"</span><span class="p">,</span>
+    <span class="n">comparisons</span><span class="o">=</span><span class="p">[</span>
+        <span class="p">(</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"CD8 T"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"CD14 mono"</span><span class="p">),</span>
+    <span class="p">],</span>
+    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/test_global.png"><img alt="Genes per cell in five types, one p-value over all and two pairs" height="368" src="../../img/test_global.png" width="470" /></a></p>
+<h3 id="everything-against-one-group">Everything against one group<a class="headerlink" href="#everything-against-one-group" title="Permanent link">&para;</a></h3>
+<p><code>ref_group</code> compares each group with the one you name, marked "ref." in the plot.</p>
+<div class="highlight"><pre><span></span><code><span class="n">treated</span> <span class="o">=</span> <span class="n">donors</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+    <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"condition"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"stim"</span>
+<span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
+    <span class="n">treated</span><span class="p">,</span>
+    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
+    <span class="n">ref_group</span><span class="o">=</span><span class="s2">"CD14 mono"</span><span class="p">,</span>
+    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"ISG15"</span><span class="p">:</span> <span class="s2">"ISG15, mean per donor"</span>
+    <span class="p">},</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/test_reference.png"><img alt="Mean ISG15 per donor, each cell type against CD14 monocytes" height="302" src="../../img/test_reference.png" width="470" /></a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../expression/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Expression">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Expression
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../differential/" class="md-footer__link md-footer__link--next" aria-label="Next: Differential expression">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Differential expression
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.top","navigation.footer","content.code.copy","content.action.edit","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+    
+  </body>
+</html>

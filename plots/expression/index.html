@@ -1,0 +1,2295 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Publication-ready single cell plots in Python, built on matplotlib and bixverse.">
+      
+      
+      
+        <link rel="canonical" href="https://bixverse.github.io/bixverse-plots/plots/expression/">
+      
+      
+      
+      
+        <link rel="prev" href="../embeddings/">
+      
+      
+        <link rel="next" href="../distributions/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/profile/assets/bixverse-icon-light.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Expression - bixverse-plots</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/assets/mkdocs/bixverse.css">
+    
+      <link rel="stylesheet" href="../../css/gallery.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="bixverse-plots" class="md-header__button md-logo" aria-label="bixverse-plots" data-md-component="logo">
+      
+  <img src="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/profile/assets/bixverse-icon-light.png" alt="bixverse-plots">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            bixverse-plots
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Expression
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/bixverse/bixverse-plots" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    bixverse/bixverse-plots
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Gallery
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../learn/first_plot/" class="md-tabs__link">
+          
+  
+  Learn
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../embeddings/" class="md-tabs__link">
+          
+  
+  Plots
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../panels/" class="md-tabs__link">
+        
+  
+  Panels and saving
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../data/" class="md-tabs__link">
+        
+  
+  Data
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="bixverse-plots" class="md-nav__button md-logo" aria-label="bixverse-plots" data-md-component="logo">
+      
+  <img src="https://cdn.jsdelivr.net/gh/bixverse/.github@v1/profile/assets/bixverse-icon-light.png" alt="bixverse-plots">
+
+    </a>
+    bixverse-plots
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bixverse/bixverse-plots" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    bixverse/bixverse-plots
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gallery
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Learn
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Learn
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/first_plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Your first plot
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/whole_analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A whole analysis in figures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/which_plot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Which plot do I need?
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/how_it_works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How every plot works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../learn/statistics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  p-values on a plot
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Plots
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Plots
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../embeddings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Embeddings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Expression
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Expression
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#dot_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dot plot
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stacked_violin_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stacked violins
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#heatmap_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Heatmap
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feature_scatter_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gene against gene
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../distributions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Distributions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../differential/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Differential expression
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../activity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Transcription factors
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../abundance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Abundance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quality control
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preprocessing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variable genes and PCA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../atac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ATAC
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trajectories/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Trajectories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../programmes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gene programmes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metacells/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metacells
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../panels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Panels and saving
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#dot_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dot plot
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stacked_violin_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stacked violins
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#heatmap_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Heatmap
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feature_scatter_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Gene against gene
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/bixverse/bixverse-plots/edit/main/docs/plots/expression.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<h1 id="expression">Expression<a class="headerlink" href="#expression" title="Permanent link">&para;</a></h1>
+<p>How strongly are genes expressed in each cell type? Four plots, from a summary per cell type
+to every single cell.</p>
+<div class="thumbs">
+<ul>
+<li><a href="#dot_plot"><img alt="" src="../../img/thumb/dot_plot.svg" /> Dot plot</a></li>
+<li><a href="#stacked_violin_plot"><img alt="" src="../../img/thumb/stacked_violin_plot.svg" /> Stacked violins</a></li>
+<li><a href="#heatmap_plot"><img alt="" src="../../img/thumb/heatmap_plot.svg" /> Heatmap</a></li>
+<li><a href="#feature_scatter_plot"><img alt="" src="../../img/thumb/feature_scatter_plot.svg" /> Gene against gene</a></li>
+</ul>
+</div>
+<table>
+<thead>
+<tr>
+<th>Plot</th>
+<th>A mark is</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dot plot</td>
+<td>A cell type</td>
+<td>Many genes in little space</td>
+</tr>
+<tr>
+<td>Stacked violins</td>
+<td>The cells of a type, as a shape</td>
+<td>Whether all cells of a type have the gene</td>
+</tr>
+<tr>
+<td>Heatmap</td>
+<td>One cell, or one sample</td>
+<td>Whether cells or samples agree</td>
+</tr>
+<tr>
+<td>Gene against gene</td>
+<td>One cell</td>
+<td>Whether two genes go together</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>The data on this page</summary>
+<p>Blood cells of eight donors, untreated and treated with interferon beta. <code>data.py</code> is on the
+<a href="../../data/">Data</a> page. Run this block once, then the others from top to bottom.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bixverse_plots</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">data</span><span class="w"> </span><span class="kn">import</span> <span class="n">kang</span>
+
+<span class="n">k</span> <span class="o">=</span> <span class="n">kang</span><span class="p">()</span>
+<span class="n">sc</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">sc</span>  <span class="c1"># the bixverse object, 24,673 cells</span>
+
+<span class="c1"># they mark T cells, B cells, monocytes, NK cells</span>
+<span class="n">genes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">]</span>
+
+<span class="c1"># related types: sets their order and colours</span>
+<span class="n">lineages</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"T and NK"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"CD8 T"</span><span class="p">,</span> <span class="s2">"NK"</span><span class="p">],</span>
+    <span class="s2">"B"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"B cell"</span><span class="p">],</span>
+    <span class="s2">"Myeloid"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"CD14 mono"</span><span class="p">,</span> <span class="s2">"CD16 mono"</span><span class="p">,</span> <span class="s2">"DC"</span><span class="p">],</span>
+    <span class="s2">"Megakaryocyte"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Megakaryocyte"</span><span class="p">],</span>
+<span class="p">}</span>
+
+<span class="c1"># more marker genes, each with the group it marks</span>
+<span class="n">markers</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"CD3D"</span><span class="p">:</span> <span class="s2">"T cells"</span><span class="p">,</span>
+    <span class="s2">"IL7R"</span><span class="p">:</span> <span class="s2">"T cells"</span><span class="p">,</span>
+    <span class="s2">"CD8A"</span><span class="p">:</span> <span class="s2">"T cells"</span><span class="p">,</span>
+    <span class="s2">"GNLY"</span><span class="p">:</span> <span class="s2">"NK"</span><span class="p">,</span>
+    <span class="s2">"NKG7"</span><span class="p">:</span> <span class="s2">"NK"</span><span class="p">,</span>
+    <span class="s2">"MS4A1"</span><span class="p">:</span> <span class="s2">"B cells"</span><span class="p">,</span>
+    <span class="s2">"CD79B"</span><span class="p">:</span> <span class="s2">"B cells"</span><span class="p">,</span>
+    <span class="s2">"LYZ"</span><span class="p">:</span> <span class="s2">"Myeloid"</span><span class="p">,</span>
+    <span class="s2">"CD14"</span><span class="p">:</span> <span class="s2">"Myeloid"</span><span class="p">,</span>
+    <span class="s2">"FCGR3A"</span><span class="p">:</span> <span class="s2">"Myeloid"</span><span class="p">,</span>
+    <span class="s2">"FCER1A"</span><span class="p">:</span> <span class="s2">"Myeloid"</span><span class="p">,</span>
+    <span class="s2">"PPBP"</span><span class="p">:</span> <span class="s2">"Mega"</span><span class="p">,</span>
+<span class="p">}</span>
+</code></pre></div>
+</details>
+<h2 id="dot_plot">Dot plot<a class="headerlink" href="#dot_plot" title="Permanent link">&para;</a></h2>
+<p>Which cell types express which genes? Like <code>DotPlot</code> in Seurat.</p>
+<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_dot.png"><img alt="Dot plot of four marker genes in eight cell types" height="361" src="../../img/basic_dot.png" width="420" /></a></p>
+<h3 id="how-to-read-it">How to read it<a class="headerlink" href="#how-to-read-it" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The size of a dot is the share of the cells of that type that have the gene at all. The
+  key shows 25, 50, 75 and 100%.</li>
+<li>The colour is the mean expression in that type, all cells counted. It is scaled for each
+  gene: the cell type with the highest mean is 1 (yellow), the lowest is 0 (dark).</li>
+<li>Yellow is the highest mean of that gene only. It is not the same value in two columns.</li>
+<li>So compare the colours down a column. Along a row, compare only the sizes.</li>
+<li>The strip beside each name only helps the eye along the row.</li>
+</ul>
+<p><em>MS4A1</em> has one yellow dot, in B cells, and next to nothing elsewhere: a good marker. <em>NKG7</em>
+is in NK and in CD8 T cells, so it does not tell those two apart.</p>
+<h3 id="go-further">Go further<a class="headerlink" href="#go-further" title="Permanent link">&para;</a></h3>
+<h4 id="genes-in-blocks">Genes in blocks<a class="headerlink" href="#genes-in-blocks" title="Permanent link">&para;</a></h4>
+<p><code>feature_grouping</code> is a dictionary from gene to group. It draws a bracket over each group
+and orders the cell types so that the markers run down the diagonal.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">feature_grouping</span><span class="o">=</span><span class="n">markers</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/dot.png"><img alt="Dot plot of twelve marker genes in brackets" height="360" src="../../img/dot.png" width="610" /></a></p>
+<details class="info">
+<summary>All arguments of <code>dot_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Marker genes by cell type: size the percent expressing, colour the mean.</p>
+<p>With <code>feature_grouping</code> the genes are blocked and bracketed, and the cell
+types are ordered so that the markers run down the diagonal. The strip
+beside each name has the colour the embedding gives that cell type.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse_plots.dotplot.Source">Source</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, or <code>bv.pl.extract_dot_plot_data</code> output.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>features</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene ids, left to right. Defaults to the keys of
+<code>feature_grouping</code>; for a frame to all its genes, in that order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>grouping_variable</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>obs column with the cell type. Not needed for a
+frame.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene id to the name shown, for instance symbols for
+Ensembl ids. Genes left out keep their id.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_grouping</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene id to the name of its block, as in
+<code>bv.pl.dot_plot</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>group_order</code></b>
+              (<code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The cell types from top to bottom.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>lineages</code></b>
+              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Lineage name to its cell types, which sets the row order and
+the colours.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colours</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour per cell type.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>cmap</code></b>
+              (<code><span title="bixverse_plots.look.Scale">Scale</span></code>, default:
+                  <code>&#39;viridis&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour scale of the expression.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ax</code></b>
+              (<code><span title="matplotlib.axes.Axes">Axes</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Your own axes, to draw on at once. Make and save the figure inside
+<code>plt.style.context("bixverse_plots.nature")</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="matplotlib.axes.Axes">Axes</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a gene is not found or has no block, or <code>group_order</code>
+or <code>colours</code> miss a cell type.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">markers</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"CD3D"</span><span class="p">:</span> <span class="s2">"T cells"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">:</span> <span class="s2">"B cells"</span><span class="p">}</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+<span class="gp">... </span>               <span class="n">feature_grouping</span><span class="o">=</span><span class="n">markers</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="stacked_violin_plot">Stacked violins<a class="headerlink" href="#stacked_violin_plot" title="Permanent link">&para;</a></h2>
+<p>Do all cells of a type have the gene, or only some? The dot plot gives you a mean, and this
+one the shape behind it. Like <code>VlnPlot(stack = TRUE)</code> in Seurat.</p>
+<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">stacked_violin_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_stacked_violin.png"><img alt="Violins of four genes in eight cell types" height="361" src="../../img/basic_stacked_violin.png" width="420" /></a></p>
+<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Each row is a cell type and each column a gene. In each box, expression goes up from zero.</li>
+<li>The shape is wide where many cells are. A wide foot at the bottom means many cells without
+  the gene. A flat line with a thin stem means that hardly any cell has it.</li>
+<li>"max", the grey number under each gene, is the value at the top of its boxes. Every gene
+  has its own scale, so compare down a column.</li>
+<li>All violins have the same greatest width, so the width does not say how many cells there
+  are.</li>
+</ul>
+<p><em>CD3D</em> in CD8 T cells has a foot and a body: some of these cells have no count of it, even
+though it is a T cell gene. That is usual for a gene with few copies.</p>
+<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
+<h4 id="genes-in-blocks_1">Genes in blocks<a class="headerlink" href="#genes-in-blocks_1" title="Permanent link">&para;</a></h4>
+<p><code>feature_grouping</code> and <code>lineages</code> work as in the dot plot.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">stacked_violin_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">feature_grouping</span><span class="o">=</span><span class="n">markers</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/stacked_violin.png"><img alt="Violins of twelve marker genes in brackets" height="360" src="../../img/stacked_violin.png" width="610" /></a></p>
+<details class="info">
+<summary>All arguments of <code>stacked_violin_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>One violin per cell type and gene, in the cell type's colour.</p>
+<p>Every cell counts, zeros included. Each gene has its own scale, from zero
+to its maximum, which is written under its column, and every violin is as
+wide as the others. Blocks, row order and colours work as in <code>dot_plot</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse_plots.dotplot.Source">Source</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, or <code>bv.pl.extract_gene_expression</code> output with the
+grouping column.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>features</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene ids, left to right. Defaults to the keys of
+<code>feature_grouping</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>grouping_variable</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>obs column with the cell type.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene id to the name shown. Genes left out keep their id.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_grouping</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene id to the name of its block.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>group_order</code></b>
+              (<code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The cell types from top to bottom.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>lineages</code></b>
+              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Lineage name to its cell types, which sets the row order and
+the colours.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colours</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour per cell type.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ax</code></b>
+              (<code><span title="matplotlib.axes.Axes">Axes</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Your own axes, to draw on at once. Make and save the figure inside
+<code>plt.style.context("bixverse_plots.nature")</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="matplotlib.axes.Axes">Axes</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a gene or column is missing, there are no cells, a gene has
+no block, or <code>group_order</code> or <code>colours</code> miss a cell type.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">stacked_violin_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">],</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="heatmap_plot">Heatmap<a class="headerlink" href="#heatmap_plot" title="Permanent link">&para;</a></h2>
+<p>Do the single cells of a type agree? Like <code>DoHeatmap</code> in Seurat. It needs the <code>heatmap</code>
+extra, see <a href="../../learn/first_plot/#install">Install</a>.</p>
+<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_heatmap.png"><img alt="Heatmap of four genes across single cells of eight types" height="163" src="../../img/basic_heatmap.png" width="700" /></a></p>
+<h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Each row is a gene and each thin column is one cell.</li>
+<li>The colour is a z-score: how far the cell is from the mean of that gene, in standard
+  deviations. Red is above the mean, blue below, white is the mean. Beyond 2.5 the colour no
+  longer changes.</li>
+<li>"200 cells per group, drawn at random": large types would otherwise fill the picture. The
+  draw is the same every time. <code>max_cells_per_group</code> changes the number.</li>
+<li>Inside a type the cells are sorted by the genes that are high there, so a red block fades
+  from left to right. That is the sorting, not a time course.</li>
+<li>In a narrow figure the names of the groups stand upright and need room, so give a height
+  too, for example <code>.size(3.5, 2)</code>.</li>
+</ul>
+<h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
+<h4 id="genes-in-blocks_2">Genes in blocks<a class="headerlink" href="#genes-in-blocks_2" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">feature_grouping</span><span class="o">=</span><span class="n">markers</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/heatmap.png"><img alt="Heatmap of twelve marker genes in blocks" height="300" src="../../img/heatmap.png" width="700" /></a></p>
+<h4 id="one-column-per-sample">One column per sample<a class="headerlink" href="#one-column-per-sample" title="Permanent link">&para;</a></h4>
+<p><code>average_by</code> takes the mean of each sample first. Now each column is a sample, and you see
+whether all donors respond. <code>annotation</code> adds the grey strip and sorts the samples by it.</p>
+<div class="highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="s2">"ISG15"</span><span class="p">,</span>
+            <span class="s2">"IFI6"</span><span class="p">,</span>
+            <span class="s2">"MX1"</span><span class="p">,</span>
+            <span class="s2">"ISG20"</span><span class="p">,</span>
+            <span class="s2">"IFIT3"</span><span class="p">,</span>
+            <span class="s2">"OAS1"</span><span class="p">,</span>
+        <span class="p">],</span>
+        <span class="s2">"All cells"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span>
+        <span class="p">[</span><span class="s2">"CXCL10"</span><span class="p">,</span> <span class="s2">"CCL8"</span><span class="p">,</span> <span class="s2">"TNFSF10"</span><span class="p">,</span> <span class="s2">"IL1RN"</span><span class="p">],</span>
+        <span class="s2">"Myeloid"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">([</span><span class="s2">"IL8"</span><span class="p">,</span> <span class="s2">"VCAN"</span><span class="p">],</span> <span class="s2">"Down"</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">feature_grouping</span><span class="o">=</span><span class="n">response</span><span class="p">,</span>
+    <span class="n">average_by</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
+    <span class="n">annotation</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/heatmap_samples.png"><img alt="Interferon genes, one column per sample" height="311" src="../../img/heatmap_samples.png" width="700" /></a></p>
+<p>The first block turns red under interferon in every cell type, the second mostly in myeloid
+cells. The third is high in untreated CD14 monocytes and falls. A white column with a dotted
+line is a sample with fewer than ten cells of that type. Their mean would be mostly noise.</p>
+<details class="info">
+<summary>All arguments of <code>heatmap_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Genes by cells, or by samples, blocked by cell type.</p>
+<p>Every column is one cell. No more than <code>max_cells_per_group</code> cells of a
+type are drawn, taken at random, so that rare types stay visible; how many
+is written beside each name. If every type is cut to the same number, that
+is said once, under the plot. Inside a type the cells are ordered by the
+genes that are highest there.</p>
+<p>With <code>average_by</code>, every column is the mean of one sample in one cell type,
+which shows whether all samples agree. A sample with fewer than ten cells of
+a type keeps its column there, white with a dotted line, and a type that no
+sample has ten cells of is left out and named under the plot.</p>
+<p>With <code>scale</code>, colours are z-scores over all columns, blue below the mean of
+the gene and red above.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse.SingleCells">SingleCells</span> | <span title="bixverse.SingleCellsSubset">SingleCellsSubset</span> | <span title="bixverse.MetaCells">MetaCells</span> | <span title="polars.DataFrame">DataFrame</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, or <code>bv.pl.extract_gene_expression</code> output with the
+grouping column.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>features</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene ids, top to bottom. Defaults to the keys of
+<code>feature_grouping</code>, or to every gene of a frame.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>grouping_variable</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>obs column with the cell type.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>average_by</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>obs column with the sample, for one column per sample
+instead of per cell.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>annotation</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>obs column, such as the condition, shown as a grey strip
+over the tiles. It sorts the columns inside each cell type.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene id to the name shown. Genes left out keep their id.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_grouping</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene id to the name of its block.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>scale</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>z-score every gene. A frame is drawn as it is, so say whether
+it holds z-scores; with <code>average_by</code> it holds expression.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>value</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;expression&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>What the numbers of a frame are, for the colour bar without <code>scale</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>clip</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span> | None</code>, default:
+                  <code>2.5</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Where the colours of z-scores stop.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>max_cells_per_group</code></b>
+              (<code><span title="int">int</span> | None</code>, default:
+                  <code>200</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Cells drawn per group at most; <code>None</code> for all.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>seed</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>42</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Seed of the draw.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>show_feature_labels</code></b>
+              (<code><span title="bool">bool</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene names; <code>None</code> shows up to 80.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>group_order</code></b>
+              (<code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The cell types from left to right.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>lineages</code></b>
+              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Lineage name to its cell types, which sets the order and
+the colours.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colours</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour per cell type.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>cmap</code></b>
+              (<code><span title="bixverse_plots.look.Scale">Scale</span></code>, default:
+                  <code>&#39;viridis&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour scale without <code>scale</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="marsilea.Heatmap">Heatmap</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot. Its <code>.ax</code> is the Marsilea board.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a gene or column is missing, there are no cells, values
+are not finite, a frame has no negative value though <code>scale</code> is on,
+a gene has no block, or <code>group_order</code> or <code>colours</code> miss a cell type.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">average_by</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="feature_scatter_plot">Gene against gene<a class="headerlink" href="#feature_scatter_plot" title="Permanent link">&para;</a></h2>
+<p>Do the same cells express both genes? Like <code>FeatureScatter</code> in Seurat.</p>
+<h3 id="basic_3">Basic<a class="headerlink" href="#basic_3" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_scatter_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">,</span> <span class="s2">"GNLY"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/basic_feature_scatter.png"><img alt="Scatter plot of NKG7 against GNLY, coloured by density" height="380" src="../../img/basic_feature_scatter.png" width="450" /></a></p>
+<h3 id="how-to-read-it_3">How to read it<a class="headerlink" href="#how-to-read-it_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Each dot is a cell, with <em>NKG7</em> on the x axis and <em>GNLY</em> on the y axis.</li>
+<li>The colour says how crowded the plot is at that place. Without it, a pile of a thousand
+  dots would look like one.</li>
+<li>Dots on an axis have only one of the two genes.</li>
+<li>The grey line says that 2,743 cells have both. Cells with neither are not drawn.</li>
+<li>The slanted stripes come from the counts. A cell has one, two or three copies, never 1.5,
+  and each such pair of counts makes a stripe.</li>
+</ul>
+<h3 id="go-further_3">Go further<a class="headerlink" href="#go-further_3" title="Permanent link">&para;</a></h3>
+<h4 id="hexagons">Hexagons<a class="headerlink" href="#hexagons" title="Permanent link">&para;</a></h4>
+<p>With many cells dots hide each other. <code>geom="hex"</code> counts the cells in small hexagons
+instead.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_scatter_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">,</span> <span class="s2">"GNLY"</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/feature_scatter.png"><img alt="The same two genes in hexagons coloured by the number of cells" height="380" src="../../img/feature_scatter.png" width="450" /></a></p>
+<h4 id="coloured-by-cell-type">Coloured by cell type<a class="headerlink" href="#coloured-by-cell-type" title="Permanent link">&para;</a></h4>
+<p>Who are the cells with both genes? The numbers in the key count the cells drawn.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_scatter_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="s2">"NKG7"</span><span class="p">,</span>
+    <span class="s2">"GNLY"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/feature_scatter_types.png"><img alt="The same two genes, one colour per cell type" height="376" src="../../img/feature_scatter_types.png" width="530" /></a></p>
+<details class="info">
+<summary>All arguments of <code>feature_scatter_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>Two genes against each other, one point per cell or binned in hexagons.</p>
+<p>A grey line says how many cells express both genes, out of all cells. With
+<code>geom="density"</code> the colour is how crowded the plot is around a cell, with
+<code>"hex"</code> the number of cells in a hexagon, on a log scale. With <code>colour_by</code> it
+is the cell type, and the key says how many cells of each are drawn.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>x</code></b>
+              (<code><span title="bixverse.SingleCells">SingleCells</span> | <span title="bixverse.SingleCellsSubset">SingleCellsSubset</span> | <span title="bixverse.MetaCells">MetaCells</span> | <span title="polars.DataFrame">DataFrame</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The object, or <code>bv.pl.extract_feature_pair</code> output.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_1</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene on the x axis. The axis label for a frame.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_2</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene on the y axis, as <code>feature_1</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>geom</code></b>
+              (<code><span title="typing.Literal">Literal</span>[&#39;density&#39;, &#39;hex&#39;]</code>, default:
+                  <code>&#39;density&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p><code>"density"</code> or <code>"hex"</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colour_by</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>obs column, such as the cell type, to colour the points by.
+Cells without a value are pale grey. A frame must hold the column.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>lineages</code></b>
+              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Lineage name to its cell types, which sets the order and the
+colours of <code>colour_by</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>colours</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour per value of <code>colour_by</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>remove_zeros</code></b>
+              (<code><span title="bool">bool</span></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Leave out the cells with neither gene.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>smoothness</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span></code>, default:
+                  <code>0.5</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Bandwidth of the density, as in <code>bv.pl</code>, whose default of
+10 hides where the cells are.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>bins</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>40</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Hexagons across.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene id to the name shown. Genes left out keep their id.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>cmap</code></b>
+              (<code><span title="bixverse_plots.look.Scale">Scale</span></code>, default:
+                  <code>&#39;viridis&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Colour scale.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>ax</code></b>
+              (<code><span title="matplotlib.axes.Axes">Axes</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Your own axes, to draw on at once. Make and save the figure inside
+<code>plt.style.context("bixverse_plots.nature")</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="matplotlib.axes.Axes">Axes</span></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a gene or column is missing, <code>colour_by</code> comes with
+hexagons, or <code>lineages</code> or <code>colours</code> misses a value.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><span title="KeyError">KeyError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If the object has no such obs column.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">feature_scatter_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"CD14"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">feature_scatter_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">,</span> <span class="s2">"GNLY"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../embeddings/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Embeddings">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Embeddings
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../distributions/" class="md-footer__link md-footer__link--next" aria-label="Next: Distributions">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Distributions
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT licensed
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.top","navigation.footer","content.code.copy","content.action.edit","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+    
+  </body>
+</html>
