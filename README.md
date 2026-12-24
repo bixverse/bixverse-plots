@@ -3,7 +3,7 @@
 Single cell plots for papers, in Python, built on matplotlib and
 [bixverse](https://github.com/bixverse/bixverse).
 
-**[Documentation](https://bixverse.github.io/bixverse-plots/)**: start with
+**[Gallery and docs](https://bixverse.github.io/bixverse-plots/)**: start with
 [Your first plot](https://bixverse.github.io/bixverse-plots/learn/first_plot/).
 
 ```bash
