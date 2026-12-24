@@ -1,0 +1,191 @@
+# Panels and saving
+
+Several plots in one figure, with letters, as patchwork does in R. Then the file for the
+journal.
+
+<details markdown>
+<summary>The data on this page</summary>
+
+Blood cells of eight donors, untreated and treated with interferon beta. `data.py` is on the
+[Data](data.md) page. Run this block once, then the others from top to bottom.
+
+```python
+import bixverse_plots as bp
+import matplotlib.pyplot as plt
+
+from data import kang
+
+k = kang()
+sc = k.sc  # the bixverse object, 24,673 cells
+
+# related types: sets their order and colours
+lineages = {
+    "T and NK": ["CD4 T", "CD8 T", "NK"],
+    "B": ["B cell"],
+    "Myeloid": ["CD14 mono", "CD16 mono", "DC"],
+    "Megakaryocyte": ["Megakaryocyte"],
+}
+```
+
+</details>
+
+## Side by side
+
+Give each plot a name, then join them. `|` puts them side by side, `/` one above the other.
+
+```python
+umap = bp.pl.embedding_plot(
+    sc, "umap", "cell_type", lineages=lineages
+)
+counts = bp.pl.abundance_plot(
+    sc, "cell_type", lineages=lineages
+)
+umap | counts
+```
+
+![A map of the cells beside the number of cells of each type](img/panel_basic.png){ width="700" height="343" }
+
+The letters **a** and **b** come by themselves. Brackets work as in arithmetic: `(umap |
+counts) / dots` has two plots above and one below.
+
+## A layout of your own
+
+`bp.panel` does the same with more control. `design` is a sketch of the figure in text: one
+letter for each plot, and `\n` starts a new row.
+
+```python
+genes = ["CD3D", "NKG7", "MS4A1", "LYZ"]
+dots = bp.pl.dot_plot(
+    sc, genes, "cell_type", lineages=lineages
+)
+bars = bp.pl.composition_plot(
+    sc,
+    "cell_type",
+    "sample",
+    condition="condition",
+    id="donor",
+    lineages=lineages,
+)
+figure = bp.panel(
+    umap.title("Cell types"),
+    dots.title("Markers"),
+    bars.title("Composition per donor"),
+    design="AB\nCC",  # A and B on top, C across
+    legend="bottom",  # one legend for all
+)
+figure = figure.size("page", 6.5)
+figure
+```
+
+![A figure of three plots with letters and titles](img/panel.png){ width="700" height="632" }
+
+| Argument | Does |
+| --- | --- |
+| `design="AAB\nCC."` | Sets the layout; a dot leaves a place empty |
+| `ncol=2` | Without a design: plots in a row |
+| `widths=[1, 2]` | Makes the second column twice as wide; `heights` does it for rows |
+| `letters="A"` | Capital letters, or `None` for no letters |
+| `legend="bottom"` | One legend for all, or `"right"` |
+| `share="y"` | One y axis for each row; `"x"` for one x axis for each column |
+
+A shared legend needs the same colours in every plot. So pass the same `lineages` to all of
+them, as here.
+
+## The right size
+
+A journal column is 3.5 inches wide and a page 7.2. `.size("column")` and `.size("page")`
+set the width, and a second number the height in inches.
+
+The plots shrink, but the text keeps its size, so it can still be read. If a plot has no
+room left, an error names the plot and a size that works. Without `.size`, a figure is as
+large as its plots ask for, often more than a page.
+
+## Save it
+
+The ending of the file name sets the format:
+
+```python
+figure.save("figure_1.pdf")
+```
+
+| Ending | Use it for |
+| --- | --- |
+| `.pdf` | Papers. Sharp at any size, and the text can be edited in Illustrator |
+| `.svg` | Web pages, Inkscape, Illustrator. `.svgz` is the same, packed |
+| `.png` | Slides and Word. For a journal add `dpi=300` or what it asks for |
+| `.jxl` | JPEG XL. Often smaller than PNG with the same pixels, but few programs open it. Needs the `jxl` extra |
+
+In a PDF of a map, the thousands of dots are one picture inside the file, and the text and
+lines around them stay sharp. So the file stays small. To edit single dots, draw the map
+with [`geom="points"`](plots/embeddings.md#geom).
+
+## Your own drawing beside a plot
+
+A function that draws on an axes, the frame of matplotlib, is a plot too. So code from
+matplotlib or seaborn fits in.
+
+```python
+def genes_per_cell(ax):
+    genes = sc.obs(filtered=True)["nnz"]
+    ax.hist(genes, bins=60, color="#9aa5ab")
+    ax.set_xlabel("Genes per cell")
+    ax.set_ylabel("Cells")
+
+
+(umap | genes_per_cell).size("page", 3.2)
+```
+
+![A map of the cells beside a histogram](img/panel_own.png){ width="700" height="311" }
+
+To give your own drawing the colours of the cell types, take them from
+`bp.lineage_colours(lineages)`. For the samples there is `bp.sample_colours(obs["sample"])`.
+Both give a dictionary from name to colour.
+
+## A plot in your own figure
+
+If you already have a matplotlib figure, pass one of its axes as `ax`. The `with` line gives
+the figure the look of this package, so make, draw and save inside it.
+
+```python
+with plt.style.context("bixverse_plots.nature"):
+    own, ax = plt.subplots(figsize=(3.5, 3.5))
+    bp.pl.volcano_plot(k.res, ax=ax)
+    own.savefig("own_axes.png", dpi=200)
+```
+
+![A volcano plot on an axes made with matplotlib](img/own_axes.png){ width="490" height="490" }
+
+Plots with several frames, such as the feature plot, and the heatmaps have no `ax`. For
+those use a panel.
+
+## Small changes
+
+- `.title("Cell types", "24,673 cells")` writes a title and a grey line under it.
+- `.each(lambda ax: ax.set_xlim(0, 5))` makes the same change to every plot of a panel.
+- `.edit(lambda ax: ...)` changes one plot, also inside a panel.
+- `.ax` and `.figure` give you the objects of matplotlib.
+
+Frames in one row or column line up. Maps and other plots of a fixed shape are the
+exception.
+
+## Reference
+
+::: bixverse_plots.panel
+    options:
+      heading_level: 3
+
+::: bixverse_plots.Plot
+    options:
+      heading_level: 3
+
+::: bixverse_plots.Panel
+    options:
+      heading_level: 3
+
+::: bixverse_plots.lineage_colours
+    options:
+      heading_level: 3
+
+::: bixverse_plots.sample_colours
+    options:
+      heading_level: 3

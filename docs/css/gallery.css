@@ -1,0 +1,355 @@
+/* The gallery home and the look of a plot page. Colours come from bixverse.css.
+   1rem is 20px, as in the theme. */
+
+:root {
+  --bx-paper: #ffffff; /* the plots are drawn on white, in dark mode too */
+  --bx-mat: var(--bx-paper); /* what a plot lies on */
+  --bx-shade: transparent; /* takes the glare off the paper */
+  --bx-radius: 0.4rem;
+}
+
+[data-md-color-scheme="slate"] {
+  --bx-mat: var(--md-code-bg-color);
+  --bx-shade: oklch(95% 0.006 255);
+  --color-background: 18 24 36; /* the search box, as the page */
+  --color-background-subtle: 26 34 48;
+  --color-backdrop: 17 25 36;
+}
+
+/* the accent on its own tint is a little too pale for small text */
+[data-md-color-scheme="default"] .md-nav--primary .md-nav__link--active {
+  color: color-mix(in oklch, var(--md-accent-fg-color) 85%, black);
+}
+
+/* the scrollbar of the page belongs to html, the theme only colours body */
+html:has(> body[data-md-color-scheme="slate"]) {
+  color-scheme: dark;
+}
+
+::selection {
+  background-color: color-mix(in oklch, var(--md-accent-fg-color) 35%, transparent);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+.md-typeset :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.md-typeset p {
+  text-wrap: pretty;
+}
+
+/* 75 characters a line; code, tables and pictures keep the full width */
+.md-content__inner > :is(p:not(:has(img)), ul, ol),
+.md-typeset :is(details, .admonition) > :is(p:not(.admonition-title), ul, ol),
+.md-typeset .doc :is(p, li) {
+  max-width: 36em;
+}
+
+.md-typeset h1 {
+  margin-bottom: 0.8rem;
+}
+
+.md-typeset h2 {
+  margin: 2.8rem 0 0.6rem;
+}
+
+.md-typeset h3 {
+  margin: 1.6rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.md-typeset h4 {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 0.8rem;
+}
+
+.md-typeset :is(a, summary):focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+  border-radius: 0.2rem;
+}
+
+/* Home: what it is, and one call with its picture */
+
+.md-typeset .opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2.4rem;
+  align-items: center;
+}
+
+.md-typeset .opening h1 + p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.md-content:has(.opening) .md-content__button {
+  display: none;
+}
+
+/* Small pictures of plots, as links: on the home and on top of a page */
+
+.md-typeset .thumbs ul {
+  display: grid;
+  /* four in a row from 360px on, three below */
+  grid-template-columns: repeat(auto-fill, minmax(3.8rem, 1fr));
+  gap: 0.8rem 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset .thumbs ul li {
+  margin: 0;
+}
+
+.md-typeset .thumbs a {
+  display: block;
+  color: var(--md-default-fg-color);
+  font-size: 0.62rem;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.md-typeset .thumbs img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 0.25rem;
+  background-color: var(--md-code-bg-color);
+  border-radius: var(--bx-radius);
+}
+
+.md-typeset .thumbs a:is(:hover, :focus-visible) {
+  color: var(--md-accent-fg-color);
+  text-decoration: underline;
+}
+
+.md-typeset .thumbs a:hover img {
+  background-color: var(--md-accent-fg-color--transparent);
+}
+
+.md-typeset .family {
+  margin-top: 1.6rem;
+}
+
+.md-typeset .family h3 {
+  margin: 0;
+}
+
+.md-typeset .family > p {
+  margin: 0.1rem 0 0.6rem;
+  color: var(--md-default-fg-color--light);
+  line-height: 1.5;
+}
+
+/* Pictures: a sheet of paper, on a dark mat in dark mode. Right after a block of
+   code the two are one frame: the call on top, what it drew below. */
+
+.md-typeset p > a.glightbox {
+  position: relative;
+  display: block;
+  padding: 0.6rem;
+  background-color: var(--bx-mat);
+  border: 1px solid var(--bx-border);
+  border-radius: var(--bx-radius);
+}
+
+.md-typeset p > a.glightbox img {
+  display: block;
+  box-sizing: content-box;
+  max-width: calc(100% - 1rem);
+  margin: 0 auto;
+  padding: 0.5rem;
+  background-color: var(--bx-paper);
+  border-radius: calc(var(--bx-radius) / 2);
+}
+
+.md-typeset p > a.glightbox::after {
+  position: absolute;
+  inset: 0;
+  background-color: var(--bx-shade);
+  border-radius: inherit;
+  mix-blend-mode: multiply;
+  content: "";
+  pointer-events: none;
+}
+
+.md-typeset .highlight:has(+ p > a.glightbox:only-child) {
+  margin-bottom: 0;
+}
+
+.md-typeset .highlight:has(+ p > a.glightbox:only-child) > pre {
+  margin-bottom: 0;
+}
+
+.md-typeset .highlight:has(+ p > a.glightbox:only-child) > pre > code {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.md-typeset .highlight + p:has(> a.glightbox:only-child) {
+  margin-top: 0;
+}
+
+.md-typeset .highlight + p > a.glightbox:only-child {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.md-typeset .figures p {
+  margin: 0;
+  padding-bottom: 1.4rem;
+  break-inside: avoid;
+}
+
+.md-typeset .figures p > a.glightbox {
+  margin-bottom: 0.3rem;
+}
+
+/* Folded parts and notes stay in the palette */
+
+.md-typeset :is(details, .admonition):is(details, .admonition, .info) {
+  background-color: transparent;
+  border: 1px solid var(--bx-border);
+}
+
+.md-typeset details > summary:not([hidden]) {
+  padding-block: 0.3rem;
+  padding-left: 0;
+  font-weight: 500;
+}
+
+.md-typeset details > summary::before {
+  display: none;
+}
+
+.md-typeset details:not([hidden]) > summary::after {
+  top: calc(50% - 0.5rem);
+  color: var(--md-default-fg-color--light);
+}
+
+/* the logo of the theme is a white box, and the name stands beside it */
+[data-md-color-scheme="slate"] .md-nav--primary .md-nav__title .md-logo img {
+  display: none;
+}
+
+.md-typeset details > summary:hover {
+  color: var(--md-accent-fg-color);
+}
+
+/* one argument per line of the reference, without the room for bullets */
+.md-typeset .doc ul li {
+  margin-left: 0;
+  list-style: none;
+}
+
+.md-typeset .doc ul {
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.md-typeset td img[src$=".svg"] {
+  display: block;
+  width: 4rem;
+  background-color: var(--md-code-bg-color);
+  border-radius: var(--bx-radius);
+}
+
+.md-typeset :is(th, td, details > :is(p, ul, ol, summary)) code {
+  font-size: 0.6rem;
+}
+
+.md-typeset td code {
+  white-space: nowrap;
+}
+
+.md-typeset .doc-label code {
+  color: var(--md-default-fg-color);
+}
+
+/* The copy button: easy to hit, and to see without a mouse over it */
+.md-typeset .md-code__button {
+  min-width: 1.2rem;
+  min-height: 1.2rem;
+  color: var(--md-default-fg-color--light);
+}
+
+@media screen and (max-width: 47.99em) {
+  /* code runs from edge to edge on a phone, so its picture does too */
+  .md-typeset .opening .highlight,
+  .md-typeset .highlight + p:has(> a.glightbox:only-child) {
+    margin-right: -0.8rem;
+    margin-left: -0.8rem;
+  }
+
+  .md-typeset .highlight + p > a.glightbox:only-child {
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .md-typeset .opening :is(.highlight, pre) {
+    margin-top: 0;
+  }
+
+  .md-typeset .opening .highlight > pre > code {
+    border-radius: 0;
+  }
+
+  /* 44 characters and the copy button, side by side at 390px */
+  .md-typeset pre > code {
+    font-size: 0.6rem;
+  }
+
+  .md-content__button {
+    display: none;
+  }
+
+  .md-typeset :is(th, td) {
+    padding: 0.5rem 0.6rem;
+  }
+}
+
+@media screen and (min-width: 48em) {
+  .md-typeset .opening {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .md-typeset .thumbs ul {
+    grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr));
+  }
+
+  .md-typeset .family {
+    display: grid;
+    grid-template: auto 1fr / 10rem minmax(0, 1fr);
+    column-gap: 1.6rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--bx-border);
+  }
+
+  .md-typeset .family > .thumbs {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .md-typeset .figures {
+    columns: 2;
+    column-gap: 1.6rem;
+  }
+}
+
+@media screen and (min-width: 60em) {
+  /* the longest families, trajectories and programmes, in one row */
+  .md-typeset .family .thumbs ul {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 0.8rem;
+  }
+}

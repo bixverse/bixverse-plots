@@ -1,0 +1,17 @@
+# Build and tool output
+.venv/
+__pycache__/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# docs build output
+site/
+.cache/
+.data/
+
+# local only
+uv.lock
+AGENTS.md

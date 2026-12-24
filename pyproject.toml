@@ -1,0 +1,83 @@
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[project]
+name = "bixverse-plots"
+version = "0.1.0"
+description = "Publication-ready single cell plots in Python, built on matplotlib and bixverse."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Gregor Lueg", email = "gregorlueg@me.com" },
+    { name = "Thomas Sirchi" },
+]
+requires-python = ">=3.11"
+dependencies = [
+    "beartype>=0.23",
+    "bixverse[plots]>=0.6.1",
+    "matplotlib>=3.10",
+    "numpy>=1.26",
+    "polars>=2",
+    "pyoxipng>=9",
+    "scipy>=1.15",
+    "textalloc>=1.2.4",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.urls]
+Documentation = "https://bixverse.github.io/bixverse-plots/"
+Repository = "https://github.com/bixverse/bixverse-plots"
+
+[project.optional-dependencies]
+heatmap = [
+    # legendkit, which marsilea needs, calls what matplotlib 3.13 removes
+    "marsilea>=0.8.2",
+    "matplotlib<3.13",
+]
+jxl = [
+    "imagecodecs>=2024.1.1",
+]
+
+[dependency-groups]
+dev = [
+    "imagecodecs>=2024.1.1",
+    "marsilea>=0.8.2",
+    "pytest>=8",
+    "ruff>=0.9",
+    "ty>=0.0.1",
+]
+docs = [
+    "bixverse[embed]",
+    "zensical>=0.1.7",
+    "mkdocstrings[python]>=0.27",
+]
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.format]
+exclude = ["*.md"]  # its lines are short for phones
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B018"]  # `.ax` draws the plot
+
+[tool.ruff.lint.isort]
+known-first-party = ["bixverse_plots"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ty.environment]
+root = [".", "dev"]
