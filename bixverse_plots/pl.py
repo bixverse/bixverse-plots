@@ -1,4 +1,4 @@
-"""The atomic plots. Names and first arguments are those of `bixverse.pl`."""
+"""The atomic plots. Those that `bixverse.pl` has too go by its names."""
 
 from bixverse_plots.abundance import (
     composition_plot,
@@ -24,9 +24,7 @@ from bixverse_plots.dotplot import dot_plot
 from bixverse_plots.expression import heatmap_plot
 from bixverse_plots.maps import embedding_plot, feature_plot, paga_plot
 from bixverse_plots.metacells import metacell_embedding_plot
-from bixverse_plots.nmf import (
-    nmf_usage_plot,
-)
+from bixverse_plots.nmf import nmf_usage_plot
 from bixverse_plots.preprocessing import hvg_plot
 from bixverse_plots.programmes import (
     program_heatmap_plot,

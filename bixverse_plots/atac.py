@@ -321,19 +321,14 @@ def tss_profile_plot(
             "Background", (1, 1), xycoords=("axes fraction", "data"), xytext=(3, 0),
             textcoords="offset points", va="center", fontsize=5.5, color=GREY,
         )  # fmt: skip
-    if scored and len(names) == 1 and len(curves[0][1]):
         offset, y = curves[0]
-        peak = int(np.argmax(y))
-        ax.plot(offset[peak], y[peak], "o", color=INK, markersize=2.5, zorder=4)
-        ax.annotate(
-            f"Peak {y[peak]:.1f}",
-            (offset[peak], y[peak]),
-            xytext=(7, 0),
-            textcoords="offset points",
-            va="center",
-            fontsize=6,
-            color=INK,
-        )
+        if len(y):
+            peak = int(np.argmax(y))
+            ax.plot(offset[peak], y[peak], "o", color=INK, markersize=2.5, zorder=4)
+            ax.annotate(
+                f"Peak {y[peak]:.1f}", (offset[peak], y[peak]), xytext=(7, 0),
+                textcoords="offset points", va="center", fontsize=6, color=INK,
+            )  # fmt: skip
     ax.set_ylabel(ylabel)
     return ax
 

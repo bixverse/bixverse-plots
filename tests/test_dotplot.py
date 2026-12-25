@@ -319,3 +319,8 @@ def test_a_dot_frame_drops_rows_without_a_group(dots: pl.DataFrame) -> None:
     )
     ax = dot_plot(holed).ax
     assert [t.get_text() for t in ax.get_yticklabels()] == ["a", "b", "c"]
+
+
+def test_a_gene_named_twice_is_drawn_once(sc) -> None:
+    ax = dot_plot(sc, ["g0", "g20", "g0"], "cell_type").ax
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["g0", "g20"]

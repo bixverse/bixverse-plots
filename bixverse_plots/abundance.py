@@ -67,14 +67,6 @@ def _rows_axes(
     return ax, rows
 
 
-def _cells(x: Cells, columns: list[str]) -> pl.DataFrame:
-    """`_obs`, refusing to go on without cells."""
-    obs = _obs(x, columns)
-    if not obs.height:
-        raise ValueError(f"No cells with a value in all of: {columns}")
-    return obs
-
-
 def _milo_rows(
     milo: bv.de.MiloR,
     lineages: Lineages | None,
@@ -312,7 +304,9 @@ def composition_plot(
     if donor_key and not group_key:
         raise ValueError("`donor_key` needs `group_key`")
     by = list(dict.fromkeys(c for c in (donor_key, group_key, sample_key) if c))
-    obs = _cells(x, [groupby, *by])
+    obs = _obs(x, [groupby, *by])
+    if not obs.height:
+        raise ValueError(f"No cells with a value in all of: {[groupby, *by]}")
     obs = obs.with_columns(
         obs[c].cast(pl.String).cast(pl.Enum(_levels(obs[c]))) for c in by
     )
@@ -603,8 +597,10 @@ def milo_nhood_plot(
         hit["dim_1"], hit["dim_2"], s=size, c=hit["logFC"], cmap=DIVERGING,
         vmin=-limit, vmax=limit, edgecolors="white", linewidths=0.15, rasterized=True,
     )  # fmt: skip
-    if labels:
-        spots = table.group_by(kind).agg(pl.col("dim_1", "dim_2").median()).sort(kind)
+    # a neighbourhood of mostly unlabelled cells has no name
+    if labels and table[kind].drop_nulls().len():
+        spots = table.drop_nulls(kind).group_by(kind)
+        spots = spots.agg(pl.col("dim_1", "dim_2").median()).sort(kind)
         _boxed_labels(
             ax,
             spots["dim_1"].to_numpy(),

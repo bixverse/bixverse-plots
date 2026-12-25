@@ -176,20 +176,22 @@ def _arrange(
     return blocks, dict(zip(order, _colours(order, colours or known), strict=True))
 
 
-def _spread(blocks: list[list[str]], gap: float = 0.55) -> dict[str, float]:
+def _spread(blocks: list[list[str]]) -> dict[str, float]:
     """A row per cell type, with some air between lineages."""
     rows: dict[str, float] = {}
     for i, block in enumerate(blocks):
         for cell_type in block:
-            rows[cell_type] = len(rows) + gap * i
+            rows[cell_type] = len(rows) + 0.55 * i
     return rows
 
 
 def _obs(x: Cells, columns: list[str]) -> pl.DataFrame:
     """The obs columns of the kept cells, rows with a gap left out."""
-    frame = x if isinstance(x, pl.DataFrame) else x.obs(filtered=True)
-    if missing := [c for c in columns if c not in frame.columns]:
+    table = isinstance(x, pl.DataFrame)
+    have = x.columns if table else x.obs_columns()
+    if missing := [c for c in columns if c not in have]:
         raise ValueError(f"Columns not in obs: {missing}")
+    frame = x if table else x.obs(cols=columns, filtered=True)
     return frame.select(columns).drop_nulls()
 
 

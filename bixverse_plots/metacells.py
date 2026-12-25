@@ -92,10 +92,7 @@ def metacell_embedding_plot(
     """
     table = mc.obs()
     number = colour_by in table.columns and table[colour_by].dtype.is_numeric()
-    column = not number and colour_by in x.obs(filtered=True).columns
-    of = x.obs(filtered=True)[colour_by] if column else pl.Series()
-    if of.dtype.is_float() or (of.dtype.is_integer() and of.n_unique() > 100):
-        raise ValueError(f"A number of the cells, not of the metacells: {colour_by}")
+    column = not number and colour_by in x.obs_columns()
     gene = not number and not column and colour_by in mc.gene_ids()
     if gene:
         table = bv.pl.extract_gene_expression(
@@ -109,6 +106,9 @@ def metacell_embedding_plot(
         raise ValueError(f"`kept` needs a column of the cells, not: {colour_by}")
     wanted = ["cell_idx", colour_by] if column else ["cell_idx"]
     cells = bv.pl.extract_embedding_data(x, embedding, obs_cols=wanted)
+    of = cells[colour_by] if column else pl.Series()
+    if of.dtype.is_float() or (of.dtype.is_integer() and of.n_unique() > 100):
+        raise ValueError(f"A number of the cells, not of the metacells: {colour_by}")
     member = cells.join(mc.cell_assignments(), on="cell_idx")
     if not member.height:
         raise ValueError("No cell of `x` is in a metacell")

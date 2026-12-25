@@ -103,17 +103,22 @@ def volcano_plot(
     significant = below & (np.abs(change) >= lfc_threshold)
     classes = significant * (1 + (change > 0))
 
-    low, high = _limits(change, below, max(lfc_threshold, 1))
-    if (n_genes or highlight) and np.isfinite(high):
-        # room for the boxes, so that no connector has to run through one
-        room = 0.1 * (high - low)
-        low, high = low - room, high + room
+    # each side stops just past its own most extreme gene under the fdr threshold,
+    # and no closer to zero than 1, so that other genes cannot stretch it
+    low, high = -np.inf, np.inf
+    if below.any():
+        least = max(lfc_threshold, 1)
+        low = -1.08 * max(-change[below].min(), least)
+        high = 1.08 * max(change[below].max(), least)
+        if n_genes or highlight:  # room for the boxes, off the connectors
+            room = 0.1 * (high - low)
+            low, high = low - room, high + room
     shown = np.clip(change, low, high)
     if ax is None:
         ax = _new_axes(120 / 25.4, 105 / 25.4)
     off_scale, zero = shown != change, adjusted <= 0
     handles = _draw_classes(ax, shown, height, change, classes, off_scale, zero)
-    if np.isfinite(high):
+    if below.any():
         ax.set_xlim(low, high)
     # the fdr line stays in view even when no gene reaches it
     if (tallest := max(height.max(initial=0), -np.log10(fdr_threshold))) > 0:
@@ -123,7 +128,8 @@ def volcano_plot(
     if lfc_threshold > 0:
         for edge in (-lfc_threshold, lfc_threshold):
             ax.axvline(edge, **cut)
-    _frame(ax)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=9, steps=[1, 2, 5, 10]))
     # only an edgeR result (it has log_cpm) is known to be log2
     log = r"log$_2$" if "log_cpm" in frame.columns else "log"
     genes = kind == "genes"
@@ -133,7 +139,17 @@ def volcano_plot(
 
     total = f"{len(data):,} {'genes' if genes else 'scores'}"
     note = f"{total}, {p_name} < {fdr_threshold:g}"
-    _volcano_texts(ax, handles, classes, note)
+    _, down, up = np.bincount(classes, minlength=3)
+    key = ax.legend(
+        handles[1:], [f"Down ({down:,})", f"Up ({up:,})"], loc="lower center",
+        bbox_to_anchor=(0.5, 1.0), ncols=2, frameon=False, fontsize=7,
+        markerscale=1.6, handlelength=1, handletextpad=0.3, columnspacing=1.5,
+    )  # fmt: skip
+    key.set_gid("own")  # classes of genes, not colours that other plots share
+    ax.annotate(
+        note, (1, 0), xycoords=("axes fraction", ax.xaxis.label), xytext=(0, -1),
+        textcoords="offset points", ha="right", va="top", fontsize=6, color=GREY,
+    )  # fmt: skip
     if groups:
         _sides(ax, groups)
 
@@ -151,21 +167,6 @@ def volcano_plot(
         italic=genes, triangles=off_scale | zero,
     )  # fmt: skip
     return ax
-
-
-@beartype
-def _limits(
-    change: np.ndarray, below_fdr: np.ndarray, least: float | int
-) -> tuple[float, float]:
-    """The ends of the fold change axis.
-
-    Each side stops just past its own most extreme gene under the fdr threshold,
-    and no closer to zero than `least`, so that other genes cannot stretch it.
-    """
-    chosen = change[below_fdr]
-    if not len(chosen):
-        return -np.inf, np.inf
-    return -1.08 * max(-chosen.min(), least), 1.08 * max(chosen.max(), least)
 
 
 @beartype
@@ -211,46 +212,6 @@ def _draw_classes(
                 clip_on=False,
             )
     return handles
-
-
-@beartype
-def _frame(ax: Axes) -> None:
-    """Left and bottom edges only, without a grid."""
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.xaxis.set_major_locator(MaxNLocator(nbins=9, steps=[1, 2, 5, 10]))
-
-
-@beartype
-def _volcano_texts(
-    ax: Axes, handles: list[PathCollection], classes: np.ndarray, note: str
-) -> None:
-    """Legend above the axes, the total and the cutoff below."""
-    _, down, up = np.bincount(classes, minlength=3)
-    key = ax.legend(
-        handles[1:],
-        [f"Down ({down:,})", f"Up ({up:,})"],
-        loc="lower center",
-        bbox_to_anchor=(0.5, 1.0),
-        ncols=2,
-        frameon=False,
-        fontsize=7,
-        markerscale=1.6,
-        handlelength=1,
-        handletextpad=0.3,
-        columnspacing=1.5,
-    )
-    key.set_gid("own")  # classes of genes, not colours that other plots share
-    ax.annotate(
-        note,
-        (1, 0),
-        xycoords=("axes fraction", ax.xaxis.label),
-        xytext=(0, -1),
-        textcoords="offset points",
-        ha="right",
-        va="top",
-        fontsize=6,
-        color=GREY,
-    )
 
 
 @beartype

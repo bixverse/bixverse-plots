@@ -42,6 +42,13 @@ def test_every_cell_is_filled_with_its_programmes(tables) -> None:
     assert not ax.texts
 
 
+def test_meta_cells_are_matched_by_their_own_index(tables) -> None:
+    obs, usage = (t.rename({"cell_idx": "meta_cell_idx"}) for t in tables)
+    ax = nmf_usage_plot(obs, usage, "kind").ax
+    assert [x.get_text() for x in ax.get_xticklabels()] == ["B", "T"]
+    assert len(ax.get_legend().get_texts()) == 2  # the index is no programme
+
+
 def test_the_usage_goes_second(tables) -> None:
     obs, usage = tables
     with pytest.raises(ValueError, match="kind"):  # both are plain tables

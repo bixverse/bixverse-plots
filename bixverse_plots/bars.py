@@ -27,11 +27,6 @@ _PALE = {UP: "#dfa9ab", DOWN: "#a9c3cf"}
 _SCORES = {"es": "Score", "nes": "NES"}
 
 
-def _wrapped(names: Sequence[str]) -> list[str]:
-    """Long names of pathways on several lines."""
-    return [textwrap.fill(name, 38, break_long_words=False) for name in names]
-
-
 @atomic
 @beartype
 def bar_plot(
@@ -100,7 +95,10 @@ def bar_plot(
         raise ValueError(f"Every term{below} has a score of zero, or there is none")
     rows = _pick(data[term], -np.abs(values), values, drawn, n_terms, asked, term)
     rows = rows[np.argsort(-values[rows], kind="stable")]
-    names = _wrapped(data[term].cast(pl.String).gather(rows.tolist()).to_list())
+    names = [  # long names of pathways on several lines
+        textwrap.fill(name, 38, break_long_words=False)
+        for name in data[term].cast(pl.String).gather(rows.tolist())
+    ]
     values, clear = values[rows], clear[rows]
     if ax is None:
         lines = [line for name in names for line in name.split("\n")]

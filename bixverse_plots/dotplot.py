@@ -332,7 +332,8 @@ def dot_plot(
         features = _listed(features or ()) or list(feature_grouping or ())
         if not features or groupby is None:
             raise ValueError("features and groupby are needed")
-        frame = bv.pl.extract_dot_plot_data(x, features, groupby)
+        # each once: bixverse cannot make an Enum of a gene named twice
+        frame = bv.pl.extract_dot_plot_data(x, list(dict.fromkeys(features)), groupby)
         _found(features, frame["gene"].cast(pl.String))
     genes, blocks = _genes(features, feature_grouping)
     groups = _levels(frame["group"])

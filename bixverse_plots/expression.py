@@ -260,7 +260,6 @@ def heatmap_plot(
     """
     if groupby is None:
         raise ValueError("groupby is needed")
-    features = None if features is None else _listed(features)
     if features is None:
         features = list(feature_grouping or ())
         if not features and isinstance(x, pl.DataFrame):
@@ -268,6 +267,7 @@ def heatmap_plot(
             features = [
                 c for c in x.columns if c not in others and x[c].dtype.is_numeric()
             ]
+    features = _listed(features)
     if not features:
         raise ValueError("features are needed")
     if max_cells_per_group is not None and max_cells_per_group < 1:

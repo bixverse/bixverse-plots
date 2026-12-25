@@ -601,3 +601,14 @@ def test_milo_forest_checks_and_names_the_sides_as_the_violin_does(milo) -> None
         dataclasses.replace(milo, nhoods_info=flat)
     ).ax.get_xlim()
     assert low < 0 < high
+
+
+def test_milo_nhood_names_leave_out_unlabelled_cells(sc, milo) -> None:
+    labels = sc.obs(filtered=True)["cell_type"].replace("Mono", None)
+    unnamed = bv.de.add_nhoods_info(milo, labels)
+    ax = milo_nhood_plot(sc, unnamed, embedding="pca", labels=True).ax
+    names = {t.get_text() for t in ax.texts}
+    assert {"B", "T"} <= names
+    assert "None" not in names
+    nameless = bv.de.add_nhoods_info(milo, labels.clear(labels.len()))
+    assert milo_nhood_plot(sc, nameless, embedding="pca", labels=True).ax

@@ -60,13 +60,6 @@ _SIGNED = LinearSegmentedColormap.from_list(
 )
 
 
-def _canvas(ax: Axes | None) -> Axes:
-    if ax is None:
-        ax = _new_axes(4.2, 3.2)
-    ax.set_aspect("equal", "datalim")
-    return ax
-
-
 _ARROWS_IN = 0.46  # the corner arrows with a little air
 
 
@@ -787,8 +780,7 @@ def paga_plot(
         sc, paga_res, embedding=embedding, threshold=threshold
     )
     cells = bv.pl.extract_embedding_data(sc, embedding, obs_cols=[column])
-    cells = cells.drop_nulls(column)
-    nodes = graph.nodes.filter(pl.col("n_cells") > 0)
+    nodes = graph.nodes
     names = nodes["cluster"].cast(pl.String).to_list()
     blocks, shades = _arrange(_levels(cells[column]), lineages, colours)
     counts = dict(zip(names, nodes["n_cells"].to_list(), strict=True))
@@ -798,8 +790,7 @@ def paga_plot(
         right = _legend_inches([*entries, "connectivity"])
         ax = _new_axes(2.9 * _shape(limits) + right, 3.2)
     _hold(ax, limits)
-    of = cells[column].cast(pl.String).to_list()
-    _cloud(ax, cells, [shades[v] for v in of], alpha=0.25)
+    _cloud(ax, cells, [shades[v] for v in cells[column].cast(pl.String)], alpha=0.25)
     edges = graph.edges
     ends = edges.select("x", "y", "xend", "yend").to_numpy().reshape(-1, 2, 2)
     share = (nodes["n_cells"] / nodes["n_cells"].max()).to_numpy()

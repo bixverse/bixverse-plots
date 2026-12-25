@@ -20,6 +20,7 @@ from bixverse_plots.look import (
     _colours,
     _levels,
     _note,
+    _obs,
     _open,
     _width,
 )
@@ -56,7 +57,7 @@ def nmf_usage_plot(
         x: The object, or its `obs` table, for the cell types.
         usage: `bixverse.nmf.consensus_nmf` result, whose programmes all have the
             same length, so that their scores compare. Or a table with `cell_idx`
-            and one column per programme.
+            (`meta_cell_idx` for meta cells) and one column per programme.
         groupby: obs column with the cell type.
         max_cells_per_group: Cells drawn per group at most; `None` for all.
         seed: Seed of the draw.
@@ -78,17 +79,13 @@ def nmf_usage_plot(
         >>> nmf_usage_plot(sc, res, "cell_type")
     """
     table = usage if isinstance(usage, pl.DataFrame) else bv.nmf.get_data(usage)
-    obs = x if isinstance(x, pl.DataFrame) else x.obs(filtered=True)
-    for frame, column in ((table, "cell_idx"), (obs, "cell_idx")):
-        if column not in frame.columns:
-            raise ValueError(f"No column `{column}`: {frame.columns}")
-    if groupby not in obs.columns:
-        raise ValueError(f"Columns not in obs: {[groupby]}")
-    programmes = [c for c in table.columns if c != "cell_idx"]
-    cells = table.join(
-        obs.select("cell_idx", pl.col(groupby).alias("_type")),
-        on="cell_idx",
-    ).drop_nulls()
+    # `get_data` names the column after what was factorised
+    key = "meta_cell_idx" if "meta_cell_idx" in table.columns else "cell_idx"
+    if key not in table.columns:
+        raise ValueError(f"No column `{key}`: {table.columns}")
+    obs = _obs(x, [key, groupby]).rename({groupby: "_type"})
+    programmes = [c for c in table.columns if c != key]
+    cells = table.join(obs, on=key).drop_nulls()
     if not cells.height:
         raise ValueError("No cell is in both tables")
     if max_cells_per_group is not None and max_cells_per_group < 1:

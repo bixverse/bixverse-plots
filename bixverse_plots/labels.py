@@ -114,7 +114,7 @@ def _count_legend(
     levels: list[str],
     colours: dict[str, str],
     fontsize: float | int,
-    numbered: bool = False,
+    numbered: bool,
 ) -> None:
     """A frameless legend to the right, with the number of cells per cluster."""
     for old in [a for a in ax.get_children() if isinstance(a, Legend)]:
@@ -312,16 +312,12 @@ def _boxed_labels(
     best: tuple[list[Text], list[Line2D | None], int] | None = None
     for factor in (1.0, 1.6, 2.5):
         attempt = place(min_distance * factor)
-        kept = best is None or attempt[2] // 100 < best[2] // 100
-        for artist in [*best[0], *best[1]] if best and kept else []:
+        worse = attempt
+        if best is None or attempt[2] // 100 < best[2] // 100:
+            worse, best = best, attempt
+        for artist in [*worse[0], *worse[1]] if worse else []:
             if artist is not None:
                 artist.remove()
-        if kept:
-            best = attempt
-        else:
-            for artist in [*attempt[0], *attempt[1]]:
-                if artist is not None:
-                    artist.remove()
         if attempt[2] < 100:  # no lines cross
             break
     assert best is not None
