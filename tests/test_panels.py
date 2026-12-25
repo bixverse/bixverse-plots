@@ -92,12 +92,38 @@ def test_side_by_side_and_on_top(atoms) -> None:
     assert letters[2][0] == pytest.approx(letters[0][0], abs=1e-3)
 
 
-def test_a_panel_is_as_large_as_its_atoms(atoms) -> None:
+def test_a_panel_is_as_large_as_its_largest_atom_in_every_place(atoms) -> None:
     a, b, _ = atoms
     alone = [p.figure.get_size_inches() for p in (a, b)]
     row = (a | b).figure.get_size_inches()
-    assert row[0] == pytest.approx(alone[0][0] + alone[1][0])
+    assert row[0] == pytest.approx(2 * max(alone[0][0], alone[1][0]))
     assert (a | b).size(7.2, 3).figure.get_size_inches() == pytest.approx([7.2, 3])
+
+
+def test_the_places_are_equally_large(atoms) -> None:
+    a, b, _ = atoms
+    first, second = (a | b).ax
+    assert first.figure.bbox.size == pytest.approx(second.figure.bbox.size)
+
+
+def test_widths_share_out_the_figure(atoms) -> None:
+    a, b, _ = atoms
+    uneven = bp.panel(a, b, widths=[2, 1])
+    first, second = uneven.ax
+    assert first.figure.bbox.width == pytest.approx(
+        2 * second.figure.bbox.width, abs=0.1 * uneven.figure.dpi
+    )
+    even = bp.panel(a, b).figure.get_figwidth()
+    assert uneven.figure.get_figwidth() == pytest.approx(even)
+
+
+def test_a_chain_is_one_row_or_column(atoms) -> None:
+    a, b, c = atoms
+    assert len((a | b | c).plots) == 3
+    assert len((a / b / c).plots) == 3
+    assert len(((a | b) / c).plots) == 2
+    assert (a + b).spots == (a | b).spots
+    assert len(((a | b).title(title="x") | c).plots) == 2
 
 
 def test_options_of_a_panel(atoms) -> None:
@@ -110,7 +136,7 @@ def test_options_of_a_panel(atoms) -> None:
     grid = _where(bp.panel(a, b, c, ncol=2))
     assert grid["c"][1] < grid["a"][1] == pytest.approx(grid["b"][1], abs=1e-3)
     assert len(tagged.ax) == 3
-    with pytest.raises(ValueError, match="rectangle"):
+    with pytest.raises(ValueError, match="rectangular"):
         bp.panel(a, b, design="AB\nBA")
     with pytest.raises(ValueError, match="3 plots"):
         bp.panel(a, b, c, design="AB")
@@ -118,11 +144,10 @@ def test_options_of_a_panel(atoms) -> None:
         bp.panel(a, b, widths=[1, 2, 3])
 
 
-def test_a_design_may_have_spaces_and_the_empty_places_of_patchwork(atoms) -> None:
-    a, b, _ = atoms
-    plain = bp.panel(a, b, design="A.B").spots
-    assert bp.panel(a, b, design="A . B").spots == plain
-    assert bp.panel(a, b, design="\n  A#B\n").spots == plain
+def test_a_design_gives_each_letter_its_rows_and_columns(atoms) -> None:
+    one, two = slice(0, 1), slice(1, 2)
+    spots = bp.panel(*atoms, design="AB\nCC").spots
+    assert spots == ((one, one), (one, two), (two, slice(0, 2)))
 
 
 def test_sizes_and_shares_that_leave_no_room_are_refused(atoms) -> None:
@@ -303,13 +328,14 @@ def test_a_dot_in_the_design_leaves_room_even_as_a_whole_column(atoms) -> None:
     assert apart[1] == pytest.approx(close[1])
 
 
-def test_a_grey_line_in_one_row_does_not_push_down_another(atoms) -> None:
-    a, b, c = (p.title("Name") for p in atoms)
+def test_a_grey_line_makes_every_row_as_much_taller() -> None:
+    plot = bp.panel(lambda ax: None).plots[0]
+    a, b, c = (plot.title("Name") for _ in range(3))
     plain = bp.panel(a, b, c, design="AB\nCC").figure.get_figheight()
     lower = bp.panel(a, b, c.title("Name", "n = 8"), design="AB\nCC")
-    assert lower.figure.get_figheight() == pytest.approx(plain + 9 / 72)
+    assert lower.figure.get_figheight() == pytest.approx(plain + 18 / 72)
     beside = bp.panel(a, b.title("Name", "n = 8"), c, design="AB\nCC")
-    assert beside.figure.get_figheight() == pytest.approx(plain + 9 / 72)
+    assert beside.figure.get_figheight() == pytest.approx(plain + 18 / 72)
 
 
 def test_panel_letters_are_8_pt_bold(atoms) -> None:
@@ -374,10 +400,11 @@ def test_a_colour_key_with_a_title_is_gathered_but_a_size_key_stays(obs) -> None
         ["CD3D"],
         "cell_type",
     )
-    own = bp.panel(split, split, dots).figure
-    one = bp.panel(split, split, dots, legend="right").figure
-    titles = [leg.get_title().get_text() for leg in one.findobj(Legend)]
+    three = bp.panel(split, split, dots, legend="right").figure
+    titles = [leg.get_title().get_text() for leg in three.findobj(Legend)]
     assert sorted(titles) == ["", "% of cells"]
+    own = bp.panel(split, split).figure
+    one = bp.panel(split, split, legend="right").figure
     assert one.get_figwidth() < own.get_figwidth() - 0.2
 
 
@@ -657,19 +684,13 @@ def test_nested_plots_share_an_axis_too(atoms) -> None:
     assert bottom.get_xlim() == (3, 30)
 
 
-def test_a_plot_without_enough_room_is_named_with_the_size_it_needs(atoms) -> None:
+def test_a_plot_without_enough_room_is_named(atoms) -> None:
     _, b, c = atoms
     wide = b.edit(lambda ax: ax.set_yticks([0], ["n" * 60])).title("Abundance")
-    pair = bp.panel(c, wide, widths=[1, 1])
-    with pytest.raises(ValueError, match=r"plot b \(Abundance\)") as error:
-        pair.size(5, 3).figure
-    found = re.search(r"\.size\(([\d.]+), ([\d.]+)\)", str(error.value))
-    assert found
-    width, height = map(float, found.groups())
-    assert width > 5 and height == 3
-    pair.size(width, height).figure
+    with pytest.raises(ValueError, match=r"b \(Abundance\)"):
+        bp.panel(c, wide).size(5, 3).figure
     with pytest.raises(ValueError, match="plot a"):
-        bp.panel(b.size(3, 0.3)).figure
+        bp.panel(b).size(3, 0.3).figure
 
 
 def test_every_save_gives_the_same_picture(atoms, tmp_path) -> None:

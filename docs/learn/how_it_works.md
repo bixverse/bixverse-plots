@@ -200,7 +200,7 @@ gene = bp.pl.feature_plot(sc, features="LYZ")
 umap | gene
 ```
 
-![The map of cell types beside the map of LYZ](../img/works_panel.png){ width="700" height="320" }
+![The map of cell types beside the map of LYZ](../img/works_panel.png){ width="700" height="255" }
 
-Each plot keeps the size it has by itself, so the left map is larger here. [Panels and
-saving](../panels.md) shows how to set the widths, share a legend and lay out more plots.
+Every plot gets a place of the same size. [Panels and saving](../panels.md) shows how to
+make one smaller, share a legend and lay out more plots.

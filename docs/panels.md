@@ -31,7 +31,9 @@ lineages = {
 
 ## Side by side
 
-Give each plot a name, then join them. `|` puts them side by side, `/` one above the other.
+Give each plot a name, then join them. `|` or `+` puts them side by side, `/` one above the
+other. Every plot gets a place of the same size. A map keeps its square shape, so beside a
+wide plot it leaves part of its place empty; `widths` fixes that.
 
 ```python
 umap = bp.pl.embedding_plot(
@@ -41,10 +43,24 @@ gene = bp.pl.feature_plot(sc, features="LYZ")
 umap | gene
 ```
 
-![A map of the cells beside a map of LYZ](img/panel_basic.png){ width="700" height="408" }
+![A map of the cells beside a map of LYZ](img/panel_basic.png){ width="700" height="319" }
 
-The letters **a** and **b** come by themselves. Brackets work as in arithmetic: `(umap |
-gene) / dots` has two plots above and one below.
+The letters **a** and **b** come by themselves. `a | b | c` is one row of three. Brackets
+work as in arithmetic: `(umap | gene) / dots` has two plots above and one below.
+
+## One plot smaller
+
+To give a plot less room, use `bp.panel` with `widths`.
+
+```python
+volcano = bp.pl.volcano_plot(k.res)
+bp.panel(umap, volcano, widths=[2, 1])
+```
+
+![A map of the cells beside a narrower volcano plot](img/panel_widths.png){ width="700" height="321" }
+
+The numbers are shares, as `width_ratios` in matplotlib; `heights` does it for rows.
+`.size` on a plot inside a panel does not make its place smaller.
 
 ## A layout of your own
 
@@ -81,7 +97,7 @@ figure
 | --- | --- |
 | `design="AAB\nCC."` | Sets the layout; a dot leaves a place empty |
 | `ncol=2` | Without a design: plots in a row |
-| `widths=[1, 2]` | Makes the second column twice as wide; `heights` does it for rows |
+| `widths=[2, 1]` | Makes the first column twice as wide as the second; `heights` does it for rows |
 | `letters="A"` | Capital letters, or `None` for no letters |
 | `legend="bottom"` | One legend for all, or `"right"` |
 | `share="y"` | One y axis for each row; `"x"` for one x axis for each column |
@@ -95,8 +111,8 @@ A journal column is 3.5 inches wide and a page 7.2. `.size(width="column")` and 
 set the width, and a second number the height in inches.
 
 The plots shrink, but the text keeps its size, so it can still be read. If a plot has no
-room left, an error names the plot and a size that works. Without `.size`, a figure is as
-large as its plots ask for, often more than a page.
+room left, an error names the plots that lack room. Without `.size`, every place is as large as the largest
+plot needs.
 
 ## Save it
 

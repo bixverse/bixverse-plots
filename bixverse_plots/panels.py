@@ -6,8 +6,8 @@ size.
 
 A panel is made in this order:
 
-1. Every plot says what size it wants, which gives the rows, the columns and the
-   size of the figure (`_natural`).
+1. Every plot says what size it wants; the figure is as large as the largest
+   needs in every place (`_natural`).
 2. Every plot gets its place in the figure (`_place`) and is drawn there.
 3. The page is laid out and the frames are lined up (`_arrange`).
 4. A plot that places labels stopped in step 2 where it asked for its final size,
@@ -139,8 +139,8 @@ def _pdf_images() -> Any:
 class Plot:
     """One plot. Show it, save it, or put it in a panel.
 
-    `a | b` puts two plots side by side and `a / b` one above the other;
-    `panel` has more options. In a notebook a plot shows itself.
+    `a | b` or `a + b` puts two plots side by side and `a / b` one above the
+    other; `panel` has more options. In a notebook a plot shows itself.
     """
 
     recipe: Callable[[], Any]
@@ -299,16 +299,19 @@ class Plot:
         Path(path).write_bytes(data)
 
     def __or__(self, other: "Part") -> "Panel":
-        return panel(self, other)
+        return _join(self, other, "|")
 
     def __ror__(self, other: "Part") -> "Panel":
-        return panel(other, self)
+        return _join(other, self, "|")
 
     def __truediv__(self, other: "Part") -> "Panel":
-        return panel(self, other, ncol=1)
+        return _join(self, other, "/")
 
     def __rtruediv__(self, other: "Part") -> "Panel":
-        return panel(other, self, ncol=1)
+        return _join(other, self, "/")
+
+    __add__ = __or__
+    __radd__ = __ror__
 
     def _repr_png_(self) -> tuple[bytes, dict[str, int]]:
         file = io.BytesIO()
@@ -391,7 +394,7 @@ class Plot:
 
 @dataclass(frozen=True, eq=False, repr=False)
 class Panel(Plot):
-    """Several plots in one figure. Made with `panel`, `a | b` or `a / b`."""
+    """Several plots in one figure. Made with `panel`, `a | b`, `a + b` or `a / b`."""
 
     plots: tuple[Plot, ...] = ()
     spots: tuple[tuple[slice, slice], ...] = ()  # rows and columns of each plot
@@ -400,6 +403,7 @@ class Panel(Plot):
     letters: Literal["a", "A"] | None = "a"
     gathered: Literal["right", "bottom"] | None = None
     share: Literal["x", "y"] | None = None
+    joined: Literal["|", "/"] | None = None  # the operator that made it
 
     @beartype
     def each(self, change: Callable[[Axes], object]) -> Plot:
@@ -495,14 +499,16 @@ class Panel(Plot):
             else (tops[row], 0)
             for plot, row in zip(self.plots, rows, strict=True)
         ]
-        high, wide = [], []
-        for plot, spot, (head, inner) in zip(
+        high, wide = 0.0, 0.0  # of one place
+        for plot, (down, across), (head, inner) in zip(
             self.plots, self.spots, heads, strict=True
         ):
             width, height = plot._natural(bare, lettered, inner)
-            high.append((spot[0], height + head))
-            wide.append((spot[1], width))
-        return heads, _tracks(high), _tracks(wide)
+            wide = max(wide, width / (across.stop - across.start))
+            high = max(high, (height + head) / (down.stop - down.start))
+        n_rows = max(down.stop for down, _ in self.spots)
+        n_columns = max(across.stop for _, across in self.spots)
+        return heads, [high] * n_rows, [wide] * n_columns
 
     def _natural(self, bare: bool, lettered: bool, top: float) -> tuple[float, float]:
         keys = self._legend if self.gathered else {}
@@ -526,8 +532,8 @@ class Panel(Plot):
         grid = figure.add_gridspec(
             len(rows),
             len(columns),
-            width_ratios=self.widths or columns,
-            height_ratios=self.heights or rows,
+            width_ratios=self.widths,
+            height_ratios=self.heights,
             # matplotlib takes a share of the page, over the rows or columns
             wspace=_GUTTER * len(columns) / page.figure.get_figwidth(),
             hspace=_GUTTER * len(rows) / page.figure.get_figheight(),
@@ -632,8 +638,8 @@ class _Place:
             ]
         return np.array([_pixels(ax).extents for ax in axes]).reshape(-1, 4)
 
-    def lacks(self) -> tuple[bool, bool]:
-        """Whether the plot needs more width, and whether it needs more height."""
+    def lacks(self) -> bool:
+        """Whether the plot needs more width or height."""
         dpi = self.figure.dpi
         place = self.figure.bbox
         if _is_board(self.drawn):  # its tiles stop shrinking, then all is squeezed
@@ -650,7 +656,7 @@ class _Place:
             )
             over = np.maximum(place.p0 - drawn.p0, drawn.p1 - place.p1)
             short = (frames.min(axis=0) < _LEAST * dpi) | (over > 0.02 * dpi)
-        return bool(short[0]), bool(short[1])
+        return bool(short.any())
 
 
 @dataclass(eq=False)
@@ -677,7 +683,7 @@ class _Page:
             warnings.simplefilter("ignore", UserWarning)
             for _ in range(2):
                 self.layout.execute(self.figure)
-                short = [place for place in short if any(place.lacks())]
+                short = [place for place in short if place.lacks()]
                 if not short:
                     break
                 # a map is smaller than its room, from which matplotlib measured
@@ -746,7 +752,7 @@ def _draw(page: _Page) -> None:
             place.settle()
             place.paint()
         _share(page)
-        if not any(any(place.lacks()) for place in waiting):
+        if not any(place.lacks() for place in waiting):
             break
         # what was drawn after the labels takes room too: that moves some frames
         _arrange(page)
@@ -757,54 +763,21 @@ def _arrange(page: _Page) -> None:
     """Give every frame its final size and place."""
     _share(page)
     if short := page.lay_out():
-        raise ValueError(_advice(page, short))
-    _line_up(page.places)
-
-
-def _advice(page: _Page, short: list[_Place]) -> str:
-    """Name the plots that do not fit, and a size of the figure that holds them."""
-    names, grow = [], np.ones(2)
-    for place in short:
-        has = np.maximum(place.figure.bbox.size / page.figure.dpi, 0.1)
-        needs = has
-        # on its own: where one plot does not fit, matplotlib lays out none
-        while any(lacks := _alone(place, needs)) and max(needs) < 50:
-            needs = needs * np.where(lacks, 1.1, 1)
-        # once it is wide enough, the height it had may be enough
-        if not any(_alone(place, flat := np.array([needs[0], has[1]]))):
-            needs = flat
-        if any(needs > has):
-            title = place.plot.texts[0]
+        # where one plot does not fit matplotlib lays out none, so others may be
+        # named too
+        names = []
+        for place in short:
             name = place.letter or str(page.places.index(place) + 1)
+            title = place.plot.texts[0]
             names.append(f"{name} ({title})" if title else name)
-            grow = np.maximum(grow, needs / has)
-    size = page.figure.get_size_inches()
-    wide, high = np.where(grow > 1, np.ceil(size * grow * 10) / 10, size)
-    return (
-        f"No room for plot {', '.join(names)} in a figure of {size[0]:.4g} x "
-        f"{size[1]:.4g} inches. It fits with `.size({wide:.4g}, {high:.4g})`; or give "
-        "it a larger share with `widths`, `heights` or `design`"
-    )
-
-
-def _alone(place: _Place, size: np.ndarray) -> tuple[bool, bool]:
-    """Whether a plot lacks width or height on a page of this size."""
-    page = _Page(_blank(1, 1), iter(""), False)
-    page.places.append(_Place(place.plot.size(*size.tolist()), page.figure, place.bare))
-    page.places[0].paint()
-    page.lay_out()
-    return page.places[0].lacks()
-
-
-def _tracks(needs: list[tuple[slice, float]]) -> list[float]:
-    """The size of every row or column, so that each plot gets what it needs."""
-    sizes = np.zeros(max(span.stop for span, _ in needs))
-    for span, need in sorted(needs, key=lambda n: n[0].stop - n[0].start):
-        short = need - sizes[span].sum()
-        sizes[span] += max(short, 0) / (span.stop - span.start)
-    # a row or column of dots only is a blank place, as wide as the others are
-    sizes[sizes == 0] = sizes[sizes > 0].mean()
-    return sizes.tolist()
+        width, height = page.figure.get_size_inches()
+        raise ValueError(
+            f"No room for one of the plots {', '.join(names)} in a figure of "
+            f"{width:.4g} x {height:.4g} inches. Make it larger with "
+            "`.size(width=..., height=...)`, "
+            "or give the plot a larger share with `widths`, `heights` or `design`"
+        )
+    _line_up(page.places)
 
 
 def _axes_of(drawn: Any) -> Iterator[Axes]:
@@ -1125,10 +1098,14 @@ def panel(
 ) -> Panel:
     """Put plots, or other panels, together in one figure.
 
-    Frames of plots in one column or row line up. Every plot keeps the size it
-    has on its own, and the figure is as large as they need. Change that with
-    `widths`, `heights` or `.size`. Text keeps its size in points, so a figure can
-    be too small for its plots: the error then names a size that fits.
+    Frames of plots in one column or row line up. The places are equally large
+    unless `widths`, `heights` or `design` say otherwise, and the figure is as
+    large as its largest plot needs in every place. `.size` on a plot inside says
+    what that plot needs; the panel sets the places. Text keeps its size in
+    points, so a figure can be too small for its plots: the error then names them.
+
+    `a | b` and `a + b` are `panel(a, b)`, `a / b` has `ncol=1`, and a chain such
+    as `a | b | c` is one row.
 
     Args:
         *plots: In reading order. A function is a plot too: it gets an axes and
@@ -1191,25 +1168,33 @@ def panel(
 
 
 def _places(design: str, count: int) -> list[tuple[slice, slice]]:
-    # a dot or, as in patchwork, a # is an empty place
-    lines = design.replace(" ", "").replace("#", ".").split()
-    if len(set(map(len, lines))) != 1:
-        raise ValueError("The lines of `design` must be equally long")
-    grid = np.array([list(line) for line in lines])
-    names = sorted(set(grid.ravel()) - {"."})
-    if len(names) != count:
-        raise ValueError(f"`design` has {len(names)} letters for {count} plots")
-    spots = []
-    for name in names:
-        rows, columns = np.nonzero(grid == name)
-        spot = (
-            slice(int(rows.min()), int(rows.max()) + 1),
-            slice(int(columns.min()), int(columns.max()) + 1),
+    axes = Figure().subplot_mosaic(design)
+    if len(axes) != count:
+        raise ValueError(f"`design` has {len(axes)} letters for {count} plots")
+    return [
+        (
+            slice(spec.rowspan.start, spec.rowspan.stop),
+            slice(spec.colspan.start, spec.colspan.stop),
         )
-        if not (grid[spot] == name).all():
-            raise ValueError(f"{name} is not a rectangle in `design`")
-        spots.append(spot)
-    return spots
+        for spec in (axes[name].get_subplotspec() for name in sorted(axes))
+        if spec
+    ]
+
+
+def _join(first: "Part", second: "Part", how: Literal["|", "/"]) -> Panel:
+    parts: list[Part] = []
+    for part in (first, second):
+        # a chain made the same way, and not changed since, goes on
+        if (
+            isinstance(part, Panel)
+            and part.joined == how
+            and (part.texts, part.edits, part.inches) == ((None, None), (), None)
+        ):
+            parts += part.plots
+        else:
+            parts.append(part)
+    made = panel(*parts, ncol=None if how == "|" else 1)
+    return replace(made, joined=how)
 
 
 # what goes into a panel: a plot, or a function that draws on an axes
