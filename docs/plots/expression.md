@@ -66,7 +66,7 @@ Which cell types express which genes? Like `DotPlot` in Seurat.
 ### Basic
 
 ```python
-bp.pl.dot_plot(sc, genes, "cell_type")
+bp.pl.dot_plot(sc, features=genes, groupby="cell_type")
 ```
 
 ![Dot plot of four marker genes in eight cell types](../img/basic_dot.png){ width="420" height="361" }
@@ -117,7 +117,7 @@ extra, see [Install](../learn/first_plot.md#install).
 ### Basic
 
 ```python
-bp.pl.heatmap_plot(sc, genes, "cell_type")
+bp.pl.heatmap_plot(sc, features=genes, groupby="cell_type")
 ```
 
 ![Heatmap of four genes across single cells of eight types](../img/basic_heatmap.png){ width="700" height="163" }
@@ -133,7 +133,7 @@ bp.pl.heatmap_plot(sc, genes, "cell_type")
 - Inside a type the cells are sorted by the genes that are high there, so a red block fades
   from left to right. That is the sorting, not a time course.
 - In a narrow figure the names of the groups stand upright and need room, so give a height
-  too, for example `.size(3.5, 2)`.
+  too, for example `.size(width=3.5, height=2)`.
 
 ### Go further
 

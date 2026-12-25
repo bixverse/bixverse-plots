@@ -35,9 +35,9 @@ Give each plot a name, then join them. `|` puts them side by side, `/` one above
 
 ```python
 umap = bp.pl.embedding_plot(
-    sc, "umap", "cell_type", lineages=lineages
+    sc, embedding="umap", colour_by="cell_type", lineages=lineages
 )
-gene = bp.pl.feature_plot(sc, "LYZ")
+gene = bp.pl.feature_plot(sc, features="LYZ")
 umap | gene
 ```
 
@@ -54,24 +54,24 @@ letter for each plot, and `\n` starts a new row.
 ```python
 genes = ["CD3D", "NKG7", "MS4A1", "LYZ"]
 dots = bp.pl.dot_plot(
-    sc, genes, "cell_type", lineages=lineages
+    sc, features=genes, groupby="cell_type", lineages=lineages
 )
 bars = bp.pl.composition_plot(
     sc,
-    "cell_type",
-    "sample",
+    groupby="cell_type",
+    sample_key="sample",
     group_key="condition",
     donor_key="donor",
     lineages=lineages,
 )
 figure = bp.panel(
-    umap.title("Cell types"),
-    dots.title("Markers"),
-    bars.title("Composition per donor"),
+    umap.title(title="Cell types"),
+    dots.title(title="Markers"),
+    bars.title(title="Composition per donor"),
     design="AB\nCC",  # A and B on top, C across
     legend="bottom",  # one legend for all
 )
-figure = figure.size("page", 6.5)
+figure = figure.size(width="page", height=6.5)
 figure
 ```
 
@@ -91,7 +91,7 @@ them, as here.
 
 ## The right size
 
-A journal column is 3.5 inches wide and a page 7.2. `.size("column")` and `.size("page")`
+A journal column is 3.5 inches wide and a page 7.2. `.size(width="column")` and `.size(width="page")`
 set the width, and a second number the height in inches.
 
 The plots shrink, but the text keeps its size, so it can still be read. If a plot has no
@@ -103,7 +103,7 @@ large as its plots ask for, often more than a page.
 The ending of the file name sets the format:
 
 ```python
-figure.save("figure_1.pdf")
+figure.save(path="figure_1.pdf")
 ```
 
 | Ending | Use it for |
@@ -130,7 +130,7 @@ def genes_per_cell(ax):
     ax.set_ylabel("Cells")
 
 
-(umap | genes_per_cell).size("page", 3.2)
+(umap | genes_per_cell).size(width="page", height=3.2)
 ```
 
 ![A map of the cells beside a histogram](img/panel_own.png){ width="700" height="311" }
@@ -158,9 +158,9 @@ those use a panel.
 
 ## Small changes
 
-- `.title("Cell types", "24,673 cells")` writes a title and a grey line under it.
-- `.each(lambda ax: ax.set_xlim(0, 5))` makes the same change to every plot of a panel.
-- `.edit(lambda ax: ...)` changes one plot, also inside a panel.
+- `.title(title="Cell types", subtitle="24,673 cells")` writes a title and a grey line under it.
+- `.each(change=lambda ax: ax.set_xlim(0, 5))` makes the same change to every plot of a panel.
+- `.edit(change=lambda ax: ...)` changes one plot, also inside a panel.
 - `.ax` and `.figure` give you the objects of matplotlib.
 
 Frames in one row or column line up. Maps and other plots of a fixed shape are the

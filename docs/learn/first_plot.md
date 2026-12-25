@@ -25,7 +25,7 @@ import bixverse.embed  # needed for the UMAP
 import bixverse_plots as bp
 
 file = bv.io.download_kang_pbmc()
-sc = bv.io.load_h5ad("kang", file, verbose=0)
+sc = bv.io.load_h5ad(directory="kang", h5_path=file, verbose=0)
 ```
 
 These are immune cells from the blood of eight people ([Kang et al.
@@ -54,7 +54,7 @@ same four as in Seurat, whose names are in the comments:
 # FindVariableFeatures
 bv.pp.find_hvg(sc, verbose=0)
 # RunPCA, with 30 components
-bv.pp.calculate_pca(sc, 30, verbose=0)
+bv.pp.calculate_pca(sc, no_pcs=30, verbose=0)
 # FindNeighbors
 bv.graph.find_neighbours(sc, verbose=0)
 # RunUMAP
@@ -64,13 +64,13 @@ bv.embed.umap(sc)
 ## Draw it
 
 ```python
-bp.pl.embedding_plot(sc, "umap", "cell")
+bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell")
 ```
 
 ![UMAP of 28,896 cells coloured by cell type](../img/first_types.png){ width="650" height="448" }
 
 The three arguments are the data, the map and the column of `obs` that colours the cells. In
-a notebook the plot shows itself. In a script, add `.save("umap.png")`.
+a notebook the plot shows itself. In a script, add `.save(path="umap.png")`.
 
 How to read it:
 
@@ -87,7 +87,7 @@ Most cell types appear twice, once at the top and once at the bottom. Why?
 Colour the same map by treatment:
 
 ```python
-bp.pl.embedding_plot(sc, "umap", "stim")
+bp.pl.embedding_plot(sc, embedding="umap", colour_by="stim")
 ```
 
 ![The same UMAP coloured by control and stimulated](../img/first_stim.png){ width="570" height="448" }
@@ -100,7 +100,7 @@ analysis](whole_analysis.md) takes that gap out.
 ## Colour it by a gene
 
 ```python
-bp.pl.feature_plot(sc, "ISG15")
+bp.pl.feature_plot(sc, features="ISG15")
 ```
 
 ![UMAP coloured by the expression of ISG15](../img/first_gene.png){ width="390" height="297" }
@@ -114,10 +114,10 @@ some dark blue.
 Give the plot a name, then add a title and save:
 
 ```python
-plot = bp.pl.embedding_plot(sc, "umap", "cell")
-plot = plot.title("Blood cells of eight donors")
-plot.save("umap.pdf")  # for a paper
-plot.save("umap.png")  # for slides
+plot = bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell")
+plot = plot.title(title="Blood cells of eight donors")
+plot.save(path="umap.pdf")  # for a paper
+plot.save(path="umap.png")  # for slides
 ```
 
 The ending of the file name sets the format. The text in the PDF can still be edited in
@@ -134,7 +134,7 @@ This writes the PCA and the UMAP into the folder too.
 Next time, one line opens it again, with the map:
 
 ```python
-sc = bv.io.load_existing("kang")
+sc = bv.io.load_existing(directory="kang")
 ```
 
 ## Where to go next

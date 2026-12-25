@@ -79,7 +79,7 @@ def lineage_colours(lineages: Lineages) -> dict[str, str]:
             six lineages.
 
     Examples:
-        >>> lineage_colours({"T and NK": ["CD4 T", "NK"], "Myeloid": ["DC"]})
+        >>> lineage_colours(lineages={"T and NK": ["CD4 T", "NK"], "Myeloid": ["DC"]})
         {'CD4 T': '#579cb5', 'NK': '#34677f', 'DC': '#d78a32'}
     """
     if len(lineages) > len(_FAMILIES):
@@ -113,7 +113,7 @@ def sample_colours(samples: pl.Series) -> dict[str, str]:
 
     Examples:
         >>> colours = sample_colours(sc.obs(filtered=True)["sample"])
-        >>> embedding_plot(sc, "umap", "sample", colours=colours)
+        >>> embedding_plot(sc, embedding="umap", colour_by="sample", colours=colours)
     """
     levels = _levels(samples)
     return dict(zip(levels, _fills(levels, None), strict=True))

@@ -74,12 +74,12 @@ def curve(column, name):
 
 
 bp.panel(
-    curve("stability", "Stability"),
-    curve("best_error", "Relative error"),
+    curve(column="stability", name="Stability"),
+    curve(column="best_error", name="Relative error"),
     ncol=1,
     share="x",
     letters=None,
-).size(2.4, 2.5)
+).size(width=2.4, height=2.5)
 ```
 
 ![Stability and error for 4 to 12 programmes](../img/basic_nmf_k_sweep.png){ width="340" height="354" }
@@ -156,13 +156,13 @@ from zero up. Give it a table with the place of every cell and a column per prog
 
 ```python
 umap = bv.pl.extract_embedding_data(
-    sc, "umap", obs_cols=["cell_idx"]
+    sc, embedding="umap", obs_cols=["cell_idx"]
 )
 cells = umap.join(
     bv.nmf.get_data(res), on="cell_idx"
 )
 bp.pl.feature_plot(
-    cells, weights.columns[1:], value="score"
+    cells, features=weights.columns[1:], value="score"
 )
 ```
 
@@ -179,7 +179,7 @@ Which programmes make up the cells of each type?
 ### Basic
 
 ```python
-bp.pl.nmf_usage_plot(sc, res, "cell_type")
+bp.pl.nmf_usage_plot(sc, usage=res, groupby="cell_type")
 ```
 
 ![Stacked scores of six programmes in cells of every type](../img/basic_nmf_usage.png){ width="700" height="256" }
@@ -218,9 +218,9 @@ names = {
     for i in range(1, 7)
 }
 bp.pl.heatmap_plot(
-    scores.drop("cell_idx"),
-    list(names),
-    "cell_type",
+    x=scores.drop("cell_idx"),
+    features=list(names),
+    groupby="cell_type",
     feature_labels=names,
     sample_key="sample",
     annotation_key="condition",
@@ -277,10 +277,10 @@ itself, with six programmes each. That gives 96. It needs the `heatmap` extra.
 ```python
 # one column per programme: "101 ctrl_01", ...
 every = kang_programmes()
-bp.pl.program_similarity_plot(every, 8)
+bp.pl.program_similarity_plot(every, grouping=8)
 ```
 
-![Similarity of 96 programmes from 16 samples in eight blocks](../img/basic_program_similarity.png){ width="700" height="431" }
+![Similarity of 96 programmes from 16 samples in eight blocks](../img/basic_program_similarity.png){ width="700" height="436" }
 
 ### How to read it
 
@@ -309,7 +309,7 @@ condition = {
 }
 bp.pl.program_similarity_plot(
     every,
-    8,
+    grouping=8,
     annotation=condition,
     annotation_title="Condition",
     samples=sample_of,

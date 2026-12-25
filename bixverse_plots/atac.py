@@ -177,7 +177,7 @@ def fragment_length_plot(
             has a fragment.
 
     Examples:
-        >>> tss, lengths = bv.atac.fragment_profiles(sc, fragments, gtf)
+        >>> tss, lengths = bv.atac.fragment_profiles(sc, fragments=fragments, gtf=gtf)
         >>> fragment_length_plot(lengths)
     """
     columns = ("group", "length", "fraction", "fragments")
@@ -276,7 +276,7 @@ def tss_profile_plot(
         ValueError: If a column is missing or `colours` misses a group.
 
     Examples:
-        >>> tss, lengths = bv.atac.fragment_profiles(sc, fragments, gtf)
+        >>> tss, lengths = bv.atac.fragment_profiles(sc, fragments=fragments, gtf=gtf)
         >>> tss_profile_plot(tss)
     """
     _plottable(x, ("group", "offset", value), ("offset",))
@@ -369,8 +369,8 @@ def peak_to_gene_plot(
             gene is not in the table, or its name stands for several gene ids.
 
     Examples:
-        >>> links = bv.atac.peak_to_gene(mm, gtf, "leiden", fdr=None)
-        >>> peak_to_gene_plot(links, "LYZ")
+        >>> links = bv.atac.peak_to_gene(mm, gtf=gtf, group_by="leiden", fdr=None)
+        >>> peak_to_gene_plot(links, gene="LYZ")
     """
     numbers = ("distance", "r", "fdr")
     named = ("peak_id",) if n_labels > 0 else ()

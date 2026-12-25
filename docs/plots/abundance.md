@@ -57,7 +57,7 @@ What share of each sample does each cell type have? A stacked bar plot, like
 
 ```python
 bp.pl.composition_plot(
-    four, "cell_type", "sample"
+    four, groupby="cell_type", sample_key="sample"
 )
 ```
 
@@ -82,8 +82,8 @@ bp.pl.composition_plot(
 ```python
 bp.pl.composition_plot(
     sc,
-    "cell_type",
-    "sample",
+    groupby="cell_type",
+    sample_key="sample",
     group_key="condition",
     donor_key="donor",
     lineages=lineages,
@@ -111,7 +111,7 @@ there more cells of one condition than of the other?
 ### Basic
 
 ```python
-bp.pl.milo_nhood_plot(sc, k.milo)
+bp.pl.milo_nhood_plot(sc, milo_res=k.milo)
 ```
 
 ![Milo neighbourhoods on the UMAP, red and blue where significant](../img/basic_milo_nhood.png){ width="440" height="453" }
@@ -141,14 +141,14 @@ names the cell types, and `alpha` sets the cutoff.
 ```python
 bp.pl.milo_nhood_plot(
     sc,
-    k.milo,
+    milo_res=k.milo,
     groups=("ctrl", "stim"),
     labels=True,
     alpha=0.05,
 )
 ```
 
-![Milo neighbourhoods with cell type names and the group at each end of the scale](../img/milo_nhood_groups.png){ width="440" height="446" }
+![Milo neighbourhoods with cell type names and the group at each end of the scale](../img/milo_nhood_groups.png){ width="440" height="444" }
 
 ??? info "All arguments of `milo_nhood_plot`"
 

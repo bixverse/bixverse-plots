@@ -48,7 +48,7 @@ Where do the cells start, and where do they go?
 ### Basic
 
 ```python
-bp.pl.trajectory_plot(m.sc, fate)
+bp.pl.trajectory_plot(m.sc, fate=fate)
 ```
 
 ![UMAP of bone marrow coloured by pseudotime with three arrows](../img/basic_trajectory.png){ width="620" height="451" }
@@ -80,7 +80,7 @@ cells = {
     "C": "Run5_227357125462838",
 }
 bp.pl.trajectory_plot(
-    m.sc, fate, cells=cells, labels=True
+    m.sc, fate=fate, cells=cells, labels=True
 )
 ```
 
@@ -92,7 +92,7 @@ Entropy is high while a cell can still go several ways, and zero when only one i
 
 ```python
 bp.pl.trajectory_plot(
-    m.sc, fate, colour_by="entropy"
+    m.sc, fate=fate, colour_by="entropy"
 )
 ```
 
@@ -112,10 +112,10 @@ map](embeddings.md#feature_plot) draws any number from zero up. Give it a table 
 place of every cell and a column per branch.
 
 ```python
-umap = bv.pl.extract_embedding_data(m.sc, "umap")
+umap = bv.pl.extract_embedding_data(m.sc, embedding="umap")
 bp.pl.feature_plot(
-    umap.join(fate.branch_probs, on="cell_id"),
-    fate.branches,
+    x=umap.join(fate.branch_probs, on="cell_id"),
+    features=fate.branches,
     value="probability",
     scale_mode="shared",
 )
@@ -142,7 +142,7 @@ some = names.join(
     maintain_order="left",
 )
 colours = bp.lineage_colours(
-    {b: [b] for b in fate.branches}
+    lineages={b: [b] for b in fate.branches}
 )
 
 
@@ -164,7 +164,7 @@ def bars(ax):
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncols=3)
 
 
-bp.panel(bars, letters=None).size(3.1, 1.6)
+bp.panel(bars, letters=None).size(width=3.1, height=1.6)
 ```
 
 ![Fate probabilities of four cells as stacked bars](../img/basic_fate.png){ width="440" height="227" }
@@ -210,7 +210,7 @@ bp.panel(
     *map(chosen, fate.branches),
     share="y",
     letters=None,
-).size("page", 2)
+).size(width="page", height=2)
 ```
 
 ![Cells chosen for each of three branches along pseudotime](../img/basic_branch_selection.png){ width="700" height="194" }
@@ -228,7 +228,7 @@ When does a gene go up or down, and in which branch?
 ### Basic
 
 ```python
-bp.pl.gene_trend_plot(trends, "GATA1")
+bp.pl.gene_trend_plot(trends, genes="GATA1")
 ```
 
 ![GATA1 along pseudotime, one line per branch](../img/basic_gene_trend.png){ width="340" height="264" }
@@ -251,7 +251,7 @@ Each gene has its own y axis, so compare the lines within a box.
 
 ```python
 bp.pl.gene_trend_plot(
-    trends, ["CD34", "GATA1", "MPO", "IRF8"]
+    trends, genes=["CD34", "GATA1", "MPO", "IRF8"]
 )
 ```
 
@@ -265,7 +265,7 @@ column a branch.
 ```python
 bp.pl.gene_trend_plot(
     trends,
-    ["CD34", "GATA1", "MPO"],
+    genes=["CD34", "GATA1", "MPO"],
     x=m.sc,
     fate=fate,
 )

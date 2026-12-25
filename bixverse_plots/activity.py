@@ -176,7 +176,9 @@ def activity_target_plot(
             targets, or a gene has two rows.
 
     Examples:
-        >>> activity_target_plot(targets.filter(source="STAT1")).title("STAT1")
+        >>> activity_target_plot(frame=targets.filter(source="STAT1")).title(
+        ...     title="STAT1"
+        ... )
     """
     columns = (target, statistic, weight)
     data = _plottable(frame, columns, columns[1:]).drop_nulls(target)

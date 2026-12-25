@@ -70,7 +70,7 @@ def bar_plot(
             below 1.
 
     Examples:
-        >>> bar_plot(scores.filter(cell_type="B cell"))
+        >>> bar_plot(frame=scores.filter(cell_type="B cell"))
     """
     if n_terms < 1:
         raise ValueError("`n_terms` must be at least 1")

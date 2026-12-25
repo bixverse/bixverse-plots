@@ -286,8 +286,8 @@ def embedding_plot(
             below one, or `lineages` or `colours` misses a value.
 
     Examples:
-        >>> embedding_plot(sc, "umap", "cell_type", labels=True)
-        >>> embedding_plot(sc, "umap", "cell_type", geom="hex")
+        >>> embedding_plot(sc, embedding="umap", colour_by="cell_type", labels=True)
+        >>> embedding_plot(sc, embedding="umap", colour_by="cell_type", geom="hex")
     """
     if isinstance(x, pl.DataFrame):
         frame = x
@@ -426,7 +426,7 @@ def feature_plot(
         KeyError: If the object has no such obs column.
 
     Examples:
-        >>> feature_plot(sc, ["CD3D", "MS4A1", "LYZ"])
+        >>> feature_plot(sc, features=["CD3D", "MS4A1", "LYZ"])
     """
     features = _listed(features)
     if isinstance(x, pl.DataFrame):
@@ -773,7 +773,7 @@ def paga_plot(
         ValueError: If `lineages` or `colours` misses a cell type.
 
     Examples:
-        >>> paga_plot(sc, bv.traj.run_paga(sc, "cell_type"))
+        >>> paga_plot(sc, paga_res=bv.traj.run_paga(sc, cluster_col="cell_type"))
     """
     column = str(paga_res.params["cluster_col"])
     graph = bv.pl.extract_paga_plot_data(

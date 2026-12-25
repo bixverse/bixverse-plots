@@ -46,7 +46,7 @@ types = [
 ]
 cells = bv.pl.extract_gene_expression(
     sc,
-    ["CD74", "ISG15"],
+    features=["CD74", "ISG15"],
     obs_cols=[
         "cell_type",
         "condition",
@@ -68,8 +68,8 @@ lineages = {
 
 </details>
 
-The first argument can also be the object itself: `bp.pl.violin_plot(sc, "cell_type",
-"CD74")` draws all eight cell types. The table is there to show five.
+The first argument can also be the object itself: `bp.pl.violin_plot(sc, groupby="cell_type",
+variable="CD74")` draws all eight cell types. The table is there to show five.
 
 ## Violin { #violin_plot }
 
@@ -79,7 +79,7 @@ in Seurat or `geom_violin` in ggplot2.
 ### Basic
 
 ```python
-bp.pl.violin_plot(cells, "cell_type", "CD74")
+bp.pl.violin_plot(cells, groupby="cell_type", variable="CD74")
 ```
 
 ![Violins of CD74 in five cell types](../img/basic_violin.png){ width="470" height="267" }
@@ -109,8 +109,8 @@ numbers on top count the cells of each half.
 ```python
 bp.pl.violin_plot(
     cells,
-    "cell_type",
-    "ISG15",
+    groupby="cell_type",
+    variable="ISG15",
     split_by="condition",
     lineages=lineages,
 )
@@ -126,8 +126,8 @@ A median of zero does not tell you whether 10% or 40% of the cells have the gene
 ```python
 bp.pl.violin_plot(
     cells,
-    "cell_type",
-    "ISG15",
+    groupby="cell_type",
+    variable="ISG15",
     split_by="condition",
     detected=True,
     lineages=lineages,
@@ -151,7 +151,7 @@ ggplot2.
 ### Basic
 
 ```python
-bp.pl.box_plot(cells, "cell_type", "CD74")
+bp.pl.box_plot(cells, groupby="cell_type", variable="CD74")
 ```
 
 ![Box plots of CD74 in five cell types](../img/basic_box.png){ width="470" height="267" }
@@ -176,7 +176,7 @@ This is where a box plot is at its best. Here are the counts per cell in all 16 
 `lib_size` gets a log axis without asking.
 
 ```python
-bp.pl.box_plot(sc, "sample", "lib_size")
+bp.pl.box_plot(sc, groupby="sample", variable="lib_size")
 ```
 
 ![Box plots of the counts per cell in 16 samples](../img/box_samples.png){ width="700" height="227" }
@@ -196,8 +196,8 @@ donors = (
 )
 bp.pl.box_plot(
     donors,
-    "cell_type",
-    "ISG15",
+    groupby="cell_type",
+    variable="ISG15",
     split_by="condition",
     metric_labels={
         "ISG15": "ISG15, mean per donor"
@@ -228,8 +228,8 @@ shares = (
 )
 bp.pl.box_plot(
     shares,
-    "cell_type",
-    "share",
+    groupby="cell_type",
+    variable="share",
     split_by="condition",
     paired=True,
     sample_key="donor",
@@ -255,7 +255,7 @@ What is the shape, and where exactly are the quartiles?
 
 ```python
 bp.pl.violin_box_plot(
-    cells, "cell_type", "CD74"
+    cells, groupby="cell_type", variable="CD74"
 )
 ```
 
@@ -275,8 +275,8 @@ bp.pl.violin_box_plot(
 ```python
 bp.pl.violin_box_plot(
     cells,
-    "cell_type",
-    "ISG15",
+    groupby="cell_type",
+    variable="ISG15",
     split_by="condition",
     lineages=lineages,
 )
@@ -298,7 +298,7 @@ What do the cells themselves look like?
 ### Basic
 
 ```python
-bp.pl.raincloud_plot(cells, "cell_type", "CD74")
+bp.pl.raincloud_plot(cells, groupby="cell_type", variable="CD74")
 ```
 
 ![Rainclouds of CD74 in five cell types](../img/basic_raincloud.png){ width="470" height="267" }
@@ -318,8 +318,8 @@ bp.pl.raincloud_plot(cells, "cell_type", "CD74")
 ```python
 bp.pl.raincloud_plot(
     cells,
-    "cell_type",
-    "ISG15",
+    groupby="cell_type",
+    variable="ISG15",
     split_by="condition",
     lineages=lineages,
 )
@@ -359,8 +359,8 @@ The violins show the cells, and the test compares the means of the eight donors.
 ```python
 bp.pl.violin_box_plot(
     cells,
-    "cell_type",
-    "ISG15",
+    groupby="cell_type",
+    variable="ISG15",
     split_by="condition",
     method="t-test",
     sample_key="donor",
@@ -382,8 +382,8 @@ adjusted by Holm's method.
 ```python
 bp.pl.violin_box_plot(
     cells,
-    "cell_type",
-    "ISG15",
+    groupby="cell_type",
+    variable="ISG15",
     split_by="condition",
     method="t-test",
     sample_key="donor",
@@ -404,11 +404,11 @@ donors, so the test is paired.
 ```python
 obs = sc.obs(filtered=True)
 bp.pl.violin_box_plot(
-    obs.filter(
+    x=obs.filter(
         pl.col("cell_type").is_in(types)
     ),
-    "cell_type",
-    "nnz",
+    groupby="cell_type",
+    variable="nnz",
     method="friedman",
     comparisons=[
         ("CD4 T", "CD8 T"),
@@ -432,8 +432,8 @@ treated = cells.filter(
 )
 bp.pl.violin_box_plot(
     treated,
-    "cell_type",
-    "ISG15",
+    groupby="cell_type",
+    variable="ISG15",
     method="t-test",
     ref_group="CD14 mono",
     sample_key="donor",

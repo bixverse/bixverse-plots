@@ -20,7 +20,7 @@ import polars as pl
 
 file = bv.io.download_kang_pbmc()
 sc = bv.io.load_h5ad(
-    "kang_analysis", file, verbose=0
+    directory="kang_analysis", h5_path=file, verbose=0
 )
 
 # shorter names for the cell types
@@ -38,7 +38,7 @@ donor = pl.col("ind").cast(pl.String)
 condition = pl.col("stim").cast(pl.String)
 cell_type = pl.col("cell").cast(pl.String)
 sc.add_obs(
-    sc.obs().select(
+    frame=sc.obs().select(
         "cell_idx",
         cell_type=cell_type.replace(short),
         donor=donor,
@@ -66,8 +66,8 @@ genes = cells["nnz"].log10()
 # each sample gets its own cutoffs
 samples = cells["sample"].to_list()
 qc = bv.qc.run_cell_qc(
-    {"log10_nnz": genes},
-    cells["cell_idx"].to_numpy(),
+    metrics={"log10_nnz": genes},
+    cells_to_keep=cells["cell_idx"].to_numpy(),
     groups=samples,
 )
 bp.pl.density_plot(qc)
@@ -84,7 +84,7 @@ The hills lie above each other, so no sample failed. The check flags 534 of 24,5
 keep the other 24,042.
 
 ```python
-sc.set_cells_to_keep(qc.cell_idx[~qc.combined])
+sc.set_cells_to_keep(cells=qc.cell_idx[~qc.combined])
 ```
 
 !!! note "Judge cells within a sample, not within a cell type"
@@ -109,7 +109,7 @@ from a few red blood cells, and below it are chemokines such as *CCL7* and *CCL8
 which immune cells call others.
 
 ```python
-bv.pp.calculate_pca(sc, 30, verbose=0)
+bv.pp.calculate_pca(sc, no_pcs=30, verbose=0)
 
 
 def elbow(ax):
@@ -126,7 +126,7 @@ def elbow(ax):
     ax.set_ylabel("Standard deviation")
 
 
-bp.panel(elbow, letters=None).size(2.4, 1.8)
+bp.panel(elbow, letters=None).size(width=2.4, height=1.8)
 ```
 
 ![Standard deviation of 30 principal components, falling and then flat](../img/analysis_elbow.png){ width="340" height="255" }
@@ -145,7 +145,7 @@ appeared twice. Harmony shifts the components until the samples overlap.
 ```python
 bv.integrate.harmony(
     sc,
-    "condition",
+    batch_column="condition",
     additional_batch_columns=["donor"],
     verbose=0,
 )
@@ -153,7 +153,7 @@ bv.graph.find_neighbours(
     sc, embd_to_use="harmony", verbose=0
 )
 bv.embed.umap(sc)
-bp.pl.embedding_plot(sc, "umap", "condition")
+bp.pl.embedding_plot(sc, embedding="umap", colour_by="condition")
 ```
 
 ![UMAP after Harmony, control and stimulated cells mixed](../img/analysis_condition.png){ width="500" height="446" }
@@ -171,7 +171,7 @@ bv.graph.find_clusters(
     sc, res=0.3, name="clusters"
 )
 bp.pl.embedding_plot(
-    sc, "umap", "clusters", labels=True
+    sc, embedding="umap", colour_by="clusters", labels=True
 )
 ```
 
@@ -184,7 +184,7 @@ little. Known marker genes tell us what the clusters are:
 genes = ["CD3D", "IL7R", "CD8A", "NKG7"]
 genes += ["GNLY", "MS4A1", "LYZ", "CD14"]
 genes += ["FCGR3A", "FCER1A", "PPBP"]
-bp.pl.dot_plot(sc, genes, "clusters")
+bp.pl.dot_plot(sc, features=genes, groupby="clusters")
 ```
 
 ![Dot plot of eleven marker genes in 14 clusters](../img/analysis_markers.png){ width="580" height="540" }
@@ -199,7 +199,7 @@ The authors of the data named the cells as well. Do we agree?
 
 ```python
 bp.pl.composition_plot(
-    sc, "cell_type", "clusters"
+    sc, groupby="cell_type", sample_key="clusters"
 )
 ```
 
@@ -225,8 +225,8 @@ lineages = {
 }
 bp.pl.embedding_plot(
     sc,
-    "umap",
-    "cell_type",
+    embedding="umap",
+    colour_by="cell_type",
     lineages=lineages,
     labels=True,
 )
@@ -239,8 +239,8 @@ bp.pl.embedding_plot(
 ```python
 bp.pl.composition_plot(
     sc,
-    "cell_type",
-    "sample",
+    groupby="cell_type",
+    sample_key="sample",
     group_key="condition",
     donor_key="donor",
     lineages=lineages,
@@ -258,9 +258,9 @@ A stacked bar cannot say whether a small change is real. edgeR's test for propor
 ```python
 shares = bv.de.test_proportions(
     sc,
-    "sample",
-    "cell_type",
-    "~ donor + condition",
+    sample_col="sample",
+    group_col="cell_type",
+    design="~ donor + condition",
 )
 table = shares.select("group", "log_or", "fdr")
 print(table.sort("fdr"))
@@ -296,8 +296,8 @@ certain. `log_or` is on a log2 scale: 0.25 for the NK cells is about 1.2 times t
 ```python
 bp.pl.violin_box_plot(
     sc,
-    "cell_type",
-    "CXCL10",
+    groupby="cell_type",
+    variable="CXCL10",
     split_by="condition",
     lineages=lineages,
     method="t-test",
@@ -350,7 +350,7 @@ design = samples.select(
     .alias("stim"),
 )
 results = bv.de.pseudobulk_dge(
-    sc, cells_of, design, coef="stim", verbose=0
+    sc, cell_list=cells_of, design=design, coef="stim", verbose=0
 )
 bp.pl.volcano_plot(
     results, groups=("ctrl", "stim")
@@ -374,8 +374,8 @@ top = (
 )
 bp.pl.heatmap_plot(
     sc,
-    top,
-    "cell_type",
+    features=top,
+    groupby="cell_type",
     sample_key="sample",  # one column per sample
     annotation_key="condition",
     lineages=lineages,
@@ -396,12 +396,12 @@ a sketch of the layout: A and B side by side, C below them.
 
 ```python
 umap = bp.pl.embedding_plot(
-    sc, "umap", "cell_type", lineages=lineages
+    sc, embedding="umap", colour_by="cell_type", lineages=lineages
 )
 bars = bp.pl.composition_plot(
     sc,
-    "cell_type",
-    "sample",
+    groupby="cell_type",
+    sample_key="sample",
     group_key="condition",
     donor_key="donor",
     lineages=lineages,
@@ -411,13 +411,13 @@ volcano = bp.pl.volcano_plot(
 )
 
 figure = bp.panel(
-    umap.title("Cell types"),
-    volcano.title("Response of CD14 monocytes"),
-    bars.title("Cell types in every sample"),
+    umap.title(title="Cell types"),
+    volcano.title(title="Response of CD14 monocytes"),
+    bars.title(title="Cell types in every sample"),
     design="AB\nCC",
     legend="bottom",
-).size("page", 7)
-figure.save("figure_1.pdf")
+).size(width="page", height=7)
+figure.save(path="figure_1.pdf")
 figure
 ```
 

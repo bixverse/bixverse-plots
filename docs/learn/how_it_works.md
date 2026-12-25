@@ -16,9 +16,9 @@ import polars as pl
 
 # 218 MB, the first time only
 file = bv.io.download_kang_pbmc()
-sc = bv.io.load_h5ad("kang", file, verbose=0)
+sc = bv.io.load_h5ad(directory="kang", h5_path=file, verbose=0)
 bv.pp.find_hvg(sc, verbose=0)
-bv.pp.calculate_pca(sc, 30, verbose=0)
+bv.pp.calculate_pca(sc, no_pcs=30, verbose=0)
 bv.graph.find_neighbours(sc, verbose=0)
 bv.embed.umap(sc)
 ```
@@ -31,7 +31,7 @@ too, in `bixverse.pl`. They have the same names here and take the same first arg
 First say what to draw from, then what to draw:
 
 ```python
-bp.pl.feature_plot(sc, "LYZ")
+bp.pl.feature_plot(sc, features="LYZ")
 ```
 
 ![UMAP coloured by the expression of LYZ](../img/works_feature.png){ width="390" height="297" }
@@ -54,7 +54,7 @@ the cells, and `bv.pl.extract_gene_expression` adds genes to it, like `FetchData
 
 ```python
 cells = bv.pl.extract_gene_expression(
-    sc, ["LYZ"], obs_cols=["cell", "stim"]
+    sc, features=["LYZ"], obs_cols=["cell", "stim"]
 )
 three = [
     "B cells",
@@ -62,7 +62,7 @@ three = [
     "CD14+ Monocytes",
 ]
 some = cells.filter(pl.col("cell").is_in(three))
-bp.pl.violin_box_plot(some, "cell", "LYZ")
+bp.pl.violin_box_plot(some, groupby="cell", variable="LYZ")
 ```
 
 ![LYZ in three cell types](../img/works_table.png){ width="360" height="289" }
@@ -90,7 +90,7 @@ as in the examples.
 
 ```python
 bp.pl.violin_box_plot(
-    some, "cell", "LYZ", split_by="stim"
+    some, groupby="cell", variable="LYZ", split_by="stim"
 )
 ```
 
@@ -118,7 +118,7 @@ lineages = {
     "Megakaryocyte": ["Megakaryocytes"],
 }
 bp.pl.embedding_plot(
-    sc, "umap", "cell", lineages=lineages
+    sc, embedding="umap", colour_by="cell", lineages=lineages
 )
 ```
 
@@ -156,13 +156,13 @@ The function returns a plot object. In a notebook it shows itself when it is the
 of a cell. Before that nothing is drawn, so you can still change it:
 
 ```python
-plot = bp.pl.violin_box_plot(some, "cell", "LYZ")
+plot = bp.pl.violin_box_plot(some, groupby="cell", variable="LYZ")
 plot = plot.title(
-    "Monocytes make lysozyme", "8 donors"
+    title="Monocytes make lysozyme", subtitle="8 donors"
 )
-plot = plot.size("column", 3)
+plot = plot.size(width="column", height=3)
 plot = plot.each(
-    lambda ax: ax.set_ylabel(
+    change=lambda ax: ax.set_ylabel(
         "LYZ, log expression"
     )
 )
@@ -177,7 +177,7 @@ plot
 | `.size(width, height)` | Sets the size in inches; `"column"` is 3.5 wide, `"page"` 7.2 |
 | `.each(change)` | Changes every axes of the plot with matplotlib |
 | `.edit(change)` | The same, but your function gets all axes at once |
-| `.save("plot.pdf")` | Writes a file |
+| `.save(path="plot.pdf")` | Writes a file |
 
 All but `.save` give you a new plot and leave the old one as it was. That is why the lines
 above begin with `plot =`.
@@ -193,9 +193,9 @@ and `.each` leaves them alone.
 
 ```python
 umap = bp.pl.embedding_plot(
-    sc, "umap", "cell", lineages=lineages
+    sc, embedding="umap", colour_by="cell", lineages=lineages
 )
-gene = bp.pl.feature_plot(sc, "LYZ")
+gene = bp.pl.feature_plot(sc, features="LYZ")
 umap | gene
 ```
 

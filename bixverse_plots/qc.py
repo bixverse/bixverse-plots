@@ -255,7 +255,12 @@ def density_plot(
             a negative value or a sample that is half zeros.
 
     Examples:
-        >>> density_plot(sc, "sample", "nnz", metric_labels={"nnz": "Genes per cell"})
+        >>> density_plot(
+        ...     sc,
+        ...     sample_key="sample",
+        ...     variable="nnz",
+        ...     metric_labels={"nnz": "Genes per cell"},
+        ... )
     """
     qc, metrics, log, order = _calls(
         x, sample_key, variable, direction, threshold, log_scale
@@ -404,9 +409,9 @@ def mito_plot(
         ValueError: If a column or metric is missing, or no cell has genes.
 
     Examples:
-        >>> bv.qc.gene_set_proportions(sc, {"mito": mito_genes})
-        >>> mito_plot(sc, "sample")
-        >>> mito_plot(sc, "sample", hard_threshold=0.1)
+        >>> bv.qc.gene_set_proportions(sc, gene_set_list={"mito": mito_genes})
+        >>> mito_plot(sc, sample_key="sample")
+        >>> mito_plot(sc, sample_key="sample", hard_threshold=0.1)
     """
     if isinstance(x, bv.qc.CellQc):
         across = nb_features or "log10_nnz"

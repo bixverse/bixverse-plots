@@ -45,7 +45,7 @@ Which groups of cells are there, and where do they lie? Like `DimPlot` in Seurat
 ### Basic
 
 ```python
-bp.pl.embedding_plot(sc, "umap", "cell_type")
+bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell_type")
 ```
 
 ![UMAP of 24,673 cells, one colour per cell type](../img/basic_embedding.png){ width="520" height="448" }
@@ -71,8 +71,8 @@ of one colour, and puts them together in the legend.
 ```python
 bp.pl.embedding_plot(
     sc,
-    "umap",
-    "cell_type",
+    embedding="umap",
+    colour_by="cell_type",
     labels=True,
     lineages=lineages,
 )
@@ -87,8 +87,8 @@ Name a colour for every value. This works for any text column.
 ```python
 bp.pl.embedding_plot(
     sc,
-    "umap",
-    "condition",
+    embedding="umap",
+    colour_by="condition",
     colours={
         "ctrl": "#9aa5ab",
         "stim": "#a8323e",
@@ -106,15 +106,15 @@ table.
 
 ```python
 table = bv.pl.extract_embedding_data(
-    sc, "umap", obs_cols=["lib_size"]
+    sc, embedding="umap", obs_cols=["lib_size"]
 )
 table = table.with_columns(
     log10_counts=pl.col("lib_size").log10()
 )
 bp.pl.embedding_plot(
     table,
-    "umap",
-    "log10_counts",
+    embedding="umap",
+    colour_by="log10_counts",
     cmap="cividis",
 )
 ```
@@ -133,7 +133,7 @@ bp.pl.embedding_plot(
 
 ```python
 bp.pl.embedding_plot(
-    sc, "umap", "cell_type", geom="hex"
+    sc, embedding="umap", colour_by="cell_type", geom="hex"
 )
 ```
 
@@ -161,7 +161,7 @@ Which cells express a gene? Like `FeaturePlot` in Seurat.
 ### Basic
 
 ```python
-bp.pl.feature_plot(sc, "LYZ")
+bp.pl.feature_plot(sc, features="LYZ")
 ```
 
 ![UMAP coloured by the expression of LYZ](../img/basic_feature.png){ width="290" height="290" }
@@ -186,7 +186,7 @@ Give a list. Every gene gets its own colour scale, with the numbers beside the m
 compare cells within a map, not one map with the next.
 
 ```python
-bp.pl.feature_plot(sc, ["CD3D", "MS4A1", "LYZ"])
+bp.pl.feature_plot(sc, features=["CD3D", "MS4A1", "LYZ"])
 ```
 
 ![CD3D, MS4A1 and LYZ, each on its own map](../img/feature.png){ width="700" height="253" }
@@ -199,7 +199,7 @@ With `scale_mode="shared"` yellow means the same in every map, so genes can be c
 ```python
 bp.pl.feature_plot(
     sc,
-    ["ISG15", "IFIT1", "CXCL10", "LYZ"],
+    features=["ISG15", "IFIT1", "CXCL10", "LYZ"],
     scale_mode="shared",
     ncol=2,
     feature_labels={"CXCL10": "CXCL10 (IP-10)"},
@@ -217,7 +217,7 @@ use a [violin plot with donors](distributions.md#statistical-tests).
 ```python
 bp.pl.feature_plot(
     sc,
-    ["ISG15", "CXCL10", "LYZ"],
+    features=["ISG15", "CXCL10", "LYZ"],
     split_by="condition",
 )
 ```
@@ -232,7 +232,7 @@ stray count no longer stand out, and the islands that really use the gene do.
 
 ```python
 bp.pl.feature_plot(
-    sc, ["CD3D", "MS4A1", "LYZ"], geom="hex"
+    sc, features=["CD3D", "MS4A1", "LYZ"], geom="hex"
 )
 ```
 
@@ -265,12 +265,12 @@ neighbours, compared with what chance would give.
 ### Basic
 
 ```python
-bp.pl.paga_plot(sc, k.paga)
+bp.pl.paga_plot(sc, paga_res=k.paga)
 ```
 
 ![PAGA graph of eight cell types over the UMAP](../img/basic_paga.png){ width="520" height="448" }
 
-`k.paga` is the result of `bv.traj.run_paga(sc, "cell_type")`.
+`k.paga` is the result of `bv.traj.run_paga(sc, cluster_col="cell_type")`.
 
 ### How to read it
 
@@ -290,7 +290,7 @@ these are blood cells that finished developing, and most types are still joined.
 
 ```python
 bp.pl.paga_plot(
-    sc, k.paga, threshold=0.5, lineages=lineages
+    sc, paga_res=k.paga, threshold=0.5, lineages=lineages
 )
 ```
 

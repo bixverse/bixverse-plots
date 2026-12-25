@@ -255,8 +255,8 @@ def heatmap_plot(
             a gene has no block, or `group_order` or `colours` miss a cell type.
 
     Examples:
-        >>> heatmap_plot(sc, ["CD3D", "MS4A1", "LYZ"], "cell_type")
-        >>> heatmap_plot(sc, genes, "cell_type", sample_key="sample")
+        >>> heatmap_plot(sc, features=["CD3D", "MS4A1", "LYZ"], groupby="cell_type")
+        >>> heatmap_plot(sc, features=genes, groupby="cell_type", sample_key="sample")
     """
     if groupby is None:
         raise ValueError("groupby is needed")

@@ -56,8 +56,8 @@ def annotate_embedding(
         ValueError: If a column or a cluster colour is missing.
 
     Examples:
-        >>> ax = bv.pl.embedding_plot(frame, "umap", "cell_type")
-        >>> annotate_embedding(ax, frame, "cell_type", labels=True)
+        >>> ax = bv.pl.embedding_plot(frame, embedding="umap", colour_by="cell_type")
+        >>> annotate_embedding(ax, frame, label_by="cell_type", labels=True)
     """
     if missing := [c for c in (label_by, "dim_1", "dim_2") if c not in frame.columns]:
         raise ValueError(f"Columns not in frame: {missing}")

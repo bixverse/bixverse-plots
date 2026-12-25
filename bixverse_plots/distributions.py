@@ -573,8 +573,8 @@ def violin_plot(
             or a log scale, or the `method` cannot be run.
 
     Examples:
-        >>> violin_plot(sc, "sample", "nnz")
-        >>> violin_plot(sc, "cell_type", "ISG15", split_by="condition")
+        >>> violin_plot(sc, groupby="sample", variable="nnz")
+        >>> violin_plot(sc, groupby="cell_type", variable="ISG15", split_by="condition")
     """
     return _distributions(
         _violin, x, groupby, variable, split_by, log_scale, lineages,
@@ -660,8 +660,10 @@ def box_plot(
             value per donor in a box, or the `method` cannot be run.
 
     Examples:
-        >>> box_plot(sc, "sample", "nnz")
-        >>> box_plot(per_donor, "cell_type", "ISG15", split_by="condition")
+        >>> box_plot(sc, groupby="sample", variable="nnz")
+        >>> box_plot(
+        ...     per_donor, groupby="cell_type", variable="ISG15", split_by="condition"
+        ... )
     """
     return _distributions(
         _box, x, groupby, variable, split_by, log_scale, lineages,
@@ -747,8 +749,10 @@ def violin_box_plot(
             or a log scale, or the `method` cannot be run.
 
     Examples:
-        >>> violin_box_plot(sc, "sample", "nnz")
-        >>> violin_box_plot(sc, "cell_type", "ISG15", split_by="condition")
+        >>> violin_box_plot(sc, groupby="sample", variable="nnz")
+        >>> violin_box_plot(
+        ...     sc, groupby="cell_type", variable="ISG15", split_by="condition"
+        ... )
     """
     return _distributions(
         _violin_box, x, groupby, variable, split_by, log_scale, lineages,
@@ -829,8 +833,10 @@ def raincloud_plot(
             a group, there is nothing to draw, or the `method` cannot be run.
 
     Examples:
-        >>> raincloud_plot(sc, "sample", "nnz")
-        >>> raincloud_plot(sc, "cell_type", "ISG15", split_by="condition")
+        >>> raincloud_plot(sc, groupby="sample", variable="nnz")
+        >>> raincloud_plot(
+        ...     sc, groupby="cell_type", variable="ISG15", split_by="condition"
+        ... )
     """
     return _distributions(
         _raincloud, x, groupby, variable, split_by, log_scale, lineages,

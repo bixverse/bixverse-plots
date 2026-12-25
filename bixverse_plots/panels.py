@@ -178,7 +178,7 @@ class Plot:
             change: Gets what `.ax` gives.
 
         Examples:
-            >>> plot.edit(lambda ax: ax.set_xlabel("log2 FC, stim over ctrl"))
+            >>> plot.edit(change=lambda ax: ax.set_xlabel("log2 FC, stim over ctrl"))
         """
         return replace(self, edits=(*self.edits, change))
 
@@ -189,7 +189,7 @@ class Plot:
         Heatmaps drawn by Marsilea are left alone.
 
         Examples:
-            >>> (volcano_1 | volcano_2).each(lambda ax: ax.set_xlim(-8, 8))
+            >>> (volcano_1 | volcano_2).each(change=lambda ax: ax.set_xlim(-8, 8))
         """
         return self.edit(lambda drawn: [change(ax) for ax in _axes_of(drawn)])
 
@@ -361,7 +361,7 @@ class Panel(Plot):
         Heatmaps drawn by Marsilea are left alone.
 
         Examples:
-            >>> (volcano_1 | volcano_2).each(lambda ax: ax.set_xlim(-8, 8))
+            >>> (volcano_1 | volcano_2).each(change=lambda ax: ax.set_xlim(-8, 8))
         """
         if self.edits:  # those came first
             return super().each(change)
@@ -1074,12 +1074,12 @@ def panel(
             two colours in a shared legend, or shared axes differ in scale or names.
 
     Examples:
-        >>> umap = bp.pl.embedding_plot(sc, "umap", "cell_type")
-        >>> dots = bp.pl.dot_plot(sc, genes, "cell_type")
+        >>> umap = bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell_type")
+        >>> dots = bp.pl.dot_plot(sc, features=genes, groupby="cell_type")
         >>> umap | dots
-        >>> bp.panel(umap, composition, legend="bottom").size("page")
+        >>> bp.panel(umap, composition, legend="bottom").size(width="page")
         >>> umap | (lambda ax: seaborn.histplot(obs, x="nnz", ax=ax))
-        >>> bp.panel(umap, dots, widths=[1, 2], letters="A").save("figure_1.pdf")
+        >>> bp.panel(umap, dots, widths=[1, 2], letters="A").save(path="figure_1.pdf")
     """
     if not plots:
         raise ValueError("A panel needs at least one plot")

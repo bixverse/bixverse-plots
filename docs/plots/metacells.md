@@ -46,7 +46,7 @@ Do the metacells cover all cells, the rare ones too?
 
 ```python
 bp.pl.metacell_embedding_plot(
-    sc, mc, "cell_type"
+    sc, mc=mc, colour_by="cell_type"
 )
 ```
 
@@ -71,8 +71,8 @@ that is mostly of that type. The others were swallowed by a neighbour.
 ```python
 bp.pl.metacell_embedding_plot(
     sc,
-    mc,
-    "cell_type",
+    mc=mc,
+    colour_by="cell_type",
     lineages=lineages,
     kept=True,
 )
@@ -89,7 +89,7 @@ have its most common type.
 
 ```python
 bp.pl.metacell_embedding_plot(
-    sc, mc, "mc_purity"
+    sc, mc=mc, colour_by="mc_purity"
 )
 ```
 
@@ -98,7 +98,7 @@ bp.pl.metacell_embedding_plot(
 #### Coloured by a gene
 
 ```python
-bp.pl.metacell_embedding_plot(sc, mc, "ISG15")
+bp.pl.metacell_embedding_plot(sc, mc=mc, colour_by="ISG15")
 ```
 
 ![ISG15 in every metacell](../img/metacell_gene.png){ width="480" height="444" }
@@ -131,8 +131,8 @@ quality = mc.obs().filter(
 def box(column, name, log=False):
     return bp.pl.violin_box_plot(
         quality,
-        "mc_top_label",
-        column,
+        groupby="mc_top_label",
+        variable=column,
         lineages=lineages,
         log_scale=log,
         metric_labels={column: name},
@@ -140,10 +140,10 @@ def box(column, name, log=False):
 
 
 bp.panel(
-    box("no_originating_cells", "Cells"),
-    box("mc_purity", "Purity"),
-    box("compactness", "Compactness", log=True),
-    box("separation", "Separation", log=True),
+    box(column="no_originating_cells", name="Cells"),
+    box(column="mc_purity", name="Purity"),
+    box(column="compactness", name="Compactness", log=True),
+    box(column="separation", name="Separation", log=True),
     ncol=2,
     letters=None,
 )

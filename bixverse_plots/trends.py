@@ -118,10 +118,12 @@ def gene_trend_plot(
             values, or `x`, `fate` and `trends` share no cell.
 
     Examples:
-        >>> res = bv.traj.run_palantir(sc, "cell_0001")
-        >>> trends = bv.traj.run_gene_trends(sc, res, features=["GATA1", "MPO"])
+        >>> res = bv.traj.run_palantir(sc, early_cell="cell_0001")
+        >>> trends = bv.traj.run_gene_trends(
+        ...     sc, palantir_res=res, features=["GATA1", "MPO"]
+        ... )
         >>> gene_trend_plot(trends)
-        >>> gene_trend_plot(trends, ["GATA1", "MPO"], x=sc, fate=res)
+        >>> gene_trend_plot(trends, genes=["GATA1", "MPO"], x=sc, fate=res)
     """
     if (x is None) != (fate is None):
         raise ValueError("Cells behind the curves need both `x` and `fate`")
@@ -309,7 +311,7 @@ def program_plot(
 
     Examples:
         >>> res = bv.nmf.consensus_nmf(sc, k=8)
-        >>> program_plot(bv.nmf.get_w(res))
+        >>> program_plot(weights=bv.nmf.get_w(res))
     """
     programmes = [c for c, d in weights.schema.items() if d.is_numeric()]
     if "gene_id" not in weights.columns or not programmes:

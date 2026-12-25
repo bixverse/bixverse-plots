@@ -86,9 +86,9 @@ def metacell_embedding_plot(
             `colours` miss a cell type, or `kept` is asked for a number or a gene.
 
     Examples:
-        >>> metacell_embedding_plot(sc, mc, "cell_type")
-        >>> metacell_embedding_plot(sc, mc, "mc_purity")
-        >>> metacell_embedding_plot(sc, mc, "ISG15")
+        >>> metacell_embedding_plot(sc, mc=mc, colour_by="cell_type")
+        >>> metacell_embedding_plot(sc, mc=mc, colour_by="mc_purity")
+        >>> metacell_embedding_plot(sc, mc=mc, colour_by="ISG15")
     """
     table = mc.obs()
     number = colour_by in table.columns and table[colour_by].dtype.is_numeric()

@@ -17,9 +17,9 @@ out if you need none.
 import bixverse_plots as bp
 
 # sc is a bixverse object, results a table of a differential expression test
-umap = bp.pl.embedding_plot(sc, "umap", "cell_type")
+umap = bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell_type")
 volcano = bp.pl.volcano_plot(results)
-(umap | volcano).save("figure_1.pdf")
+(umap | volcano).save(path="figure_1.pdf")
 ```
 
 - `bp.pl` has 31 plots, one function each. The 10 that `bixverse.pl` has too keep their names

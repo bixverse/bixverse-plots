@@ -93,7 +93,7 @@ def elbow(ax):
     ax.set_ylabel("Standard deviation")
 
 
-bp.panel(elbow, letters=None).size(2.4, 1.8)
+bp.panel(elbow, letters=None).size(width=2.4, height=1.8)
 ```
 
 ![Standard deviation of 30 principal components, falling and then flat](../img/basic_elbow.png){ width="340" height="255" }

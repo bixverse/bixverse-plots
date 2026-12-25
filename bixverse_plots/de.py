@@ -90,7 +90,9 @@ def volcano_plot(
         ValueError: If a column or a highlighted gene is missing.
 
     Examples:
-        >>> res = bv.de.run_edger_ql(counts, design, genes, coef="stim")
+        >>> res = bv.de.run_edger_ql(
+        ...     counts, design=design, feature_ids=genes, coef="stim"
+        ... )
         >>> ax = volcano_plot(res)
     """
     data = _plottable(frame, (log_fc, fdr, label_col), (log_fc, fdr))

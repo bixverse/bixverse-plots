@@ -189,8 +189,8 @@ def trajectory_plot(
             not in it, or `lineages` or `colours` misses a branch.
 
     Examples:
-        >>> fate = bv.traj.run_palantir(sc, "cell_0001")
-        >>> trajectory_plot(sc, fate)
+        >>> fate = bv.traj.run_palantir(sc, early_cell="cell_0001")
+        >>> trajectory_plot(sc, fate=fate)
     """
     frame = _joined(fate, x, embedding)
     blocks, shades = _branches(fate.branches, lineages, colours)
@@ -304,7 +304,7 @@ def gene_trend_heatmap_plot(
             has no fit in a branch, or `lineages` or `colours` misses a branch.
 
     Examples:
-        >>> trends = bv.traj.run_gene_trends(sc, fate, features=genes)
+        >>> trends = bv.traj.run_gene_trends(sc, palantir_res=fate, features=genes)
         >>> gene_trend_heatmap_plot(trends)
     """
     if n_genes < 1:

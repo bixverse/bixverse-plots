@@ -162,7 +162,9 @@ def milo_violin_plot(
             finite fold change, or `lineages` or `colours` misses a cell type.
 
     Examples:
-        >>> milo = bv.de.add_nhoods_info(milo, sc.obs(filtered=True)["cell_type"])
+        >>> milo = bv.de.add_nhoods_info(
+        ...     milo, cell_info=sc.obs(filtered=True)["cell_type"]
+        ... )
         >>> milo_violin_plot(milo)
     """
     ax, rows, info, cells = _milo_rows(milo, lineages, colours, alpha, ax)
@@ -242,7 +244,9 @@ def milo_forest_plot(
             finite fold change, or `lineages` or `colours` misses a cell type.
 
     Examples:
-        >>> milo = bv.de.add_nhoods_info(milo, sc.obs(filtered=True)["cell_type"])
+        >>> milo = bv.de.add_nhoods_info(
+        ...     milo, cell_info=sc.obs(filtered=True)["cell_type"]
+        ... )
         >>> milo_forest_plot(milo)
     """
     ax, rows, _, cells = _milo_rows(milo, lineages, colours, alpha, ax)
@@ -299,7 +303,9 @@ def composition_plot(
             samples in one, or `lineages` or `colours` misses a cell type.
 
     Examples:
-        >>> composition_plot(sc, "cell_type", "donor", group_key="condition")
+        >>> composition_plot(
+        ...     sc, groupby="cell_type", sample_key="donor", group_key="condition"
+        ... )
     """
     if donor_key and not group_key:
         raise ValueError("`donor_key` needs `group_key`")
@@ -565,7 +571,7 @@ def milo_nhood_plot(
         ValueError: If `labels` is set without `bixverse.de.add_nhoods_info`.
 
     Examples:
-        >>> milo_nhood_plot(sc, milo)
+        >>> milo_nhood_plot(sc, milo_res=milo)
     """
     nodes = bv.pl.extract_milo_plot_data(sc, milo_res, embedding=embedding, alpha=alpha)
     table = nodes.nodes

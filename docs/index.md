@@ -21,7 +21,7 @@ Know your question? See [Which plot do I need?](learn/which_plot.md)
 <div markdown>
 
 ```python
-bp.pl.embedding_plot(sc, "umap", "cell_type")
+bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell_type")
 ```
 
 ![UMAP of 24,673 blood cells, one colour per cell type](img/basic_embedding.png){ width="690" height="594" }

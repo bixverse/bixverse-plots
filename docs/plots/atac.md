@@ -123,7 +123,7 @@ Which open places near a gene go with its expression? They may be its switches.
 ### Basic
 
 ```python
-bp.pl.peak_to_gene_plot(links, "LYZ")
+bp.pl.peak_to_gene_plot(links, gene="LYZ")
 ```
 
 ![Peaks around LYZ, each a stem with its correlation](../img/basic_peak_to_gene.png){ width="640" height="285" }
@@ -151,7 +151,7 @@ genome browser.
 
 ```python
 bp.pl.peak_to_gene_plot(
-    links, "LYZ", n_labels=3
+    links, gene="LYZ", n_labels=3
 )
 ```
 

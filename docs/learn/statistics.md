@@ -17,7 +17,7 @@ import polars as pl
 
 # 218 MB, the first time only
 file = bv.io.download_kang_pbmc()
-sc = bv.io.load_h5ad("kang", file, verbose=0)
+sc = bv.io.load_h5ad(directory="kang", h5_path=file, verbose=0)
 
 # one row per cell
 names = {
@@ -27,7 +27,7 @@ names = {
 }
 cells = bv.pl.extract_gene_expression(
     sc,
-    ["LGALS3", "GNLY", "ISG15"],
+    features=["LGALS3", "GNLY", "ISG15"],
     obs_cols=[*names, "multiplets"],
 )
 cells = cells.filter(
@@ -49,8 +49,8 @@ Does interferon change *LGALS3* in monocytes?
 ```python
 bp.pl.violin_plot(
     monocytes,
-    "condition",
-    "LGALS3",
+    groupby="condition",
+    variable="LGALS3",
     method="t-test",
 )
 ```
@@ -74,8 +74,8 @@ compares those averages. The violins still show the cells.
 ```python
 bp.pl.violin_plot(
     monocytes,
-    "condition",
-    "LGALS3",
+    groupby="condition",
+    variable="LGALS3",
     method="t-test",
     sample_key="donor",
     paired=True,
@@ -93,9 +93,9 @@ means = monocytes.group_by(
     "donor", "condition"
 ).agg(pl.col("LGALS3").mean())
 bp.pl.box_plot(
-    means.sort("donor"),
-    "condition",
-    "LGALS3",
+    x=means.sort("donor"),
+    groupby="condition",
+    variable="LGALS3",
     method="t-test",
     sample_key="donor",
     paired=True,
@@ -120,21 +120,21 @@ means = (
 )
 apart = bp.pl.box_plot(
     means,
-    "condition",
-    "GNLY",
+    groupby="condition",
+    variable="GNLY",
     method="t-test",
     sample_key="donor",
 )
 joined = bp.pl.box_plot(
     means,
-    "condition",
-    "GNLY",
+    groupby="condition",
+    variable="GNLY",
     method="t-test",
     sample_key="donor",
     paired=True,
 )
-apart.title("Not paired") | joined.title(
-    "Paired"
+apart.title(title="Not paired") | joined.title(
+    title="Paired"
 )
 ```
 
@@ -172,8 +172,8 @@ pairs you care about in `comparisons=`.
 ```python
 bp.pl.box_plot(
     means,
-    "condition",
-    "GNLY",
+    groupby="condition",
+    variable="GNLY",
     method="wilcoxon",
     sample_key="donor",
     paired=True,
@@ -231,8 +231,8 @@ means = (
 )
 bp.pl.box_plot(
     means,
-    "cell_type",
-    "ISG15",
+    groupby="cell_type",
+    variable="ISG15",
     split_by="condition",
     method="wilcoxon",
     sample_key="donor",

@@ -76,7 +76,7 @@ def nmf_usage_plot(
 
     Examples:
         >>> res = bv.nmf.consensus_nmf(sc, k=8)
-        >>> nmf_usage_plot(sc, res, "cell_type")
+        >>> nmf_usage_plot(sc, usage=res, groupby="cell_type")
     """
     table = usage if isinstance(usage, pl.DataFrame) else bv.nmf.get_data(usage)
     # `get_data` names the column after what was factorised

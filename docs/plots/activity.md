@@ -51,7 +51,7 @@ bp.pl.activity_heatmap_plot(
 )
 ```
 
-![Heatmap of 20 transcription factors in eight cell types](../img/basic_activity_heatmap.png){ width="350" height="498" }
+![Heatmap of 20 transcription factors in eight cell types](../img/basic_activity_heatmap.png){ width="350" height="496" }
 
 ### How to read it
 
@@ -76,13 +76,13 @@ They are drawn in the order you give.
 ```python
 bp.pl.activity_heatmap_plot(
     scores,
-    ["STAT1", "STAT2", "IRF9", "NFKB1", "MYC"],
+    sources=["STAT1", "STAT2", "IRF9", "NFKB1", "MYC"],
     contrast="cell_type",
     score="score",
 )
 ```
 
-![The heatmap with five chosen factors](../img/activity_chosen.png){ width="350" height="180" }
+![The heatmap with five chosen factors](../img/activity_chosen.png){ width="350" height="179" }
 
 ??? info "All arguments of `activity_heatmap_plot`"
 
@@ -151,7 +151,7 @@ Many targets of STAT1 stand far above zero, so no single gene makes this score.
 
 ```python
 sin3a = targets.filter(source="SIN3A")
-bp.pl.activity_target_plot(sin3a).title("SIN3A")
+bp.pl.activity_target_plot(sin3a).title(title="SIN3A")
 ```
 
 ![The six targets of SIN3A](../img/target_few.png){ width="440" height="356" }
@@ -175,7 +175,7 @@ zero.
 
 ```python
 bp.pl.embedding_plot(
-    cells, "umap", "STAT1 activity", cmap="diverging"
+    cells, embedding="umap", colour_by="STAT1 activity", cmap="diverging"
 )
 ```
 

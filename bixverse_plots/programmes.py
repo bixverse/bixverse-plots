@@ -88,8 +88,8 @@ def program_similarity_plot(
             miss one.
 
     Examples:
-        >>> program_similarity_plot(weights, 8)
-        >>> program_similarity_plot(weights, meta_programme_of)
+        >>> program_similarity_plot(weights, grouping=8)
+        >>> program_similarity_plot(weights, grouping=meta_programme_of)
     """
     programmes, table = _table(weights)
     count = len(programmes)
@@ -269,7 +269,7 @@ def program_heatmap_plot(
             not finite, `n_genes` is below 1, or `colours` misses a programme.
 
     Examples:
-        >>> program_heatmap_plot(bv.nmf.get_w(res))
+        >>> program_heatmap_plot(weights=bv.nmf.get_w(res))
     """
     programmes, table = _table(weights)
     if n_genes < 1:

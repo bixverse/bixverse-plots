@@ -53,7 +53,7 @@ Do the samples look alike, and which cells lie far from the rest?
 ### Basic
 
 ```python
-bp.pl.density_plot(four, "sample", "nnz")
+bp.pl.density_plot(four, sample_key="sample", variable="nnz")
 ```
 
 ![Genes per cell in four samples, with cutoffs](../img/basic_density.png){ width="490" height="320" }
@@ -85,8 +85,8 @@ genes.
 ```python
 bp.pl.density_plot(
     four,
-    "sample",
-    "nnz",
+    sample_key="sample",
+    variable="nnz",
     threshold=2,
     direction="below",
 )
@@ -119,12 +119,12 @@ any quality filter.
 two = pbmc.filter(
     pl.col("sample") != "Multiome 3k"
 )
-bp.pl.mito_plot(two, "sample")
+bp.pl.mito_plot(two, sample_key="sample")
 ```
 
 ![Mitochondrial share against genes per cell in two samples](../img/basic_mito.png){ width="520" height="274" }
 
-The share is in the column `mito`, where `bv.qc.gene_set_proportions(sc, {"mito":
+The share is in the column `mito`, where `bv.qc.gene_set_proportions(sc, gene_set_list={"mito":
 mito_genes})` writes it.
 
 ### How to read it
@@ -148,7 +148,7 @@ here it has a much larger share than the other two. Their cutoff would throw mos
 away.
 
 ```python
-bp.pl.mito_plot(pbmc, "sample")
+bp.pl.mito_plot(pbmc, sample_key="sample")
 ```
 
 ![Three samples, each with its own cutoff](../img/mito.png){ width="700" height="246" }
@@ -157,7 +157,7 @@ bp.pl.mito_plot(pbmc, "sample")
 
 ```python
 bp.pl.mito_plot(
-    two, "sample", hard_threshold=0.05
+    two, sample_key="sample", hard_threshold=0.05
 )
 ```
 
@@ -183,7 +183,7 @@ numbers = {
 }
 qc = bv.qc.run_cell_qc(
     numbers,
-    four["cell_idx"].to_numpy(),
+    cells_to_keep=four["cell_idx"].to_numpy(),
     groups=four["sample"].to_list(),
 )
 bp.pl.raincloud_plot(qc)
