@@ -1709,10 +1709,10 @@ values, or <code>x</code>, <code>fate</code> and <code>trends</code> share no ce
 </ul>
 <h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
 <h4 id="how-high-is-the-gene">How high is the gene?<a class="headerlink" href="#how-high-is-the-gene" title="Permanent link">&para;</a></h4>
-<p>A z-score hides whether a gene is strong or weak. <code>level=True</code> writes its highest fitted
+<p>A z-score hides whether a gene is strong or weak. <code>show_level=True</code> writes its highest fitted
 value beside the name.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">gene_trend_heatmap_plot</span><span class="p">(</span>
-    <span class="n">trends</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="kc">True</span>
+    <span class="n">trends</span><span class="p">,</span> <span class="n">show_level</span><span class="o">=</span><span class="kc">True</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/gene_trend_heatmap_level.png"><img alt="The same genes with their highest fitted expression" height="643" src="../../img/gene_trend_heatmap_level.png" width="680" /></a></p>
@@ -1797,7 +1797,7 @@ colours.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>level</code></b>
+            <b><code>show_level</code></b>
               (<code><span title="bool">bool</span></code>, default:
                   <code>False</code>
 )

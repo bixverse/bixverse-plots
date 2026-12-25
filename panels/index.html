@@ -1305,14 +1305,12 @@ journal.</p>
 <div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
 <span class="p">)</span>
-<span class="n">counts</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">abundance_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
-<span class="p">)</span>
-<span class="n">umap</span> <span class="o">|</span> <span class="n">counts</span>
+<span class="n">gene</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<span class="n">umap</span> <span class="o">|</span> <span class="n">gene</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../img/panel_basic.png"><img alt="A map of the cells beside the number of cells of each type" height="343" src="../img/panel_basic.png" width="700" /></a></p>
+<p><a class="glightbox" data-type="image" href="../img/panel_basic.png"><img alt="A map of the cells beside a map of LYZ" height="408" src="../img/panel_basic.png" width="700" /></a></p>
 <p>The letters <strong>a</strong> and <strong>b</strong> come by themselves. Brackets work as in arithmetic: <code>(umap |
-counts) / dots</code> has two plots above and one below.</p>
+gene) / dots</code> has two plots above and one below.</p>
 <h2 id="a-layout-of-your-own">A layout of your own<a class="headerlink" href="#a-layout-of-your-own" title="Permanent link">&para;</a></h2>
 <p><code>bp.panel</code> does the same with more control. <code>design</code> is a sketch of the figure in text: one
 letter for each plot, and <code>\n</code> starts a new row.</p>
@@ -1324,8 +1322,8 @@ letter for each plot, and <code>\n</code> starts a new row.</p>
     <span class="n">sc</span><span class="p">,</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="s2">"sample"</span><span class="p">,</span>
-    <span class="n">condition</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">group_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">donor_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">figure</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span>

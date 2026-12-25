@@ -710,32 +710,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stacked_violin_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Stacked violins
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#heatmap_plot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Heatmap
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#feature_scatter_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Gene against gene
       </span>
     </span>
   </a>
@@ -1133,32 +1111,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stacked_violin_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Stacked violins
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#heatmap_plot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Heatmap
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#feature_scatter_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Gene against gene
       </span>
     </span>
   </a>
@@ -1194,14 +1150,12 @@
 
 
 <h1 id="expression">Expression<a class="headerlink" href="#expression" title="Permanent link">&para;</a></h1>
-<p>How strongly are genes expressed in each cell type? Four plots, from a summary per cell type
+<p>How strongly are genes expressed in each cell type? Two plots, from a summary per cell type
 to every single cell.</p>
 <div class="thumbs">
 <ul>
 <li><a href="#dot_plot"><img alt="" src="../../img/thumb/dot_plot.svg" /> Dot plot</a></li>
-<li><a href="#stacked_violin_plot"><img alt="" src="../../img/thumb/stacked_violin_plot.svg" /> Stacked violins</a></li>
 <li><a href="#heatmap_plot"><img alt="" src="../../img/thumb/heatmap_plot.svg" /> Heatmap</a></li>
-<li><a href="#feature_scatter_plot"><img alt="" src="../../img/thumb/feature_scatter_plot.svg" /> Gene against gene</a></li>
 </ul>
 </div>
 <table>
@@ -1219,19 +1173,9 @@ to every single cell.</p>
 <td>Many genes in little space</td>
 </tr>
 <tr>
-<td>Stacked violins</td>
-<td>The cells of a type, as a shape</td>
-<td>Whether all cells of a type have the gene</td>
-</tr>
-<tr>
 <td>Heatmap</td>
 <td>One cell, or one sample</td>
 <td>Whether cells or samples agree</td>
-</tr>
-<tr>
-<td>Gene against gene</td>
-<td>One cell</td>
-<td>Whether two genes go together</td>
 </tr>
 </tbody>
 </table>
@@ -1298,7 +1242,7 @@ is in NK and in CD8 T cells, so it does not tell those two apart.</p>
 and orders the cell types so that the markers run down the diagonal.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">feature_grouping</span><span class="o">=</span><span class="n">markers</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1343,7 +1287,7 @@ beside each name has the colour the embedding gives that cell type.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>grouping_variable</code></b>
+            <b><code>groupby</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -1457,187 +1401,8 @@ or <code>colours</code> miss a cell type.</p>
 
 <p><span class="doc-section-title">Examples:</span></p>
     <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">markers</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"CD3D"</span><span class="p">:</span> <span class="s2">"T cells"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">:</span> <span class="s2">"B cells"</span><span class="p">}</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
-<span class="gp">... </span>               <span class="n">feature_grouping</span><span class="o">=</span><span class="n">markers</span><span class="p">)</span>
-</code></pre></div>
-
-
-    </div>
-
-</div></details>
-<h2 id="stacked_violin_plot">Stacked violins<a class="headerlink" href="#stacked_violin_plot" title="Permanent link">&para;</a></h2>
-<p>Do all cells of a type have the gene, or only some? The dot plot gives you a mean, and this
-one the shape behind it. Like <code>VlnPlot(stack = TRUE)</code> in Seurat.</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">stacked_violin_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span>
-<span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_stacked_violin.png"><img alt="Violins of four genes in eight cell types" height="361" src="../../img/basic_stacked_violin.png" width="420" /></a></p>
-<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Each row is a cell type and each column a gene. In each box, expression goes up from zero.</li>
-<li>The shape is wide where many cells are. A wide foot at the bottom means many cells without
-  the gene. A flat line with a thin stem means that hardly any cell has it.</li>
-<li>"max", the grey number under each gene, is the value at the top of its boxes. Every gene
-  has its own scale, so compare down a column.</li>
-<li>All violins have the same greatest width, so the width does not say how many cells there
-  are.</li>
-</ul>
-<p><em>CD3D</em> in CD8 T cells has a foot and a body: some of these cells have no count of it, even
-though it is a T cell gene. That is usual for a gene with few copies.</p>
-<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
-<h4 id="genes-in-blocks_1">Genes in blocks<a class="headerlink" href="#genes-in-blocks_1" title="Permanent link">&para;</a></h4>
-<p><code>feature_grouping</code> and <code>lineages</code> work as in the dot plot.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">stacked_violin_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span>
-    <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="n">feature_grouping</span><span class="o">=</span><span class="n">markers</span><span class="p">,</span>
-    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/stacked_violin.png"><img alt="Violins of twelve marker genes in brackets" height="360" src="../../img/stacked_violin.png" width="610" /></a></p>
-<details class="info">
-<summary>All arguments of <code>stacked_violin_plot</code></summary>
-
-
-<div class="doc doc-object doc-function">
-
-
-
-
-    <div class="doc doc-contents first">
-
-        <p>One violin per cell type and gene, in the cell type's colour.</p>
-<p>Every cell counts, zeros included. Each gene has its own scale, from zero
-to its maximum, which is written under its column, and every violin is as
-wide as the others. Blocks, row order and colours work as in <code>dot_plot</code>.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>x</code></b>
-              (<code><span title="bixverse_plots.dotplot.Source">Source</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>The object, or <code>bv.pl.extract_gene_expression</code> output with the
-grouping column.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>features</code></b>
-              (<code><span title="str">str</span> | <span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Gene ids, left to right. Defaults to the keys of
-<code>feature_grouping</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>grouping_variable</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>obs column with the cell type.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>feature_labels</code></b>
-              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Gene id to the name shown. Genes left out keep their id.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>feature_grouping</code></b>
-              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Gene id to the name of its block.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>group_order</code></b>
-              (<code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The cell types from top to bottom.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>lineages</code></b>
-              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Lineage name to its cell types, which sets the row order and
-the colours.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>colours</code></b>
-              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Colour per cell type.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>ax</code></b>
-              (<code><span title="matplotlib.axes.Axes">Axes</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Your own axes, to draw on at once. Make and save the figure inside
-<code>plt.style.context("bixverse_plots.nature")</code>.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="matplotlib.axes.Axes">Axes</span></code>
-          –
-          <div class="doc-md-description">
-            <p>The plot.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="ValueError">ValueError</span></code>
-            –
-          <div class="doc-md-description">
-            <p>If a gene or column is missing, there are no cells, a gene has
-no block, or <code>group_order</code> or <code>colours</code> miss a cell type.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">stacked_violin_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">],</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+<span class="gp">... </span>         <span class="n">feature_grouping</span><span class="o">=</span><span class="n">markers</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1647,36 +1412,36 @@ no block, or <code>group_order</code> or <code>colours</code> miss a cell type.<
 <h2 id="heatmap_plot">Heatmap<a class="headerlink" href="#heatmap_plot" title="Permanent link">&para;</a></h2>
 <p>Do the single cells of a type agree? Like <code>DoHeatmap</code> in Seurat. It needs the <code>heatmap</code>
 extra, see <a href="../../learn/first_plot/#install">Install</a>.</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
+<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_heatmap.png"><img alt="Heatmap of four genes across single cells of eight types" height="163" src="../../img/basic_heatmap.png" width="700" /></a></p>
-<h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
+<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Each row is a gene and each thin column is one cell.</li>
 <li>The colour is a z-score: how far the cell is from the mean of that gene, in standard
   deviations. Red is above the mean, blue below, white is the mean. Beyond 2.5 the colour no
   longer changes.</li>
-<li>"200 cells per group, drawn at random": large types would otherwise fill the picture. The
+<li>"200 random cells per group": large types would otherwise fill the picture. The
   draw is the same every time. <code>max_cells_per_group</code> changes the number.</li>
 <li>Inside a type the cells are sorted by the genes that are high there, so a red block fades
   from left to right. That is the sorting, not a time course.</li>
 <li>In a narrow figure the names of the groups stand upright and need room, so give a height
   too, for example <code>.size(3.5, 2)</code>.</li>
 </ul>
-<h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
-<h4 id="genes-in-blocks_2">Genes in blocks<a class="headerlink" href="#genes-in-blocks_2" title="Permanent link">&para;</a></h4>
+<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
+<h4 id="genes-in-blocks_1">Genes in blocks<a class="headerlink" href="#genes-in-blocks_1" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">feature_grouping</span><span class="o">=</span><span class="n">markers</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/heatmap.png"><img alt="Heatmap of twelve marker genes in blocks" height="300" src="../../img/heatmap.png" width="700" /></a></p>
 <h4 id="one-column-per-sample">One column per sample<a class="headerlink" href="#one-column-per-sample" title="Permanent link">&para;</a></h4>
-<p><code>average_by</code> takes the mean of each sample first. Now each column is a sample, and you see
-whether all donors respond. <code>annotation</code> adds the grey strip and sorts the samples by it.</p>
+<p><code>sample_key</code> takes the mean of each sample first. Now each column is a sample, and you see
+whether all donors respond. <code>annotation_key</code> adds the grey strip and sorts the samples by it.</p>
 <div class="highlight"><pre><span></span><code><span class="n">response</span> <span class="o">=</span> <span class="p">{</span>
     <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span>
         <span class="p">[</span>
@@ -1697,10 +1462,10 @@ whether all donors respond. <code>annotation</code> adds the grey strip and sort
 <span class="p">}</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="n">grouping_variable</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">feature_grouping</span><span class="o">=</span><span class="n">response</span><span class="p">,</span>
-    <span class="n">average_by</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
-    <span class="n">annotation</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
+    <span class="n">annotation_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1725,7 +1490,7 @@ type are drawn, taken at random, so that rare types stay visible; how many
 is written beside each name. If every type is cut to the same number, that
 is said once, under the plot. Inside a type the cells are ordered by the
 genes that are highest there.</p>
-<p>With <code>average_by</code>, every column is the mean of one sample in one cell type,
+<p>With <code>sample_key</code>, every column is the mean of one sample in one cell type,
 which shows whether all samples agree. A sample with fewer than ten cells of
 a type keeps its column there, white with a dotted line, and a type that no
 sample has ten cells of is left out and named under the plot.</p>
@@ -1756,7 +1521,7 @@ grouping column.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>grouping_variable</code></b>
+            <b><code>groupby</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -1766,7 +1531,7 @@ grouping column.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>average_by</code></b>
+            <b><code>sample_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -1777,7 +1542,7 @@ instead of per cell.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>annotation</code></b>
+            <b><code>annotation_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -1815,7 +1580,7 @@ over the tiles. It sorts the columns inside each cell type.</p>
           –
           <div class="doc-md-description">
             <p>z-score every gene. A frame is drawn as it is, so say whether
-it holds z-scores; with <code>average_by</code> it holds expression.</p>
+it holds z-scores; with <code>sample_key</code> it holds expression.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1940,239 +1705,7 @@ a gene has no block, or <code>group_order</code> or <code>colours</code> miss a 
 
 <p><span class="doc-section-title">Examples:</span></p>
     <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span> <span class="s2">"cell_type"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">average_by</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">)</span>
-</code></pre></div>
-
-
-    </div>
-
-</div></details>
-<h2 id="feature_scatter_plot">Gene against gene<a class="headerlink" href="#feature_scatter_plot" title="Permanent link">&para;</a></h2>
-<p>Do the same cells express both genes? Like <code>FeatureScatter</code> in Seurat.</p>
-<h3 id="basic_3">Basic<a class="headerlink" href="#basic_3" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_scatter_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">,</span> <span class="s2">"GNLY"</span><span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_feature_scatter.png"><img alt="Scatter plot of NKG7 against GNLY, coloured by density" height="380" src="../../img/basic_feature_scatter.png" width="450" /></a></p>
-<h3 id="how-to-read-it_3">How to read it<a class="headerlink" href="#how-to-read-it_3" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Each dot is a cell, with <em>NKG7</em> on the x axis and <em>GNLY</em> on the y axis.</li>
-<li>The colour says how crowded the plot is at that place. Without it, a pile of a thousand
-  dots would look like one.</li>
-<li>Dots on an axis have only one of the two genes.</li>
-<li>The grey line says that 2,743 cells have both. Cells with neither are not drawn.</li>
-<li>The slanted stripes come from the counts. A cell has one, two or three copies, never 1.5,
-  and each such pair of counts makes a stripe.</li>
-</ul>
-<h3 id="go-further_3">Go further<a class="headerlink" href="#go-further_3" title="Permanent link">&para;</a></h3>
-<h4 id="hexagons">Hexagons<a class="headerlink" href="#hexagons" title="Permanent link">&para;</a></h4>
-<p>With many cells dots hide each other. <code>geom="hex"</code> counts the cells in small hexagons
-instead.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_scatter_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">,</span> <span class="s2">"GNLY"</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span>
-<span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/feature_scatter.png"><img alt="The same two genes in hexagons coloured by the number of cells" height="380" src="../../img/feature_scatter.png" width="450" /></a></p>
-<h4 id="coloured-by-cell-type">Coloured by cell type<a class="headerlink" href="#coloured-by-cell-type" title="Permanent link">&para;</a></h4>
-<p>Who are the cells with both genes? The numbers in the key count the cells drawn.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_scatter_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"NKG7"</span><span class="p">,</span>
-    <span class="s2">"GNLY"</span><span class="p">,</span>
-    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/feature_scatter_types.png"><img alt="The same two genes, one colour per cell type" height="376" src="../../img/feature_scatter_types.png" width="530" /></a></p>
-<details class="info">
-<summary>All arguments of <code>feature_scatter_plot</code></summary>
-
-
-<div class="doc doc-object doc-function">
-
-
-
-
-    <div class="doc doc-contents first">
-
-        <p>Two genes against each other, one point per cell or binned in hexagons.</p>
-<p>A grey line says how many cells express both genes, out of all cells. With
-<code>geom="density"</code> the colour is how crowded the plot is around a cell, with
-<code>"hex"</code> the number of cells in a hexagon, on a log scale. With <code>colour_by</code> it
-is the cell type, and the key says how many cells of each are drawn.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>x</code></b>
-              (<code><span title="bixverse.SingleCells">SingleCells</span> | <span title="bixverse.SingleCellsSubset">SingleCellsSubset</span> | <span title="bixverse.MetaCells">MetaCells</span> | <span title="polars.DataFrame">DataFrame</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>The object, or <code>bv.pl.extract_feature_pair</code> output.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>feature_1</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Gene on the x axis. The axis label for a frame.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>feature_2</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Gene on the y axis, as <code>feature_1</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>geom</code></b>
-              (<code><span title="typing.Literal">Literal</span>[&#39;density&#39;, &#39;hex&#39;]</code>, default:
-                  <code>&#39;density&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p><code>"density"</code> or <code>"hex"</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>colour_by</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>obs column, such as the cell type, to colour the points by.
-Cells without a value are pale grey. A frame must hold the column.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>lineages</code></b>
-              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Lineage name to its cell types, which sets the order and the
-colours of <code>colour_by</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>colours</code></b>
-              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Colour per value of <code>colour_by</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>remove_zeros</code></b>
-              (<code><span title="bool">bool</span></code>, default:
-                  <code>True</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Leave out the cells with neither gene.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>smoothness</code></b>
-              (<code><span title="float">float</span> | <span title="int">int</span></code>, default:
-                  <code>0.5</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Bandwidth of the density, as in <code>bv.pl</code>, whose default of
-10 hides where the cells are.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>bins</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>40</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Hexagons across.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>feature_labels</code></b>
-              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Gene id to the name shown. Genes left out keep their id.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>cmap</code></b>
-              (<code><span title="bixverse_plots.look.Scale">Scale</span></code>, default:
-                  <code>&#39;viridis&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Colour scale.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>ax</code></b>
-              (<code><span title="matplotlib.axes.Axes">Axes</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Your own axes, to draw on at once. Make and save the figure inside
-<code>plt.style.context("bixverse_plots.nature")</code>.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="matplotlib.axes.Axes">Axes</span></code>
-          –
-          <div class="doc-md-description">
-            <p>The plot.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="ValueError">ValueError</span></code>
-            –
-          <div class="doc-md-description">
-            <p>If a gene or column is missing, <code>colour_by</code> comes with
-hexagons, or <code>lineages</code> or <code>colours</code> misses a value.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-              <code><span title="KeyError">KeyError</span></code>
-            –
-          <div class="doc-md-description">
-            <p>If the object has no such obs column.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">feature_scatter_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"CD14"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">feature_scatter_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">,</span> <span class="s2">"GNLY"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">)</span>
 </code></pre></div>
 
 

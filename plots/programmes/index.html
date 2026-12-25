@@ -1520,8 +1520,8 @@ and treated ones programme 6.</p>
     <span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">),</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">feature_labels</span><span class="o">=</span><span class="n">names</span><span class="p">,</span>
-    <span class="n">average_by</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
-    <span class="n">annotation</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
+    <span class="n">annotation_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1567,7 +1567,7 @@ and one column per programme.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>grouping_variable</code></b>
+            <b><code>groupby</code></b>
               (<code><span title="str">str</span></code>)
           –
           <div class="doc-md-description">
@@ -1838,11 +1838,11 @@ strip with the condition.</p>
     <span class="n">every</span><span class="p">,</span>
     <span class="mi">8</span><span class="p">,</span>
     <span class="n">annotation</span><span class="o">=</span><span class="n">condition</span><span class="p">,</span>
-    <span class="n">annotation_title</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">annotation_title</span><span class="o">=</span><span class="s2">"Condition"</span><span class="p">,</span>
     <span class="n">samples</span><span class="o">=</span><span class="n">sample_of</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/program_similarity_samples.png"><img alt="The same blocks with the number of samples of each" height="391" src="../../img/program_similarity_samples.png" width="700" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/program_similarity_samples.png"><img alt="The same blocks with the number of samples of each" height="395" src="../../img/program_similarity_samples.png" width="700" /></a></p>
 <p>MP3, genes of monocytes, came back in all 16 samples. MP5, the answer to interferon, was
 found in 8, and the strip shows that these are the treated ones. MP1, the genes of
 haemoglobin, was found in 2 samples only.</p>

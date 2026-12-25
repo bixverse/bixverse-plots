@@ -1282,7 +1282,7 @@
 
 
 <h1 id="how-every-plot-works">How every plot works<a class="headerlink" href="#how-every-plot-works" title="Permanent link">&para;</a></h1>
-<p>All 37 plots follow the same few rules. Learn them here on one map and one violin, and you
+<p>All 31 plots follow the same few rules. Learn them here on one map and one violin, and you
 can use the rest.</p>
 <h2 id="the-data">The data<a class="headerlink" href="#the-data" title="Permanent link">&para;</a></h2>
 <p>The blood cells from <a href="../first_plot/">Your first plot</a>, with a map. This runs in half a
@@ -1301,7 +1301,7 @@ minute.</p>
 <span class="n">bv</span><span class="o">.</span><span class="n">embed</span><span class="o">.</span><span class="n">umap</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="one-function-one-plot">One function, one plot<a class="headerlink" href="#one-function-one-plot" title="Permanent link">&para;</a></h2>
-<p>Every plot is a function in <code>bp.pl</code>, and its name ends in <code>_plot</code>. bixverse has 14 of them
+<p>Every plot is a function in <code>bp.pl</code>, and its name ends in <code>_plot</code>. bixverse has 10 of them
 too, in <code>bixverse.pl</code>. They have the same names here and take the same first arguments.</p>
 <p>First say what to draw from, then what to draw:</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
@@ -1329,7 +1329,7 @@ the cells, and <code>bv.pl.extract_gene_expression</code> adds genes to it, like
     <span class="s2">"CD14+ Monocytes"</span><span class="p">,</span>
 <span class="p">]</span>
 <span class="n">some</span> <span class="o">=</span> <span class="n">cells</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">three</span><span class="p">))</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span><span class="n">some</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">some</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/works_table.png"><img alt="LYZ in three cell types" height="289" src="../../img/works_table.png" width="360" /></a></p>
 <p>A pandas table works after <code>pl.from_pandas(table)</code>. If your filter leaves no cells, the plot
@@ -1348,26 +1348,22 @@ expression test for <code>volcano_plot</code>. Their pages say which bixverse fu
 <tbody>
 <tr>
 <td><code>colour_by</code></td>
-<td>Maps, gene against gene</td>
+<td>Maps</td>
 </tr>
 <tr>
-<td><code>grouping_variable</code></td>
-<td>Dot plot, stacked violins, heatmap, programme scores</td>
+<td><code>groupby</code></td>
+<td>Violins, box plot, raincloud, dot plot, heatmap, programme scores, composition</td>
 </tr>
 <tr>
-<td><code>grouping_column</code></td>
-<td>Violins, box plot, raincloud, density, mitochondrial share</td>
-</tr>
-<tr>
-<td><code>cell_type</code>, <code>sample</code></td>
-<td>Cell counts, composition</td>
+<td><code>sample_key</code></td>
+<td>Density, mitochondrial share</td>
 </tr>
 </tbody>
 </table>
 <p>You need the names only if you change the order. In the usual order you can leave them out,
 as in the examples.</p>
 <p><code>split_by</code> cuts each group in two or more, most often by condition:</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">some</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"stim"</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1413,14 +1409,14 @@ leave the data alone:</p>
 <ul>
 <li><code>feature_labels</code> renames genes: <code>{"CXCL10": "IP-10"}</code></li>
 <li><code>metric_labels</code> renames the axis of a number: <code>{"nnz": "Genes per cell"}</code></li>
-<li><code>titles</code> renames programmes, branches and the sides of a flow plot</li>
+<li><code>titles</code> renames programmes and branches</li>
 </ul>
 <p>Genes are in italics, as journals want it. Only the violins, box plots and rainclouds write
 a column of your own table upright, since it may not be a gene.</p>
 <h2 id="change-a-plot">Change a plot<a class="headerlink" href="#change-a-plot" title="Permanent link">&para;</a></h2>
 <p>The function returns a plot object. In a notebook it shows itself when it is the last line
 of a cell. Before that nothing is drawn, so you can still change it:</p>
-<div class="highlight"><pre><span></span><code><span class="n">plot</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span><span class="n">some</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">plot</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">some</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
 <span class="n">plot</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
     <span class="s2">"Monocytes make lysozyme"</span><span class="p">,</span> <span class="s2">"8 donors"</span>
 <span class="p">)</span>

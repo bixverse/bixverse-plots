@@ -1479,15 +1479,16 @@ that has the most of it, gene by gene. Cluster 2 has <em>MS4A1</em>, so B cells.
 Cluster 3 has <em>NKG7</em> and <em>GNLY</em> but little <em>CD3D</em>: NK cells. Cluster 4 has <em>CD3D</em>, <em>CD8A</em>
 and <em>NKG7</em>: CD8 T cells. Cluster 7 has <em>PPBP</em>, the megakaryocytes.</p>
 <p>The authors of the data named the cells as well. Do we agree?</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">flow_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"clusters"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"clusters"</span>
+<span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/analysis_flow.png"><img alt="Ribbons from 14 clusters to eight cell types" height="419" src="../../img/analysis_flow.png" width="500" /></a></p>
-<p>Each ribbon carries cells from a cluster (left) to a name (right), and its thickness is
-their number. Most clusters go to one name. Three of the large ones split: cluster 1 holds
-the CD14 monocytes and also 424 CD16 monocytes, cluster 3 the NK cells and also 440 CD8 T
-cells, and cluster 4 holds CD8 and some CD4 T cells. These types have
-many genes in common, and no clustering cuts them cleanly. From here on we use the names of
-the authors.</p>
+<p><a class="glightbox" data-type="image" href="../../img/analysis_names.png"><img alt="Share of each cell type in 14 clusters" height="367" src="../../img/analysis_names.png" width="700" /></a></p>
+<p>Each bar is a cluster, and its colours are the names of its cells. The large clusters are
+mostly one name. Three of them take in a second: cluster 1 holds CD14 monocytes and also
+CD16 monocytes, cluster 3 NK cells and also CD8 T cells, and cluster 4 CD8 and some CD4 T
+cells. These types have many genes in common, and no clustering cuts them cleanly. From here
+on we use the names of the authors.</p>
 <h2 id="fix-the-colours-once">Fix the colours once<a class="headerlink" href="#fix-the-colours-once" title="Permanent link">&para;</a></h2>
 <p><code>lineages</code> says which cell types belong together. Related types get shades of one colour,
 and every plot that gets it uses the same order and colours.</p>
@@ -1511,8 +1512,8 @@ and every plot that gets it uses the same order and colours.</p>
     <span class="n">sc</span><span class="p">,</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="s2">"sample"</span><span class="p">,</span>
-    <span class="n">condition</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">group_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">donor_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1552,21 +1553,21 @@ Their adjusted p-values lie between 0.01 and 0.05, so call these changes likely,
 certain. <code>log_or</code> is on a log2 scale: 0.25 for the NK cells is about 1.2 times the odds.</p>
 <h2 id="does-one-gene-respond">Does one gene respond?<a class="headerlink" href="#does-one-gene-respond" title="Permanent link">&para;</a></h2>
 <p><em>CXCL10</em> calls other immune cells to a virus. Which cells make it?</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="s2">"CXCL10"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_gene.png"><img alt="Violins of CXCL10 in eight cell types, control and stimulated, with p-values" height="279" src="../../img/analysis_gene.png" width="700" /></a></p>
 <p>The left half of each violin is control, the right half treated. Monocytes and dendritic
-cells make the most. T and NK cells make it in few cells: their medians, the white dots,
-stay at zero. The p-values over the cell types compare the means of the eight donors.
+cells make the most. T and NK cells make it in few cells: their medians, the lines in the
+boxes, stay at zero. The p-values over the cell types compare the means of the eight donors.
 <a href="../statistics/">p-values on a plot</a> explains why it has to be donors.</p>
 <h2 id="which-genes-respond">Which genes respond?<a class="headerlink" href="#which-genes-respond" title="Permanent link">&para;</a></h2>
 <p>Now all genes, in CD14 monocytes. Add up the counts of the cells of each sample (a
@@ -1623,8 +1624,8 @@ up:</p>
     <span class="n">sc</span><span class="p">,</span>
     <span class="n">top</span><span class="p">,</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="n">average_by</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>  <span class="c1"># one column per sample</span>
-    <span class="n">annotation</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>  <span class="c1"># one column per sample</span>
+    <span class="n">annotation_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1643,8 +1644,8 @@ a sketch of the layout: A and B side by side, C below them.</p>
     <span class="n">sc</span><span class="p">,</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="s2">"sample"</span><span class="p">,</span>
-    <span class="n">condition</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">group_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">donor_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">volcano</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span>

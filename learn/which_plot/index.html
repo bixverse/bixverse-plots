@@ -1386,14 +1386,6 @@ first. A link without a drawing is a short example in matplotlib.</p>
 <td><a href="../../plots/embeddings/#embedding_plot"><img alt="" src="../../img/thumb/embedding_plot.svg" /> Map of cells</a></td>
 </tr>
 <tr>
-<td>how many cells there are of each type</td>
-<td><a href="../../plots/abundance/#abundance_plot"><img alt="" src="../../img/thumb/abundance_plot.svg" /> Cell counts</a></td>
-</tr>
-<tr>
-<td>which clusters are which cell types</td>
-<td><a href="../../plots/abundance/#flow_plot"><img alt="" src="../../img/thumb/flow_plot.svg" /> Flow</a></td>
-</tr>
-<tr>
 <td>which cell types are alike</td>
 <td><a href="../../plots/embeddings/#paga_plot"><img alt="" src="../../img/thumb/paga_plot.svg" /> PAGA graph</a></td>
 </tr>
@@ -1413,10 +1405,6 @@ the next one mean little. Do not read cell numbers from a map either, take the c
 <tr>
 <td>whether samples differ, and which cells are far off</td>
 <td><a href="../../plots/qc/#density_plot"><img alt="" src="../../img/thumb/density_plot.svg" /> Density by sample</a></td>
-</tr>
-<tr>
-<td>cells with many counts but few genes</td>
-<td><a href="../../plots/qc/#joint_plot"><img alt="" src="../../img/thumb/joint_plot.svg" /> Counts and genes</a></td>
 </tr>
 <tr>
 <td>dying cells</td>
@@ -1463,21 +1451,13 @@ genes than monocytes, and that is not a fault.</p>
 <td><a href="../../plots/expression/#dot_plot"><img alt="" src="../../img/thumb/dot_plot.svg" /> Dot plot</a></td>
 </tr>
 <tr>
-<td>the same, with the spread of the cells</td>
-<td><a href="../../plots/expression/#stacked_violin_plot"><img alt="" src="../../img/thumb/stacked_violin_plot.svg" /> Stacked violins</a></td>
-</tr>
-<tr>
 <td>whether single cells or samples agree</td>
 <td><a href="../../plots/expression/#heatmap_plot"><img alt="" src="../../img/thumb/heatmap_plot.svg" /> Heatmap</a></td>
-</tr>
-<tr>
-<td>whether the same cells have two genes</td>
-<td><a href="../../plots/expression/#feature_scatter_plot"><img alt="" src="../../img/thumb/feature_scatter_plot.svg" /> Gene against gene</a></td>
 </tr>
 </tbody>
 </table>
 <p>Start with the dot plot. It takes little space and shows both how many cells have a gene and
-how much. It hides whether all cells are alike, and for that there are the stacked violins.</p>
+how much. It hides whether all cells are alike, and for that there is the heatmap.</p>
 <h2 id="does-one-number-differ-between-groups">Does one number differ between groups?<a class="headerlink" href="#does-one-number-differ-between-groups" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1521,13 +1501,9 @@ plot</a>.</p>
 <td>all genes of a test</td>
 <td><a href="../../plots/differential/#volcano_plot"><img alt="" src="../../img/thumb/volcano_plot.svg" /> Volcano</a></td>
 </tr>
-<tr>
-<td>whether all samples agree on the top genes</td>
-<td><a href="../../plots/differential/#deg_heatmap_plot"><img alt="" src="../../img/thumb/deg_heatmap_plot.svg" /> Heatmap of top genes</a></td>
-</tr>
 </tbody>
 </table>
-<p>Both draw the result of a test that you ran before. Test samples, not single cells:
+<p>It draws the result of a test that you ran before. Test samples, not single cells:
 <a href="../statistics/#do-not-test-cells">p-values on a plot</a> says why.</p>
 <h2 id="which-transcription-factors-are-active">Which transcription factors are active?<a class="headerlink" href="#which-transcription-factors-are-active" title="Permanent link">&para;</a></h2>
 <table>
@@ -1572,6 +1548,10 @@ plot</a>.</p>
 <tr>
 <td>the same, one row per cell type</td>
 <td><a href="../../plots/abundance/#milo_violin_plot"><img alt="" src="../../img/thumb/milo_violin_plot.svg" /> Milo by cell type</a></td>
+</tr>
+<tr>
+<td>the same, one line per cell type</td>
+<td><a href="../../plots/abundance/#milo_forest_plot"><img alt="" src="../../img/thumb/milo_forest_plot.svg" /> Milo forest plot</a></td>
 </tr>
 </tbody>
 </table>
@@ -1667,10 +1647,6 @@ blood. The methods always give an order, also where there is none.</p>
 <td><a href="../../plots/atac/#tss_profile_plot"><img alt="" src="../../img/thumb/tss_profile_plot.svg" /> TSS profile</a></td>
 </tr>
 <tr>
-<td>which components only measure depth</td>
-<td><a href="../../plots/atac/#lsi_depth_plot"><img alt="" src="../../img/thumb/lsi_depth_plot.svg" /> LSI and depth</a></td>
-</tr>
-<tr>
 <td>which peaks go with a gene</td>
 <td><a href="../../plots/atac/#peak_to_gene_plot"><img alt="" src="../../img/thumb/peak_to_gene_plot.svg" /> Peaks and a gene</a></td>
 </tr>
@@ -1691,7 +1667,7 @@ blood. The methods always give an order, also where there is none.</p>
 </tr>
 <tr>
 <td>their size and purity</td>
-<td><a href="../../plots/metacells/#quality"><img alt="" src="../../img/thumb/box_plot.svg" /> Metacell quality</a></td>
+<td><a href="../../plots/metacells/#quality"><img alt="" src="../../img/thumb/violin_box_plot.svg" /> Metacell quality</a></td>
 </tr>
 </tbody>
 </table>

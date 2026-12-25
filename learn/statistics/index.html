@@ -1359,14 +1359,14 @@ from the same people do not tell you what happens in other people.</p>
 <p>This mistake is called pseudoreplication. With thousands of cells, almost any difference
 becomes "significant".</p>
 <h2 id="test-donors">Test donors<a class="headerlink" href="#test-donors" title="Permanent link">&para;</a></h2>
-<p>Name the column with the donor in <code>id</code>. The cells of each donor are averaged, and the test
+<p>Name the column with the donor in <code>sample_key</code>. The cells of each donor are averaged, and the test
 compares those averages. The violins still show the cells.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
     <span class="n">monocytes</span><span class="p">,</span>
     <span class="s2">"condition"</span><span class="p">,</span>
     <span class="s2">"LGALS3"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1381,7 +1381,7 @@ compares those averages. The violins still show the cells.</p>
     <span class="s2">"condition"</span><span class="p">,</span>
     <span class="s2">"LGALS3"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1401,14 +1401,14 @@ inside each donor. Here is <em>GNLY</em> in NK cells, first without pairing:</p>
     <span class="s2">"condition"</span><span class="p">,</span>
     <span class="s2">"GNLY"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">joined</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
     <span class="n">means</span><span class="p">,</span>
     <span class="s2">"condition"</span><span class="p">,</span>
     <span class="s2">"GNLY"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">apart</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Not paired"</span><span class="p">)</span> <span class="o">|</span> <span class="n">joined</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
@@ -1421,7 +1421,7 @@ control cells, and that hides the change on the left: p = 0.32. On the right you
 all eight lines go up, each by a little: p = 0.00032.</p>
 <p>Pair whenever the same donor gave both samples, before you look at the result. If the groups
 are different people, such as patients and healthy controls, there is nothing to pair: keep
-<code>id</code> and leave <code>paired</code> out.</p>
+<code>sample_key</code> and leave <code>paired</code> out.</p>
 <h2 id="which-test">Which test?<a class="headerlink" href="#which-test" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1444,7 +1444,7 @@ are different people, such as patients and healthy controls, there is nothing to
 </tr>
 </tbody>
 </table>
-<p>Write the name as <code>method=</code> and add <code>id="donor"</code> to all of them. In R these are <code>t.test</code>,
+<p>Write the name as <code>method=</code> and add <code>sample_key="donor"</code> to all of them. In R these are <code>t.test</code>,
 <code>wilcox.test</code>, <code>aov</code>, <code>kruskal.test</code> and <code>friedman.test</code>.</p>
 <p>The t-test and ANOVA compare means. They expect the values to be roughly bell-shaped, which
 is hard to check with a handful of donors. The other tests use only the order of the values,
@@ -1459,7 +1459,7 @@ pairs you care about in <code>comparisons=</code>.</p>
     <span class="s2">"condition"</span><span class="p">,</span>
     <span class="s2">"GNLY"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"wilcoxon"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1533,7 +1533,7 @@ in R's <code>p.adjust</code>:</p>
     <span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"wilcoxon"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1554,7 +1554,7 @@ then says so.</p>
 <li><strong>paired by donor (n = 8)</strong> says what one observation is, and how many there were.</li>
 <li><strong>Holm adjusted</strong> says that the p-values were corrected for the number of tests.</li>
 </ul>
-<p>If it reads "every cell counted as independent", you are testing cells: add <code>id</code>. For a
+<p>If it reads "every cell counted as independent", you are testing cells: add <code>sample_key</code>. For a
 table it says "every value", which is right only if the table has one row per donor.</p>
 <h2 id="what-a-p-value-does-not-say">What a p-value does not say<a class="headerlink" href="#what-a-p-value-does-not-say" title="Permanent link">&para;</a></h2>
 <ul>

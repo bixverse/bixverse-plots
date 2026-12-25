@@ -807,17 +807,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#abundance_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Cell counts
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#composition_plot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -851,10 +840,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#flow_plot" class="md-nav__link">
+  <a href="#milo_forest_plot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Flow
+        Milo forest plot
       </span>
     </span>
   </a>
@@ -1133,17 +1122,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#abundance_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Cell counts
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#composition_plot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1177,10 +1155,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#flow_plot" class="md-nav__link">
+  <a href="#milo_forest_plot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Flow
+        Milo forest plot
       </span>
     </span>
   </a>
@@ -1216,15 +1194,13 @@
 
 
 <h1 id="abundance">Abundance<a class="headerlink" href="#abundance" title="Permanent link">&para;</a></h1>
-<p>How many cells of each type are there, and does that change between conditions? The last
-plot compares two ways to group the same cells, such as clusters and cell types.</p>
+<p>How many cells of each type are there, and does that change between conditions?</p>
 <div class="thumbs">
 <ul>
-<li><a href="#abundance_plot"><img alt="" src="../../img/thumb/abundance_plot.svg" /> Cell counts</a></li>
 <li><a href="#composition_plot"><img alt="" src="../../img/thumb/composition_plot.svg" /> Composition</a></li>
 <li><a href="#milo_nhood_plot"><img alt="" src="../../img/thumb/milo_nhood_plot.svg" /> Milo on the map</a></li>
 <li><a href="#milo_violin_plot"><img alt="" src="../../img/thumb/milo_violin_plot.svg" /> Milo by cell type</a></li>
-<li><a href="#flow_plot"><img alt="" src="../../img/thumb/flow_plot.svg" /> Flow</a></li>
+<li><a href="#milo_forest_plot"><img alt="" src="../../img/thumb/milo_forest_plot.svg" /> Milo forest plot</a></li>
 </ul>
 </div>
 <details>
@@ -1259,157 +1235,16 @@ plot compares two ways to group the same cells, such as clusters and cell types.
 <span class="p">}</span>
 </code></pre></div>
 </details>
-<h2 id="abundance_plot">Cell counts<a class="headerlink" href="#abundance_plot" title="Permanent link">&para;</a></h2>
-<p>How many cells of each type do I have?</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">abundance_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_abundance.png"><img alt="Number of cells of eight cell types" height="368" src="../../img/basic_abundance.png" width="450" /></a></p>
-<h3 id="how-to-read-it">How to read it<a class="headerlink" href="#how-to-read-it" title="Permanent link">&para;</a></h3>
-<ul>
-<li>The dot is the number of cells. The column on the right gives it exactly.</li>
-<li>The axis is logarithmic: from 100 to 1k to 10k is ten times as many each time. That way
-  260 megakaryocytes and 10,389 CD4 T cells fit on one plot.</li>
-<li>So do not compare the lengths of the lines. One that is twice as long is not twice as many
-  cells. Read the numbers.</li>
-</ul>
-<h3 id="go-further">Go further<a class="headerlink" href="#go-further" title="Permanent link">&para;</a></h3>
-<h4 id="every-sample">Every sample<a class="headerlink" href="#every-sample" title="Permanent link">&para;</a></h4>
-<p>Before you compare conditions, check that each sample has enough cells of the type. With
-<code>sample</code> each dot is a sample, and the black tick is their median. The numbers on the right
-are still the totals.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">abundance_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="n">sample</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
-    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/abundance_sample.png"><img alt="Cells of each type in 16 samples" height="424" src="../../img/abundance_sample.png" width="450" /></a></p>
-<p>Half of the samples have 14 megakaryocytes or fewer. That is too few to compare the
-conditions.</p>
-<details class="info">
-<summary>All arguments of <code>abundance_plot</code></summary>
-
-
-<div class="doc doc-object doc-function">
-
-
-
-
-    <div class="doc doc-contents first">
-
-        <p>The number of cells of each type, on a log scale and in a column.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>x</code></b>
-              (<code><span title="bixverse_plots.look.Cells">Cells</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>The object, or its <code>obs</code> table.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>cell_type</code></b>
-              (<code><span title="str">str</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>obs column with the cell type.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>sample</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>obs column with the sample. The dot of a type gives way to one
-dot per sample, with a tick at their median; a sample without a
-cell of a type counts as 0. The column keeps the totals.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>lineages</code></b>
-              (<code><span title="bixverse_plots.look.Lineages">Lineages</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Lineage name to its cell types, which sets the row order and
-the colours.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>colours</code></b>
-              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Colour per cell type.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>ax</code></b>
-              (<code><span title="matplotlib.axes.Axes">Axes</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Your own axes, to draw on at once. Make and save the figure inside
-<code>plt.style.context("bixverse_plots.nature")</code>.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="matplotlib.axes.Axes">Axes</span></code>
-          –
-          <div class="doc-md-description">
-            <p>The plot.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="ValueError">ValueError</span></code>
-            –
-          <div class="doc-md-description">
-            <p>If a column is missing or empty, or <code>lineages</code> or
-<code>colours</code> misses a cell type.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">abundance_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
-</code></pre></div>
-
-
-    </div>
-
-</div></details>
 <h2 id="composition_plot">Composition<a class="headerlink" href="#composition_plot" title="Permanent link">&para;</a></h2>
 <p>What share of each sample does each cell type have? A stacked bar plot, like
 <code>geom_bar(position = "fill")</code> in ggplot2.</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
+<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
     <span class="n">four</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"sample"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_composition.png"><img alt="Share of eight cell types in four samples" height="366" src="../../img/basic_composition.png" width="360" /></a></p>
-<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
+<h3 id="how-to-read-it">How to read it<a class="headerlink" href="#how-to-read-it" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Each bar is a sample, and each colour a cell type. The height of a colour is the share of
   that type among the cells of the sample.</li>
@@ -1419,15 +1254,15 @@ the colours.</p>
   number of cells stayed the same.</li>
 <li>The lowest type is the easiest to compare, because it starts at zero in every bar.</li>
 </ul>
-<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
+<h3 id="go-further">Go further<a class="headerlink" href="#go-further" title="Permanent link">&para;</a></h3>
 <h4 id="conditions-side-by-side">Conditions side by side<a class="headerlink" href="#conditions-side-by-side" title="Permanent link">&para;</a></h4>
-<p><code>condition</code> groups the bars, and <code>id</code> puts the two samples of a donor next to each other.</p>
+<p><code>group_key</code> groups the bars, and <code>donor_key</code> puts the two samples of a donor next to each other.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="s2">"sample"</span><span class="p">,</span>
-    <span class="n">condition</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">group_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">donor_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1447,7 +1282,7 @@ analysis</a>, or Milo.</p>
 
         <p>The share of every cell type in every sample.</p>
 <p>One bar per sample, 100 % high, with the number of cells above it. With
-<code>condition</code> the samples are grouped; with <code>id</code> as well, the bars of a donor
+<code>group_key</code> the samples are grouped; with <code>donor_key</code> as well, the bars of a donor
 stand side by side. Numbers in names are in order, 2 before 10, and the figure
 is never wider than a page. This describes the composition; test it with
 <code>bixverse.de.test_proportions</code> or Milo.</p>
@@ -1464,7 +1299,7 @@ is never wider than a page. This describes the composition; test it with
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>cell_type</code></b>
+            <b><code>groupby</code></b>
               (<code><span title="str">str</span></code>)
           –
           <div class="doc-md-description">
@@ -1472,7 +1307,7 @@ is never wider than a page. This describes the composition; test it with
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>sample</code></b>
+            <b><code>sample_key</code></b>
               (<code><span title="str">str</span></code>)
           –
           <div class="doc-md-description">
@@ -1480,7 +1315,7 @@ is never wider than a page. This describes the composition; test it with
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>condition</code></b>
+            <b><code>group_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -1491,7 +1326,7 @@ order of the groups.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>id</code></b>
+            <b><code>donor_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -1554,7 +1389,7 @@ stack and the colours.</p>
             –
           <div class="doc-md-description">
             <p>If a column is missing or empty, a sample is in more than
-one condition, <code>id</code> comes without <code>condition</code> or a donor has two
+one condition, <code>donor_key</code> comes without <code>group_key</code> or a donor has two
 samples in one, or <code>lineages</code> or <code>colours</code> misses a cell type.</p>
           </div>
         </li>
@@ -1562,7 +1397,7 @@ samples in one, or <code>lineages</code> or <code>colours</code> misses a cell t
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">composition_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"donor"</span><span class="p">,</span> <span class="n">condition</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">composition_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"donor"</span><span class="p">,</span> <span class="n">group_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1573,12 +1408,12 @@ samples in one, or <code>lineages</code> or <code>colours</code> misses a cell t
 <p>Where on the map do cells become more or fewer? Milo does not need cell types. It takes a
 few thousand small groups of similar cells, called neighbourhoods, and tests in each: are
 there more cells of one condition than of the other?</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
+<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">milo_nhood_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">milo</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_milo_nhood.png"><img alt="Milo neighbourhoods on the UMAP, red and blue where significant" height="453" src="../../img/basic_milo_nhood.png" width="440" /></a></p>
 <p><code>k.milo</code> comes from <code>bv.de.get_milor_abundances</code> and <code>bv.de.test_nhoods</code>.</p>
-<h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
+<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Each dot is a neighbourhood. Its size is its number of cells, see the key.</li>
 <li>Red ones have more treated cells, blue ones fewer. The darker, the larger the change. A
@@ -1590,7 +1425,7 @@ there more cells of one condition than of the other?</p>
 </ul>
 <p>Red lies beside blue inside one cell type. That does not mean more monocytes. Treatment
 changed their expression, so they left the blue place and now fill the red one.</p>
-<h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
+<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
 <h4 id="names-and-which-group-is-higher">Names, and which group is higher<a class="headerlink" href="#names-and-which-group-is-higher" title="Permanent link">&para;</a></h4>
 <p><code>groups</code> writes at the ends of the colour scale what red and blue stand for, <code>labels=True</code>
 names the cell types, and <code>alpha</code> sets the cutoff.</p>
@@ -1739,13 +1574,13 @@ is the group higher where the fold change is negative.</p>
 </div></details>
 <h2 id="milo_violin_plot">Milo by cell type<a class="headerlink" href="#milo_violin_plot" title="Permanent link">&para;</a></h2>
 <p>In which cell types does abundance change, and which way?</p>
-<h3 id="basic_3">Basic<a class="headerlink" href="#basic_3" title="Permanent link">&para;</a></h3>
+<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">milo_violin_plot</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">milo</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_milo_violin.png"><img alt="Fold change of the Milo neighbourhoods of eight cell types" height="368" src="../../img/basic_milo_violin.png" width="590" /></a></p>
 <p><code>bv.de.add_nhoods_info</code> has to run first. It gives each neighbourhood the cell type of most
 of its cells.</p>
-<h3 id="how-to-read-it_3">How to read it<a class="headerlink" href="#how-to-read-it_3" title="Permanent link">&para;</a></h3>
+<h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Each dot is a neighbourhood. Right of zero it has more treated cells, left of it fewer.</li>
 <li>Red and blue dots are significant, grey ones are not.</li>
@@ -1755,7 +1590,7 @@ of its cells.</p>
 </ul>
 <p>CD14 monocytes have 253 down and 243 up, with the tick near zero. Their number did not
 change much, but their expression did.</p>
-<h3 id="go-further_3">Go further<a class="headerlink" href="#go-further_3" title="Permanent link">&para;</a></h3>
+<h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
 <h4 id="which-group-is-higher">Which group is higher<a class="headerlink" href="#which-group-is-higher" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">milo_violin_plot</span><span class="p">(</span>
     <span class="n">k</span><span class="o">.</span><span class="n">milo</span><span class="p">,</span>
@@ -1893,38 +1728,19 @@ finite fold change, or <code>lineages</code> or <code>colours</code> misses a ce
     </div>
 
 </div></details>
-<h2 id="flow_plot">Flow<a class="headerlink" href="#flow_plot" title="Permanent link">&para;</a></h2>
-<p>Which clusters are which cell types? A Sankey plot, like <code>geom_alluvium</code> in ggalluvial.</p>
-<h3 id="basic_4">Basic<a class="headerlink" href="#basic_4" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">flow_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"leiden"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+<h2 id="milo_forest_plot">Milo forest plot<a class="headerlink" href="#milo_forest_plot" title="Permanent link">&para;</a></h2>
+<p>The same question in one line per cell type.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">milo_forest_plot</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">milo</span><span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_flow.png"><img alt="Ribbons from clusters on the left to cell types on the right" height="466" src="../../img/basic_flow.png" width="500" /></a></p>
-<h3 id="how-to-read-it_4">How to read it<a class="headerlink" href="#how-to-read-it_4" title="Permanent link">&para;</a></h3>
+<p><a class="glightbox" data-type="image" href="../../img/basic_milo_forest.png"><img alt="Median Milo fold change of eight cell types" height="368" src="../../img/basic_milo_forest.png" width="590" /></a></p>
 <ul>
-<li>On the left are the clusters, on the right the cell types. The grey numbers are their
-  cells.</li>
-<li>Each ribbon is a group of cells that has both labels. The thicker it is, the more cells.</li>
-<li>It has the colour of the cell type where it ends.</li>
-<li>Clusters are not in the order of their numbers. They stand where the fewest ribbons cross.</li>
+<li>The dot is the median fold change of the neighbourhoods of a cell type.</li>
+<li>It does not show how much they differ. A cell type can have a median near zero and many
+  neighbourhoods that change: read the Down and Up columns, or the violins above.</li>
+<li>The columns, <code>lineages</code> and <code>groups</code> work as in the violins above.</li>
 </ul>
-<p>A cluster with one ribbon is one cell type. A cluster with several ribbons mixes types, and
-a type that gets several ribbons was cut into pieces.</p>
-<h3 id="go-further_4">Go further<a class="headerlink" href="#go-further_4" title="Permanent link">&para;</a></h3>
-<h4 id="your-order-and-titles">Your order and titles<a class="headerlink" href="#your-order-and-titles" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">flow_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"leiden"</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
-    <span class="n">titles</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">"leiden"</span><span class="p">:</span> <span class="s2">"Leiden cluster"</span><span class="p">,</span>
-        <span class="s2">"cell_type"</span><span class="p">:</span> <span class="s2">"Cell type"</span><span class="p">,</span>
-    <span class="p">},</span>
-<span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/flow.png"><img alt="The same ribbons, related cell types together" height="469" src="../../img/flow.png" width="530" /></a></p>
 <details class="info">
-<summary>All arguments of <code>flow_plot</code></summary>
+<summary>All arguments of <code>milo_forest_plot</code></summary>
 
 
 <div class="doc doc-object doc-function">
@@ -1934,38 +1750,20 @@ a type that gets several ribbons was cut into pieces.</p>
 
     <div class="doc doc-contents first">
 
-        <p>How the cells of one labelling spread over another, as ribbons.</p>
-<p>For instance clusters against annotated cell types. A ribbon is as thick as
-the cells it carries and has the colour of the group it ends in. The cells of
-each group stand in grey beside its name. The left groups are ordered so that
-few ribbons cross. Cells with a gap in either
-column are left out, also of the count at the top.</p>
+        <p>The median fold change of the Milo neighbourhoods of every cell type.</p>
+<p>One dot per cell type, without its spread: <code>milo_violin_plot</code> shows every
+neighbourhood, and its columns are the same here. Neighbourhoods without a
+finite fold change and spatial FDR are left out.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>x</code></b>
-              (<code><span title="bixverse_plots.look.Cells">Cells</span></code>)
+            <b><code>milo</code></b>
+              (<code><span title="bixverse.de.MiloR">MiloR</span></code>)
           –
           <div class="doc-md-description">
-            <p>The object, or its <code>obs</code> table.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>before</code></b>
-              (<code><span title="str">str</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>obs column on the left.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>after</code></b>
-              (<code><span title="str">str</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>obs column on the right.</p>
+            <p><code>bixverse.de.add_nhoods_info</code> result.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1975,8 +1773,8 @@ column are left out, also of the count at the top.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Lineage name to its cell types, which sets the order and the
-colours of <code>after</code>.</p>
+            <p>Lineage name to its cell types, which sets the row order and
+the colours.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1986,17 +1784,30 @@ colours of <code>after</code>.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Colour per value of <code>after</code>, as passed to the embedding.</p>
+            <p>Colour per cell type.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>titles</code></b>
-              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+            <b><code>alpha</code></b>
+              (<code><span title="float">float</span></code>, default:
+                  <code>0.1</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The Down and Up columns count the neighbourhoods with a spatial
+FDR of at most this.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>groups</code></b>
+              (<code><span title="tuple">tuple</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>Column name to the title over its side.</p>
+            <p>The two groups compared, to say under the x axis which has
+more cells on each side, for instance <code>("ctrl", "stim")</code>. The
+first is the group higher where the fold change is negative.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -2031,15 +1842,16 @@ colours of <code>after</code>.</p>
               <code><span title="ValueError">ValueError</span></code>
             –
           <div class="doc-md-description">
-            <p>If a column is missing, <code>before</code> is <code>after</code>, no cell has
-both, or <code>lineages</code> or <code>colours</code> misses a value.</p>
+            <p>If the neighbourhoods have no cell type yet, none has a
+finite fold change, or <code>lineages</code> or <code>colours</code> misses a cell type.</p>
           </div>
         </li>
     </ul>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">flow_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"leiden"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">milo</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">de</span><span class="o">.</span><span class="n">add_nhoods_info</span><span class="p">(</span><span class="n">milo</span><span class="p">,</span> <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"cell_type"</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">milo_forest_plot</span><span class="p">(</span><span class="n">milo</span><span class="p">)</span>
 </code></pre></div>
 
 

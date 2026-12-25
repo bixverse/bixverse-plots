@@ -845,17 +845,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#joint_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Counts and genes
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#mito_plot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1133,17 +1122,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#joint_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Counts and genes
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#mito_plot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1199,7 +1177,6 @@ differ in how deeply they were sequenced.</p>
 <div class="thumbs">
 <ul>
 <li><a href="#density_plot"><img alt="" src="../../img/thumb/density_plot.svg" /> Density by sample</a></li>
-<li><a href="#joint_plot"><img alt="" src="../../img/thumb/joint_plot.svg" /> Counts and genes</a></li>
 <li><a href="#mito_plot"><img alt="" src="../../img/thumb/mito_plot.svg" /> Mitochondrial share</a></li>
 </ul>
 </div>
@@ -1307,7 +1284,7 @@ sets the order.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>grouping_column</code></b>
+            <b><code>sample_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -1400,7 +1377,7 @@ column name starts with <code>log10</code>, and not for a CellQc.</p>
             –
           <div class="doc-md-description">
             <p>If <code>variable</code> is not a metric, a table comes without
-<code>grouping_column</code> and <code>variable</code>, <code>colours</code> misses a sample, the
+<code>sample_key</code> and <code>variable</code>, <code>colours</code> misses a sample, the
 metric has no value that can be drawn, or a table on a log scale has
 a negative value or a sample that is half zeros.</p>
           </div>
@@ -1416,163 +1393,12 @@ a negative value or a sample that is half zeros.</p>
     </div>
 
 </div></details>
-<h2 id="joint_plot">Counts and genes<a class="headerlink" href="#joint_plot" title="Permanent link">&para;</a></h2>
-<p>Do cells with more counts also have more genes? They should. Like <code>FeatureScatter(object,
-"nCount_RNA", "nFeature_RNA")</code> in Seurat.</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">joint_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_joint.png"><img alt="Genes against counts per cell in hexagons" height="364" src="../../img/basic_joint.png" width="420" /></a></p>
-<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>To the right are cells with more counts, upwards cells with more genes. Both axes are
-  logarithmic. UMIs are the counts: each one stands for one RNA molecule.</li>
-<li>Cells are counted in small hexagons. Yellow hexagons hold more than 100 cells, dark ones a
-  few.</li>
-<li>The grey hills at the edges show each of the two numbers by itself.</li>
-<li>Healthy cells lie on one band from the bottom left to the top right.</li>
-</ul>
-<p>Below the band is a second, small cloud: many counts, but fewer than 200 genes. 110 of these
-111 cells have haemoglobin (<em>HBB</em>). They are red blood cells, which make little else.</p>
-<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
-<h4 id="show-the-flagged-cells">Show the flagged cells<a class="headerlink" href="#show-the-flagged-cells" title="Permanent link">&para;</a></h4>
-<p>Give the plot the result of <code>bv.qc.run_cell_qc</code>, here run on all 16 samples. Hexagons in
-which most cells are flagged get a red outline.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">joint_plot</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">qc</span><span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/joint_qc.png"><img alt="The same plot with flagged hexagons outlined in red" height="364" src="../../img/joint_qc.png" width="420" /></a></p>
-<p>The check catches the red blood cells and the cells with the most counts.</p>
-<details class="info">
-<summary>All arguments of <code>joint_plot</code></summary>
-
-
-<div class="doc doc-object doc-function">
-
-
-
-
-    <div class="doc doc-contents first">
-
-        <p>Genes against counts per cell, both on a log scale.</p>
-<p>With a CellQc a hexagon in which most cells are flagged, by any of its
-metrics, is outlined in red, and the flagged cells are counted.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>x</code></b>
-              (<code><span title="bixverse.qc.CellQc">CellQc</span> | <span title="bixverse_plots.look.Cells">Cells</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>The object, its <code>obs</code> table, or a <code>bixverse.qc.run_cell_qc</code> result.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>library_size</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The column or metric on the x axis, the counts per cell.
-Defaults to <code>lib_size</code>, for a CellQc <code>log10_lib_size</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>nb_features</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>The column or metric on the y axis, the genes per cell.
-Defaults to <code>nnz</code>, for a CellQc <code>log10_nnz</code>. A CellQc metric named
-<code>log10_...</code> is shown in counts.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>cmap</code></b>
-              (<code><span title="bixverse_plots.look.Scale">Scale</span></code>, default:
-                  <code>&#39;viridis&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Colour scale of the number of cells.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>x_label</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>x-axis label.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>y_label</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>y-axis label.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>ax</code></b>
-              (<code><span title="matplotlib.axes.Axes">Axes</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Your own axes, to draw on at once. Make and save the figure inside
-<code>plt.style.context("bixverse_plots.nature")</code>.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="matplotlib.axes.Axes">Axes</span></code>
-          –
-          <div class="doc-md-description">
-            <p>The plot.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="ValueError">ValueError</span></code>
-            –
-          <div class="doc-md-description">
-            <p>If a column is missing or a value is not positive.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">joint_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
-</code></pre></div>
-
-
-    </div>
-
-</div></details>
 <h2 id="mito_plot">Mitochondrial share<a class="headerlink" href="#mito_plot" title="Permanent link">&para;</a></h2>
 <p>Which cells are dying? A broken cell loses its RNA, but not its mitochondria, so the share
 of mitochondrial counts goes up while the number of genes goes down.</p>
 <p>The data above has no mitochondrial genes. These are blood cells from 10x Genomics, before
 any quality filter.</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
+<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">two</span> <span class="o">=</span> <span class="n">pbmc</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
     <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"Multiome 3k"</span>
 <span class="p">)</span>
@@ -1581,7 +1407,7 @@ any quality filter.</p>
 <p><a class="glightbox" data-type="image" href="../../img/basic_mito.png"><img alt="Mitochondrial share against genes per cell in two samples" height="274" src="../../img/basic_mito.png" width="520" /></a></p>
 <p>The share is in the column <code>mito</code>, where <code>bv.qc.gene_set_proportions(sc, {"mito":
 mito_genes})</code> writes it.</p>
-<h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
+<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>To the right are cells with more genes, upwards cells with a larger mitochondrial share.</li>
 <li>The dashed line is the cutoff of that sample, three MADs above its median. The hexagons
@@ -1593,7 +1419,7 @@ mito_genes})</code> writes it.</p>
 <li>The steps of the axis get narrower upwards, a square root scale. It gives the low values,
   where most cells are, more room.</li>
 </ul>
-<h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
+<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
 <h4 id="a-sample-that-is-different">A sample that is different<a class="headerlink" href="#a-sample-that-is-different" title="Permanent link">&para;</a></h4>
 <p>Each sample gets its own cutoff. The third one holds nuclei, prepared in another way, and
 here it has a much larger share than the other two. Their cutoff would throw most of it
@@ -1638,7 +1464,7 @@ the share and the genes per cell among its metrics.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>grouping_column</code></b>
+            <b><code>sample_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )

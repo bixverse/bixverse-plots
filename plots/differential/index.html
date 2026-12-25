@@ -763,17 +763,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#deg_heatmap_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Heatmap of top genes
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1110,17 +1099,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#deg_heatmap_plot" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Heatmap of top genes
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1155,7 +1133,6 @@ done before, with one row per gene.</p>
 <div class="thumbs">
 <ul>
 <li><a href="#volcano_plot"><img alt="" src="../../img/thumb/volcano_plot.svg" /> Volcano</a></li>
-<li><a href="#deg_heatmap_plot"><img alt="" src="../../img/thumb/deg_heatmap_plot.svg" /> Heatmap of top genes</a></li>
 </ul>
 </div>
 <details>
@@ -1228,8 +1205,8 @@ analysis</a> shows how to get there.</p>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/volcano_genes.png"><img alt="Volcano plot with four chosen genes named" height="578" src="../../img/volcano_genes.png" width="660" /></a></p>
 <h4 id="a-table-with-other-column-names">A table with other column names<a class="headerlink" href="#a-table-with-other-column-names" title="Permanent link">&para;</a></h4>
-<p>Say which columns to take. For the result of <code>bv.de.find_markers</code> that is <code>label="gene_id",
-log_fc="lfc"</code>, and for DESeq2 usually <code>label="gene", log_fc="log2FoldChange", fdr="padj"</code>.</p>
+<p>Say which columns to take. For the result of <code>bv.de.find_markers</code> that is <code>label_col="gene_id",
+log_fc="lfc"</code>, and for DESeq2 usually <code>label_col="gene", log_fc="log2FoldChange", fdr="padj"</code>.</p>
 <details class="info">
 <summary>All arguments of <code>volcano_plot</code></summary>
 
@@ -1246,7 +1223,7 @@ log_fc="lfc"</code>, and for DESeq2 usually <code>label="gene", log_fc="log2Fold
 dashed lines. All others are grey. The legend counts the genes down and up,
 and the note under the axes gives the total and the fdr cutoff.</p>
 <p>The defaults fit <code>bixverse.de.run_edger_ql</code>. For <code>find_markers</code> use
-<code>log_fc="lfc", label="gene_id"</code>. Nothing is tested here.</p>
+<code>log_fc="lfc", label_col="gene_id"</code>. Nothing is tested here.</p>
 <p>Each side of the x axis ends just past its own most extreme gene under
 <code>fdr_threshold</code>, with room for the names where genes are labelled. Genes
 further out are drawn as triangles on the edges, and genes with an fdr of
@@ -1264,7 +1241,7 @@ zero as triangles at the top.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>label</code></b>
+            <b><code>label_col</code></b>
               (<code><span title="str">str</span></code>, default:
                   <code>&#39;feature_id&#39;</code>
 )
@@ -1421,251 +1398,6 @@ fold change, and names are not in italics.</p>
 <p><span class="doc-section-title">Examples:</span></p>
     <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">de</span><span class="o">.</span><span class="n">run_edger_ql</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">design</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="n">coef</span><span class="o">=</span><span class="s2">"stim"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ax</span> <span class="o">=</span> <span class="n">volcano_plot</span><span class="p">(</span><span class="n">res</span><span class="p">)</span>
-</code></pre></div>
-
-
-    </div>
-
-</div></details>
-<h2 id="deg_heatmap_plot">Heatmap of top genes<a class="headerlink" href="#deg_heatmap_plot" title="Permanent link">&para;</a></h2>
-<p>Do all samples agree on the top genes? It needs the <code>heatmap</code> extra, see
-<a href="../../learn/first_plot/#install">Install</a>.</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">deg_heatmap_plot</span><span class="p">(</span>
-    <span class="n">log_cpm</span><span class="p">,</span> <span class="n">results</span><span class="p">,</span> <span class="s2">"condition"</span>
-<span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_deg_heatmap.png"><img alt="Heatmap of the top 20 genes in 16 samples" height="488" src="../../img/basic_deg_heatmap.png" width="540" /></a></p>
-<p>The arguments are the expression of every sample, the results for every gene, and the column
-that says which samples belong together.</p>
-<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Each row is a gene and each column a sample: eight control samples on the left, eight
-  treated ones on the right.</li>
-<li>The colour is a z-score: red where the sample is above the mean of that gene, blue below.
-  The scale stops at 2 standard deviations.</li>
-<li>The bars on the right are the log2 fold change, with the number beside them.</li>
-<li>The genes are the ten with the lowest FDR on each side.</li>
-<li>The tree on the left joins genes that behave alike. Its first split separates up from
-  down.</li>
-</ul>
-<p>A gene that is red in all eight treated samples goes up in every donor. If only two columns
-were red, two donors would make the result.</p>
-<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
-<h4 id="which-donor-and-how-high-is-the-gene">Which donor, and how high is the gene?<a class="headerlink" href="#which-donor-and-how-high-is-the-gene" title="Permanent link">&para;</a></h4>
-<p><code>id</code> puts the donors in the same order in both blocks and writes their names below. <code>level</code>
-writes a column of the results beside the bars, here the average expression, which a z-score
-hides.</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># the rows of log_cpm are sorted by sample</span>
-<span class="n">obs</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">samples</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"donor"</span><span class="p">)</span><span class="o">.</span><span class="n">unique</span><span class="p">()</span>
-<span class="n">donors</span> <span class="o">=</span> <span class="n">samples</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">)[</span><span class="s2">"donor"</span><span class="p">]</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">deg_heatmap_plot</span><span class="p">(</span>
-    <span class="n">log_cpm</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">donors</span><span class="p">),</span>
-    <span class="n">results</span><span class="p">,</span>
-    <span class="s2">"condition"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
-    <span class="n">level</span><span class="o">=</span><span class="s2">"log_cpm"</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/deg_heatmap_donors.png"><img alt="The heatmap with donor names below and the average expression on the right" height="516" src="../../img/deg_heatmap_donors.png" width="590" /></a></p>
-<details class="info">
-<summary>All arguments of <code>deg_heatmap_plot</code></summary>
-
-
-<div class="doc doc-object doc-function">
-
-
-
-
-    <div class="doc doc-contents first">
-
-        <p>The top up and down genes in every sample, as z-scores.</p>
-<p>Genes are picked as in <code>volcano_plot</code> and clustered. Samples are blocked by
-<code>group</code> and clustered inside each block. Beside each gene is its log fold
-change. Colours stop at two standard deviations. Nothing is tested or
-normalised here.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-            <b><code>expression</code></b>
-              (<code><span title="polars.DataFrame">DataFrame</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>One row per sample: the <code>group</code> column and one column per
-gene, already normalised and logged, for instance pseudobulk
-log CPM.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>results</code></b>
-              (<code><span title="polars.DataFrame">DataFrame</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>One row per gene, as for <code>volcano_plot</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>group</code></b>
-              (<code><span title="str">str</span></code>)
-          –
-          <div class="doc-md-description">
-            <p>Column of <code>expression</code> with the condition. Enum levels set the
-order, otherwise first appearance does.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>label</code></b>
-              (<code><span title="str">str</span></code>, default:
-                  <code>&#39;feature_id&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Gene name column of <code>results</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>log_fc</code></b>
-              (<code><span title="str">str</span></code>, default:
-                  <code>&#39;log_fc&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Log fold change column of <code>results</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>fdr</code></b>
-              (<code><span title="str">str</span></code>, default:
-                  <code>&#39;fdr&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Adjusted p value column of <code>results</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>fdr_threshold</code></b>
-              (<code><span title="float">float</span> | <span title="int">int</span></code>, default:
-                  <code>0.05</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Significant genes are below this.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>lfc_threshold</code></b>
-              (<code><span title="float">float</span> | <span title="int">int</span></code>, default:
-                  <code>1.0</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Significant genes change at least this much either way.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>n_genes</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>10</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>How many significant genes to show each way.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>highlight</code></b>
-              (<code><span title="str">str</span> | <span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Show exactly these genes instead.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>feature_labels</code></b>
-              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Gene name to the name to print. Genes left out lose an
-Ensembl suffix, unless two genes would then share a name.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>id</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Column of <code>expression</code> with the donor, for one sample per donor
-and condition. Inside each block the samples then stand in the
-order of the donors, 2 before 10, with their names below, instead
-of being clustered. In a figure too narrow for both, the gene tree
-is left out, as it is for <code>level</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>level</code></b>
-              (<code><span title="str">str</span> | None</code>, default:
-                  <code>None</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Column of <code>results</code> to write beside each fold change, for
-instance <code>"log_cpm"</code>, the average expression that the z-score
-hides.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-            <b><code>kind</code></b>
-              (<code><span title="bixverse_plots.look.Kind">Kind</span></code>, default:
-                  <code>&#39;genes&#39;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p><code>"activity"</code> if the rows are activity scores of transcription
-factors or pathways, not genes: the plot then says score instead of
-fold change, and names are not in italics.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="marsilea.Heatmap">Heatmap</span></code>
-          –
-          <div class="doc-md-description">
-            <p>The plot. Its <code>.ax</code> is the Marsilea board.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="ValueError">ValueError</span></code>
-            –
-          <div class="doc-md-description">
-            <p>If a column or gene is missing or has missing values, no
-gene passes the cutoffs, a picked gene has two rows, there are fewer
-than two samples, or a donor has two samples in one condition.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">deg_heatmap_plot</span><span class="p">(</span><span class="n">log_cpm</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"top_genes.pdf"</span><span class="p">)</span>
 </code></pre></div>
 
 

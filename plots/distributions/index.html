@@ -1381,7 +1381,7 @@ in red.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>grouping_column</code></b>
+            <b><code>groupby</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -1508,20 +1508,21 @@ and made by rank-sum, signed-rank or Welch's test.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Compare the same donors, or whatever <code>id</code> names, in every group.
+            <p>Compare the same donors, or whatever <code>sample_key</code> names, in every
+group.
 Those that lack a group are left out and counted.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>id</code></b>
+            <b><code>sample_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>The column with the donor or sample. The <code>method</code> then compares one mean
-per donor. Cells of one donor are not independent: without <code>id</code> every
-cell counts, and p-values are far too small.</p>
+            <p>The column with the donor or sample. The <code>method</code> then compares
+one mean per donor. Cells of one donor are not independent: without
+<code>sample_key</code> every cell counts, and p-values are far too small.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1632,7 +1633,7 @@ all of them as dots.</p>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/box_donor.png"><img alt="Mean ISG15 of eight donors in five cell types" height="267" src="../../img/box_donor.png" width="470" /></a></p>
 <h4 id="join-the-dots-of-a-donor">Join the dots of a donor<a class="headerlink" href="#join-the-dots-of-a-donor" title="Permanent link">&para;</a></h4>
-<p><code>paired=True</code> draws a line between the two dots of each donor, and <code>id</code> is the column that
+<p><code>paired=True</code> draws a line between the two dots of each donor, and <code>sample_key</code> is the column that
 says who is who. It shows whether the change goes the same way in everybody. The table must
 have one row per donor in each box. The violins do not need that, they average the cells
 themselves.</p>
@@ -1652,7 +1653,7 @@ themselves.</p>
     <span class="s2">"share"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"share"</span><span class="p">:</span> <span class="s2">"</span><span class="si">% o</span><span class="s2">f cells"</span><span class="p">},</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1690,7 +1691,7 @@ the flagged cells in red.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>grouping_column</code></b>
+            <b><code>groupby</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -1806,22 +1807,23 @@ and made by rank-sum, signed-rank or Welch's test.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Compare the same donors, or whatever <code>id</code> names, in every group,
+            <p>Compare the same donors, or whatever <code>sample_key</code> names, in every
+group,
 and join their dots from box to box, also without a <code>method</code>. Needs one
 value per donor in each box, at most 50. Donors that lack a group are
 left out of the test and counted.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>id</code></b>
+            <b><code>sample_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>The column with the donor or sample. The <code>method</code> then compares one mean
-per donor. Cells of one donor are not independent: without <code>id</code> every
-cell counts, and p-values are far too small.</p>
+            <p>The column with the donor or sample. The <code>method</code> then compares
+one mean per donor. Cells of one donor are not independent: without
+<code>sample_key</code> every cell counts, and p-values are far too small.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1942,7 +1944,7 @@ in red.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>grouping_column</code></b>
+            <b><code>groupby</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -2069,20 +2071,21 @@ and made by rank-sum, signed-rank or Welch's test.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Compare the same donors, or whatever <code>id</code> names, in every group.
+            <p>Compare the same donors, or whatever <code>sample_key</code> names, in every
+group.
 Those that lack a group are left out and counted.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>id</code></b>
+            <b><code>sample_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>The column with the donor or sample. The <code>method</code> then compares one mean
-per donor. Cells of one donor are not independent: without <code>id</code> every
-cell counts, and p-values are far too small.</p>
+            <p>The column with the donor or sample. The <code>method</code> then compares
+one mean per donor. Cells of one donor are not independent: without
+<code>sample_key</code> every cell counts, and p-values are far too small.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -2202,7 +2205,7 @@ which adds its cutoffs as dashed lines and the flagged cells in red.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>grouping_column</code></b>
+            <b><code>groupby</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
@@ -2318,20 +2321,21 @@ and made by rank-sum, signed-rank or Welch's test.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Compare the same donors, or whatever <code>id</code> names, in every group.
+            <p>Compare the same donors, or whatever <code>sample_key</code> names, in every
+group.
 Those that lack a group are left out and counted.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>id</code></b>
+            <b><code>sample_key</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>The column with the donor or sample. The <code>method</code> then compares one mean
-per donor. Cells of one donor are not independent: without <code>id</code> every
-cell counts, and p-values are far too small.</p>
+            <p>The column with the donor or sample. The <code>method</code> then compares
+one mean per donor. Cells of one donor are not independent: without
+<code>sample_key</code> every cell counts, and p-values are far too small.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -2394,7 +2398,7 @@ a group, there is nothing to draw, or the <code>method</code> cannot be run.</p>
 
 </div></details>
 <h2 id="statistical-tests">Add p-values<a class="headerlink" href="#statistical-tests" title="Permanent link">&para;</a></h2>
-<p>Is the difference more than chance? <code>method=</code> writes p-values over any of the four plots.
+<p>Is the difference more than chance? <code>method=</code> writes p-values over either plot.
 The arguments and their defaults are those of ggpubr in R, the names of the tests those of
 scanpy, and SciPy does the computing. <a href="../../learn/statistics/">p-values on a plot</a> explains
 which test to take and why.</p>
@@ -2419,17 +2423,17 @@ which test to take and why.</p>
 </tr>
 </tbody>
 </table>
-<p>Always name the donor column in <code>id</code>. Otherwise each cell counts as an experiment of its
+<p>Always name the donor column in <code>sample_key</code>. Otherwise each cell counts as an experiment of its
 own, and almost every difference becomes significant.</p>
 <h3 id="two-conditions-in-each-cell-type">Two conditions in each cell type<a class="headerlink" href="#two-conditions-in-each-cell-type" title="Permanent link">&para;</a></h3>
 <p>The violins show the cells, and the test compares the means of the eight donors.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">cells</span><span class="p">,</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
@@ -2440,13 +2444,13 @@ plot says which test it was, how many donors it had (n = 8), and that the five p
 adjusted by Holm's method.</p>
 <h3 id="stars">Stars<a class="headerlink" href="#stars" title="Permanent link">&para;</a></h3>
 <p><code>label="p.signif"</code> writes stars. The line under the plot explains them.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">cells</span><span class="p">,</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">label</span><span class="o">=</span><span class="s2">"p.signif"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
@@ -2469,7 +2473,7 @@ donors, so the test is paired.</p>
         <span class="p">(</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"CD8 T"</span><span class="p">),</span>
         <span class="p">(</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"CD14 mono"</span><span class="p">),</span>
     <span class="p">],</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
@@ -2477,24 +2481,21 @@ donors, so the test is paired.</p>
 <p><a class="glightbox" data-type="image" href="../../img/test_global.png"><img alt="Genes per cell in five types, one p-value over all and two pairs" height="368" src="../../img/test_global.png" width="470" /></a></p>
 <h3 id="everything-against-one-group">Everything against one group<a class="headerlink" href="#everything-against-one-group" title="Permanent link">&para;</a></h3>
 <p><code>ref_group</code> compares each group with the one you name, marked "ref." in the plot.</p>
-<div class="highlight"><pre><span></span><code><span class="n">treated</span> <span class="o">=</span> <span class="n">donors</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+<div class="highlight"><pre><span></span><code><span class="n">treated</span> <span class="o">=</span> <span class="n">cells</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
     <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"condition"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"stim"</span>
 <span class="p">)</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">treated</span><span class="p">,</span>
     <span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
     <span class="n">ref_group</span><span class="o">=</span><span class="s2">"CD14 mono"</span><span class="p">,</span>
-    <span class="nb">id</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span>
-        <span class="s2">"ISG15"</span><span class="p">:</span> <span class="s2">"ISG15, mean per donor"</span>
-    <span class="p">},</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/test_reference.png"><img alt="Mean ISG15 per donor, each cell type against CD14 monocytes" height="302" src="../../img/test_reference.png" width="470" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/test_reference.png"><img alt="ISG15 of stimulated cells, each cell type against CD14 monocytes" height="302" src="../../img/test_reference.png" width="470" /></a></p>
 
 
 

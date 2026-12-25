@@ -1532,15 +1532,12 @@ data of 10x Genomics has the licence CC BY 4.0.</p>
         <span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_atac_tenx</span><span class="p">(</span>
             <span class="n">CACHE</span> <span class="o">/</span> <span class="s2">"atac"</span><span class="p">,</span> <span class="n">files</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_filtered_feature_bc_matrix.h5"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
         <span class="p">)</span>
-        <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">run_tfidf</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
-        <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">calculate_lsi</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">n_comp</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
         <span class="n">tss</span><span class="p">,</span> <span class="n">lengths</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">fragment_profiles</span><span class="p">(</span>
             <span class="n">sc</span><span class="p">,</span>
             <span class="n">files</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_atac_fragments.tsv.gz"</span><span class="p">,</span>
             <span class="n">files</span> <span class="o">/</span> <span class="s2">"gencode.v32.primary_assembly.annotation.gtf.gz"</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">out</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"depth"</span><span class="p">:</span> <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">get_lsi_depth_cor</span><span class="p">(</span><span class="n">sc</span><span class="p">),</span>
             <span class="s2">"tss"</span><span class="p">:</span> <span class="n">tss</span><span class="p">,</span>
             <span class="s2">"lengths"</span><span class="p">:</span> <span class="n">lengths</span><span class="p">,</span>
         <span class="p">}</span>

@@ -1500,13 +1500,13 @@ dropped.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>label</code></b>
+            <b><code>x_label</code></b>
               (<code><span title="str">str</span> | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>Title of the x axis. Defaults to the name of <code>score</code>.</p>
+            <p>Title of the x axis. Defaults to the name of <code>score</code> in words.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1736,9 +1736,8 @@ zero.</p>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/activity_map.png"><img alt="The activity of STAT1 in every cell" height="597" src="../../img/activity_map.png" width="620" /></a></p>
 <h2 id="activity-in-a-volcano-plot">Activity in a volcano plot<a class="headerlink" href="#activity-in-a-volcano-plot" title="Permanent link">&para;</a></h2>
-<p><a href="../differential/#volcano_plot"><code>volcano_plot</code></a> and
-<a href="../differential/#deg_heatmap_plot"><code>deg_heatmap_plot</code></a> take scores as well. With
-<code>kind="activity"</code> they say score instead of fold change, and do not set the names in italics.</p>
+<p><a href="../differential/#volcano_plot"><code>volcano_plot</code></a> takes scores as well. With
+<code>kind="activity"</code> it says score instead of fold change, and does not set the names in italics.</p>
 <p>The p-values of such models are often too small, because the targets of a factor are not
 independent of each other. Rank factors by their score, and do not read the FDR as proof.</p>
 
