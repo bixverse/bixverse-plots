@@ -1010,6 +1010,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-plot-smaller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One plot smaller
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-layout-of-your-own" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1183,6 +1194,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-plot-smaller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One plot smaller
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#a-layout-of-your-own" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1323,16 +1345,26 @@ journal.</p>
 </code></pre></div>
 </details>
 <h2 id="side-by-side">Side by side<a class="headerlink" href="#side-by-side" title="Permanent link">&para;</a></h2>
-<p>Give each plot a name, then join them. <code>|</code> puts them side by side, <code>/</code> one above the other.</p>
+<p>Give each plot a name, then join them. <code>|</code> or <code>+</code> puts them side by side, <code>/</code> one above the
+other. Every plot gets a place of the same size. A map keeps its square shape, so beside a
+wide plot it leaves part of its place empty; <code>widths</code> fixes that.</p>
 <div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
 <span class="p">)</span>
 <span class="n">gene</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 <span class="n">umap</span> <span class="o">|</span> <span class="n">gene</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../img/panel_basic.png"><img alt="A map of the cells beside a map of LYZ" height="408" src="../img/panel_basic.png" width="700" /></a></p>
-<p>The letters <strong>a</strong> and <strong>b</strong> come by themselves. Brackets work as in arithmetic: <code>(umap |
-gene) / dots</code> has two plots above and one below.</p>
+<p><a class="glightbox" data-type="image" href="../img/panel_basic.png"><img alt="A map of the cells beside a map of LYZ" height="319" src="../img/panel_basic.png" width="700" /></a></p>
+<p>The letters <strong>a</strong> and <strong>b</strong> come by themselves. <code>a | b | c</code> is one row of three. Brackets
+work as in arithmetic: <code>(umap | gene) / dots</code> has two plots above and one below.</p>
+<h2 id="one-plot-smaller">One plot smaller<a class="headerlink" href="#one-plot-smaller" title="Permanent link">&para;</a></h2>
+<p>To give a plot less room, use <code>bp.panel</code> with <code>widths</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">volcano</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">res</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">umap</span><span class="p">,</span> <span class="n">volcano</span><span class="p">,</span> <span class="n">widths</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../img/panel_widths.png"><img alt="A map of the cells beside a narrower volcano plot" height="321" src="../img/panel_widths.png" width="700" /></a></p>
+<p>The numbers are shares, as <code>width_ratios</code> in matplotlib; <code>heights</code> does it for rows.
+<code>.size</code> on a plot inside a panel does not make its place smaller.</p>
 <h2 id="a-layout-of-your-own">A layout of your own<a class="headerlink" href="#a-layout-of-your-own" title="Permanent link">&para;</a></h2>
 <p><code>bp.panel</code> does the same with more control. <code>design</code> is a sketch of the figure in text: one
 letter for each plot, and <code>\n</code> starts a new row.</p>
@@ -1376,8 +1408,8 @@ letter for each plot, and <code>\n</code> starts a new row.</p>
 <td>Without a design: plots in a row</td>
 </tr>
 <tr>
-<td><code>widths=[1, 2]</code></td>
-<td>Makes the second column twice as wide; <code>heights</code> does it for rows</td>
+<td><code>widths=[2, 1]</code></td>
+<td>Makes the first column twice as wide as the second; <code>heights</code> does it for rows</td>
 </tr>
 <tr>
 <td><code>letters="A"</code></td>
@@ -1399,8 +1431,8 @@ them, as here.</p>
 <p>A journal column is 3.5 inches wide and a page 7.2. <code>.size(width="column")</code> and <code>.size(width="page")</code>
 set the width, and a second number the height in inches.</p>
 <p>The plots shrink, but the text keeps its size, so it can still be read. If a plot has no
-room left, an error names the plot and a size that works. Without <code>.size</code>, a figure is as
-large as its plots ask for, often more than a page.</p>
+room left, an error names the plots that lack room. Without <code>.size</code>, every place is as large as the largest
+plot needs.</p>
 <h2 id="save-it">Save it<a class="headerlink" href="#save-it" title="Permanent link">&para;</a></h2>
 <p>The ending of the file name sets the format:</p>
 <div class="highlight"><pre><span></span><code><span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
@@ -1514,10 +1546,13 @@ exception.</p>
     <div class="doc doc-contents first">
 
         <p>Put plots, or other panels, together in one figure.</p>
-<p>Frames of plots in one column or row line up. Every plot keeps the size it
-has on its own, and the figure is as large as they need. Change that with
-<code>widths</code>, <code>heights</code> or <code>.size</code>. Text keeps its size in points, so a figure can
-be too small for its plots: the error then names a size that fits.</p>
+<p>Frames of plots in one column or row line up. The places are equally large
+unless <code>widths</code>, <code>heights</code> or <code>design</code> say otherwise, and the figure is as
+large as its largest plot needs in every place. <code>.size</code> on a plot inside says
+what that plot needs; the panel sets the places. Text keeps its size in
+points, so a figure can be too small for its plots: the error then names them.</p>
+<p><code>a | b</code> and <code>a + b</code> are <code>panel(a, b)</code>, <code>a / b</code> has <code>ncol=1</code>, and a chain such
+as <code>a | b | c</code> is one row.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1676,8 +1711,8 @@ two colours in a shared legend, or shared axes differ in scale or names.</p>
 
 
         <p>One plot. Show it, save it, or put it in a panel.</p>
-<p><code>a | b</code> puts two plots side by side and <code>a / b</code> one above the other;
-<code>panel</code> has more options. In a notebook a plot shows itself.</p>
+<p><code>a | b</code> or <code>a + b</code> puts two plots side by side and <code>a / b</code> one above the
+other; <code>panel</code> has more options. In a notebook a plot shows itself.</p>
 
 
 
@@ -2066,7 +2101,7 @@ with <code>.edit</code>: those made by hand on <code>.ax</code> are not in that 
 
 
 
-        <p>Several plots in one figure. Made with <code>panel</code>, <code>a | b</code> or <code>a / b</code>.</p>
+        <p>Several plots in one figure. Made with <code>panel</code>, <code>a | b</code>, <code>a + b</code> or <code>a / b</code>.</p>
 
 
 

@@ -763,6 +763,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#volcano_heatmap_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Volcano and heatmap
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1099,6 +1110,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#volcano_heatmap_plot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Volcano and heatmap
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1133,6 +1155,7 @@ done before, with one row per gene.</p>
 <div class="thumbs">
 <ul>
 <li><a href="#volcano_plot"><img alt="" src="../../img/thumb/volcano_plot.svg" /> Volcano</a></li>
+<li><a href="#volcano_heatmap_plot"><img alt="" src="../../img/thumb/volcano_heatmap_plot.svg" /> Volcano and heatmap</a></li>
 </ul>
 </div>
 <details>
@@ -1141,13 +1164,14 @@ done before, with one row per gene.</p>
 on the <a href="../../data/">Data</a> page. Run this block once, then the others from top to bottom.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bixverse_plots</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">data</span><span class="w"> </span><span class="kn">import</span> <span class="n">kang</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">data</span><span class="w"> </span><span class="kn">import</span> <span class="n">kang</span><span class="p">,</span> <span class="n">kang_by_type</span>
 
 <span class="n">k</span> <span class="o">=</span> <span class="n">kang</span><span class="p">()</span>
 <span class="n">sc</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">sc</span>
 
 <span class="n">results</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">res</span>  <span class="c1"># a row per gene, from edgeR</span>
 <span class="n">log_cpm</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">log_cpm</span>  <span class="c1"># a row per sample</span>
+<span class="n">by_cell_type</span> <span class="o">=</span> <span class="n">kang_by_type</span><span class="p">()</span>  <span class="c1"># the same test in every cell type</span>
 </code></pre></div>
 <p><code>results</code> has the columns <code>feature_id</code> (the gene), <code>log_fc</code> and <code>fdr</code>. <a href="../../learn/whole_analysis/#which-genes-respond">A whole
 analysis</a> shows how to get there.</p>
@@ -1180,6 +1204,12 @@ analysis</a> shows how to get there.</p>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="n">groups</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/volcano.png"><img alt="The volcano plot with higher in ctrl and higher in stim under the axis" height="578" src="../../img/volcano.png" width="660" /></a></p>
+<h4 id="points-as-one-picture">Points as one picture<a class="headerlink" href="#points-as-one-picture" title="Permanent link">&para;</a></h4>
+<p>Above 10,000 genes the points are one picture inside a PDF or SVG, and text and lines stay
+sharp. <code>rasterized=True</code> does that for any number of genes, and <code>False</code> never does it. The
+file gets smaller only with about 15,000 genes or more.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">rasterized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
 <h4 id="other-cutoffs-more-names">Other cutoffs, more names<a class="headerlink" href="#other-cutoffs-more-names" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span>
     <span class="n">results</span><span class="p">,</span>
@@ -1358,6 +1388,18 @@ fold change, and names are not in italics.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
+            <b><code>rasterized</code></b>
+              (<code><span title="bool">bool</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Draw the points as one picture inside a PDF or SVG; text and
+lines stay sharp. <code>None</code> does so above 10,000 genes. The file gets
+smaller only with about 15,000 genes or more.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
             <b><code>ax</code></b>
               (<code><span title="matplotlib.axes.Axes">Axes</span> | None</code>, default:
                   <code>None</code>
@@ -1400,6 +1442,258 @@ fold change, and names are not in italics.</p>
 <span class="gp">... </span>    <span class="n">counts</span><span class="p">,</span> <span class="n">design</span><span class="o">=</span><span class="n">design</span><span class="p">,</span> <span class="n">feature_ids</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">coef</span><span class="o">=</span><span class="s2">"stim"</span>
 <span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">ax</span> <span class="o">=</span> <span class="n">volcano_plot</span><span class="p">(</span><span class="n">res</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div></details>
+<h2 id="volcano_heatmap_plot">Volcano and heatmap<a class="headerlink" href="#volcano_heatmap_plot" title="Permanent link">&para;</a></h2>
+<p>Which genes change the most surely, and do they change in every cell type?</p>
+<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
+<p><code>by_group</code> has the same test done in every cell type, one row per gene and cell type, with a
+<code>cell_type</code> column.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">by_group</span><span class="o">=</span><span class="n">by_cell_type</span><span class="p">,</span> <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/volcano_heatmap.png"><img alt="A volcano plot with a line from each of twenty genes to its row of a heatmap over eight cell types" height="576" src="../../img/volcano_heatmap.png" width="900" /></a></p>
+<h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The volcano is the test in CD14 monocytes, read as <a href="#volcano_plot">above</a>.</li>
+<li>The ringed genes are the ten with the lowest FDR on each side. A line runs from each to its
+  name, the up genes above the down genes.</li>
+<li>A row of tiles follows each name, one tile per cell type. Red is higher in the treated cells
+  and blue lower. Both ends of the colour bar are as far from zero.</li>
+<li>A cross is a gene that was not tested in that cell type, mostly because too few cells express
+  it.</li>
+<li>The tiles show no p-value. A strong colour is a large change, not a certain one.</li>
+</ul>
+<h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
+<h4 id="your-own-genes">Your own genes<a class="headerlink" href="#your-own-genes" title="Permanent link">&para;</a></h4>
+<p><code>highlight</code> names exactly the genes you give. A gene that does not pass the cutoffs is grey.</p>
+<div class="highlight"><pre><span></span><code><span class="n">genes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="s2">"CXCL10"</span><span class="p">,</span> <span class="s2">"CCL8"</span><span class="p">,</span> <span class="s2">"ACTB"</span><span class="p">,</span> <span class="s2">"CD14"</span><span class="p">,</span> <span class="s2">"IL1B"</span><span class="p">]</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span>
+    <span class="n">results</span><span class="p">,</span> <span class="n">by_group</span><span class="o">=</span><span class="n">by_cell_type</span><span class="p">,</span> <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">highlight</span><span class="o">=</span><span class="n">genes</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/volcano_heatmap_genes.png"><img alt="The same plot for six chosen genes" height="467" src="../../img/volcano_heatmap_genes.png" width="900" /></a></p>
+<h4 id="dots-for-the-percent-of-cells">Dots for the percent of cells<a class="headerlink" href="#dots-for-the-percent-of-cells" title="Permanent link">&para;</a></h4>
+<p><code>pct</code> is a column of <code>by_group</code> with the percent of cells that express the gene, 0 to 100.
+The tiles become dots of that size.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span>
+    <span class="n">results</span><span class="p">,</span> <span class="n">by_group</span><span class="o">=</span><span class="n">by_cell_type</span><span class="p">,</span> <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">pct</span><span class="o">=</span><span class="s2">"pct_exp"</span><span class="p">,</span> <span class="n">n_genes</span><span class="o">=</span><span class="mi">5</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/volcano_heatmap_dots.png"><img alt="Dots sized by the percent of cells that express each gene" height="465" src="../../img/volcano_heatmap_dots.png" width="900" /></a></p>
+<h4 id="names-without-the-heatmap">Names without the heatmap<a class="headerlink" href="#names-without-the-heatmap" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="p">(</span><span class="s2">"ctrl"</span><span class="p">,</span> <span class="s2">"stim"</span><span class="p">))</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../../img/volcano_names.png"><img alt="A volcano plot with its genes named in a column beside it" height="615" src="../../img/volcano_names.png" width="660" /></a></p>
+<details class="info">
+<summary>All arguments of <code>volcano_heatmap_plot</code></summary>
+
+
+<div class="doc doc-object doc-function">
+
+
+
+
+    <div class="doc doc-contents first">
+
+        <p>A volcano plot with a line from each named gene to its row of a heatmap.</p>
+<p>The names stand in one column beside the volcano, up genes above down genes,
+red and blue like their points; a gene under the cutoffs is grey. With
+<code>by_group</code>, each name starts a row: the fold change of the gene in every
+group, for instance every cell type, red up and blue down on a scale as long
+on both sides. With <code>pct</code> the tiles become dots, sized by the percent of
+cells expressing the gene. A cross is a gene without a value in that group,
+mostly because too few cells expressed it to be tested. No p-value is shown
+beside the names: colour says how large a change is, not how certain.
+Nothing is tested here.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>frame</code></b>
+              (<code><span title="polars.DataFrame">DataFrame</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>The comparison of the volcano plot, one row per gene.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>by_group</code></b>
+              (<code><span title="polars.DataFrame">DataFrame</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The same comparison done in every group, one row per gene and
+group, with the columns <code>label_col</code>, <code>log_fc</code> and <code>contrast</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>contrast</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;cell_type&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Column of <code>by_group</code> with the group. An Enum sets the order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>pct</code></b>
+              (<code><span title="str">str</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Column of <code>by_group</code> with the percent of cells expressing the gene,
+0 to 100, to draw dots of that size instead of tiles.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>label_col</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;feature_id&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene name column, in both tables.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>log_fc</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;log_fc&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Log fold change column, in both tables.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fdr</code></b>
+              (<code><span title="str">str</span></code>, default:
+                  <code>&#39;fdr&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Adjusted p value column of <code>frame</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fdr_threshold</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span></code>, default:
+                  <code>0.05</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Significant genes are below this.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>lfc_threshold</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span></code>, default:
+                  <code>1.0</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Significant genes change at least this much either way.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>n_genes</code></b>
+              (<code><span title="int">int</span></code>, default:
+                  <code>10</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>How many significant genes to name each way, up and down, most
+significant first.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>highlight</code></b>
+              (<code><span title="str">str</span> | <span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Name exactly these genes instead.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>feature_labels</code></b>
+              (<code><span title="collections.abc.Mapping">Mapping</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Gene name to the name to print.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>groups</code></b>
+              (<code><span title="tuple">tuple</span>[<span title="str">str</span>, <span title="str">str</span>] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>The two groups compared, to say under the volcano which is
+higher on each side, for instance <code>("ctrl", "stim")</code>. The first
+is the group higher where the fold change is negative.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>rasterized</code></b>
+              (<code><span title="bool">bool</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Draw the points of the volcano as one picture inside a PDF
+or SVG, as in <code>volcano_plot</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="Plot
+
+
+  
+      dataclass
+   (bixverse_plots.panels.Plot)" href="../../panels/#bixverse_plots.Plot">Plot</a></code>
+          –
+          <div class="doc-md-description">
+            <p>The plot.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><span title="ValueError">ValueError</span></code>
+            –
+          <div class="doc-md-description">
+            <p>If a column or a highlighted gene is missing, there is no
+gene to name, <code>by_group</code> has none of the genes, a gene has more than
+one row in a group, or <code>pct</code> is outside 0 to 100.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">volcano_heatmap_plot</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">by_cell_type</span><span class="p">,</span> <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">volcano_heatmap_plot</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">highlight</span><span class="o">=</span><span class="p">[</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="s2">"CD14"</span><span class="p">])</span>
 </code></pre></div>
 
 
