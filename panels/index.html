@@ -1043,6 +1043,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#move-the-legend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Move the legend
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#your-own-drawing-beside-a-plot" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1198,6 +1209,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Save it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#move-the-legend" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Move the legend
       </span>
     </span>
   </a>
@@ -1383,6 +1405,13 @@ large as its plots ask for, often more than a page.</p>
 <p>The ending of the file name sets the format:</p>
 <div class="highlight"><pre><span></span><code><span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
 </code></pre></div>
+<p>To get a file of an exact size, say it when you save. <code>width</code> and <code>height</code> are inches, and
+a title is included. <code>layout</code> hands the arranging to matplotlib: <code>"tight"</code>, <code>"constrained"</code> or
+<code>"compressed"</code>. Without it the plot keeps its own layout. <code>"tight"</code> is for single plots:
+it cuts off parts of a panel, so there it is an error.</p>
+<div class="highlight"><pre><span></span><code><span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">umap</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"umap.pdf"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>  <span class="c1"># one plot</span>
+</code></pre></div>
 <table>
 <thead>
 <tr>
@@ -1412,6 +1441,17 @@ large as its plots ask for, often more than a page.</p>
 <p>In a PDF of a map, the thousands of dots are one picture inside the file, and the text and
 lines around them stay sharp. So the file stays small. To edit single dots, draw the map
 with <a href="../plots/embeddings/#geom"><code>geom="points"</code></a>.</p>
+<h2 id="move-the-legend">Move the legend<a class="headerlink" href="#move-the-legend" title="Permanent link">&para;</a></h2>
+<p><code>.legend</code> takes a <code>loc</code> and the other options of matplotlib's <code>legend</code>, such as <code>ncols</code> and
+<code>bbox_to_anchor</code>. A <code>loc</code> that starts with <code>outside</code> puts the legend beside the plot:</p>
+<div class="highlight"><pre><span></span><code><span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside upper center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># above</span>
+<span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># below</span>
+<span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside left center"</span><span class="p">)</span>
+<span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside right center"</span><span class="p">)</span>
+<span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">)</span>  <span class="c1"># inside the axes</span>
+</code></pre></div>
+<p>Colour bars, keys to sizes beside another legend, and the legends of heatmaps stay where
+they are. A legend you move stays with its plot in a panel with a shared legend.</p>
 <h2 id="your-own-drawing-beside-a-plot">Your own drawing beside a plot<a class="headerlink" href="#your-own-drawing-beside-a-plot" title="Permanent link">&para;</a></h2>
 <p>A function that draws on an axes, the frame of matplotlib, is a plot too. So code from
 matplotlib or seaborn fits in.</p>
@@ -1781,12 +1821,76 @@ and editable PDF text, only inside
 <div class="doc doc-object doc-function">
 
 
+<h4 id="bixverse_plots.Plot.legend" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">legend</span>
+
+
+<a href="#bixverse_plots.Plot.legend" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">legend</span><span class="p">(</span>
+    <span class="n">loc</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Plot</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The plot with its legend placed by the options of matplotlib's <code>legend</code>.</p>
+<p>Colour bars and the keys of a heatmap stay where they are. A legend placed
+here stays with its plot in <code>bp.panel(legend=...)</code>, which places the
+shared one.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+            <b><code>loc</code></b>
+              (<code><span title="str">str</span> | <span title="tuple">tuple</span>[<span title="float">float</span>, <span title="float">float</span>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>As in matplotlib. One that starts with <code>"outside"</code>, such as
+<code>"outside lower center"</code>, puts the legend beside the whole plot.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>**kwargs</code></b>
+              (<code><span title="typing.Any">Any</span></code>, default:
+                  <code>{}</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Such as <code>ncols</code> and <code>bbox_to_anchor</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</code></pre></div>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="bixverse_plots.Plot.save" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">save</span>
 
 
 <a href="#bixverse_plots.Plot.save" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">save</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">save</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">width</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="o">|</span> <span class="nb">int</span>
+    <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"column"</span><span class="p">,</span> <span class="s2">"page"</span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">layout</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"constrained"</span><span class="p">,</span> <span class="s2">"compressed"</span><span class="p">,</span> <span class="s2">"tight"</span><span class="p">]</span>
+    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -1808,6 +1912,37 @@ yet; it needs <code>pip install imagecodecs</code>.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
+            <b><code>width</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span> | <span title="typing.Literal">Literal</span>[&#39;column&#39;, &#39;page&#39;] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Inches of the file, or <code>"column"</code> (3.5) or <code>"page"</code> (7.2).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>height</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Inches of the file, a title included.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>layout</code></b>
+              (<code><span title="typing.Literal">Literal</span>[&#39;constrained&#39;, &#39;compressed&#39;, &#39;tight&#39;] | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>A layout engine of matplotlib instead of ours. <code>"tight"</code> is
+for single plots: it cuts off parts of a panel.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
             <b><code>**kwargs</code></b>
               (<code><span title="typing.Any">Any</span></code>, default:
                   <code>{}</code>
@@ -1818,6 +1953,13 @@ yet; it needs <code>pip install imagecodecs</code>.</p>
           </div>
         </li>
     </ul>
+        <p>With <code>width</code>, <code>height</code> or <code>layout</code> the plot is drawn anew, so make changes
+with <code>.edit</code>: those made by hand on <code>.ax</code> are not in that file.</p>
+
+
+<p><span class="doc-section-title">Examples:</span></p>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure.pdf"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</code></pre></div>
 
 
     </div>
