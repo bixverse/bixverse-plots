@@ -177,7 +177,8 @@ plot
 | `.size(width, height)` | Sets the size in inches; `"column"` is 3.5 wide, `"page"` 7.2 |
 | `.each(change)` | Changes every axes of the plot with matplotlib |
 | `.edit(change)` | The same, but your function gets all axes at once |
-| `.save(path="plot.pdf")` | Writes a file |
+| `.legend(loc="outside lower center")` | Moves the legend, with the options of matplotlib |
+| `.save(path="plot.pdf", width=10, height=8)` | Writes a file, at that size in inches if you give one |
 
 All but `.save` give you a new plot and leave the old one as it was. That is why the lines
 above begin with `plot =`.

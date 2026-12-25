@@ -106,6 +106,16 @@ The ending of the file name sets the format:
 figure.save(path="figure_1.pdf")
 ```
 
+To get a file of an exact size, say it when you save. `width` and `height` are inches, and
+a title is included. `layout` hands the arranging to matplotlib: `"tight"`, `"constrained"` or
+`"compressed"`. Without it the plot keeps its own layout. `"tight"` is for single plots:
+it cuts off parts of a panel, so there it is an error.
+
+```python
+figure.save(path="figure_1.pdf", width=10, height=8)
+umap.save(path="umap.pdf", width=10, height=8, layout="tight")  # one plot
+```
+
 | Ending | Use it for |
 | --- | --- |
 | `.pdf` | Papers. Sharp at any size, and the text can be edited in Illustrator |
@@ -116,6 +126,22 @@ figure.save(path="figure_1.pdf")
 In a PDF of a map, the thousands of dots are one picture inside the file, and the text and
 lines around them stay sharp. So the file stays small. To edit single dots, draw the map
 with [`geom="points"`](plots/embeddings.md#geom).
+
+## Move the legend
+
+`.legend` takes a `loc` and the other options of matplotlib's `legend`, such as `ncols` and
+`bbox_to_anchor`. A `loc` that starts with `outside` puts the legend beside the plot:
+
+```python
+umap.legend(loc="outside upper center", ncols=4)  # above
+umap.legend(loc="outside lower center", ncols=4)  # below
+umap.legend(loc="outside left center")
+umap.legend(loc="outside right center")
+umap.legend(loc="lower left")  # inside the axes
+```
+
+Colour bars, keys to sizes beside another legend, and the legends of heatmaps stay where
+they are. A legend you move stays with its plot in a panel with a shared legend.
 
 ## Your own drawing beside a plot
 

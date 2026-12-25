@@ -193,6 +193,24 @@ class Plot:
         """
         return self.edit(lambda drawn: [change(ax) for ax in _axes_of(drawn)])
 
+    @beartype
+    def legend(self, loc: str | tuple[float, float], **kwargs: Any) -> "Plot":
+        """The plot with its legend placed by the options of matplotlib's `legend`.
+
+        Colour bars and the keys of a heatmap stay where they are. A legend placed
+        here stays with its plot in `bp.panel(legend=...)`, which places the
+        shared one.
+
+        Args:
+            loc: As in matplotlib. One that starts with `"outside"`, such as
+                `"outside lower center"`, puts the legend beside the whole plot.
+            **kwargs: Such as `ncols` and `bbox_to_anchor`.
+
+        Examples:
+            >>> plot.legend(loc="outside lower center", ncols=4)
+        """
+        return self.edit(partial(_move_legends, options={"loc": loc} | kwargs))
+
     @property
     def ax(self) -> Any:
         """The matplotlib axes.
@@ -214,7 +232,14 @@ class Plot:
         return self._drawn[0]
 
     @beartype
-    def save(self, path: str | Path, **kwargs: Any) -> None:
+    def save(
+        self,
+        path: str | Path,
+        width: float | int | Literal["column", "page"] | None = None,
+        height: float | int | None = None,
+        layout: Literal["constrained", "compressed", "tight"] | None = None,
+        **kwargs: Any,
+    ) -> None:
         """Write the plot to a file; the ending sets the format.
 
         A PNG is packed by oxipng, about 30% smaller with the same pixels. JPEG XL
@@ -223,8 +248,30 @@ class Plot:
 
         Args:
             path: For instance `figure.pdf`, with text that stays editable.
+            width: Inches of the file, or `"column"` (3.5) or `"page"` (7.2).
+            height: Inches of the file, a title included.
+            layout: A layout engine of matplotlib instead of ours. `"tight"` is
+                for single plots: it cuts off parts of a panel.
             **kwargs: Passed to `matplotlib.figure.Figure.savefig`.
+
+        With `width`, `height` or `layout` the plot is drawn anew, so make changes
+        with `.edit`: those made by hand on `.ax` are not in that file.
+
+        Examples:
+            >>> plot.save(path="figure.pdf", width=10, height=8)
         """
+        if layout == "tight" and isinstance(self, Panel):
+            raise ValueError('`layout="tight"` cuts off parts of a panel; leave it out')
+        plot = self
+        if width is not None or height is not None:
+            wide, tall = self.inches or (self.figure.get_figwidth(), None)
+            if height is not None:
+                tall = height - self._head(False)
+            plot = self.size(width=wide if width is None else width, height=tall)
+        if layout:
+            plot = replace(plot)  # drawn anew, so this one keeps ours
+            with plt.style.context(_STYLE):
+                plot.figure.set_layout_engine(layout)
         kind = (kwargs.pop("format", None) or Path(path).suffix[1:]).lower()
         if not kind:  # as matplotlib does
             kind = plt.rcParams["savefig.format"]
@@ -233,7 +280,7 @@ class Plot:
         packing = _pdf_images() if kind == "pdf" else nullcontext()
         with plt.style.context(_STYLE), packing:
             drawn_as = {"jxl": "png", "svgz": "svg"}.get(kind, kind)
-            self.figure.savefig(file := io.BytesIO(), format=drawn_as, **kwargs)
+            plot.figure.savefig(file := io.BytesIO(), format=drawn_as, **kwargs)
         data = file.getvalue()
         if kind == "png":
             data = oxipng.optimize_from_memory(data, filter=_FILTERS)
@@ -351,7 +398,7 @@ class Panel(Plot):
     widths: tuple[float, ...] | None = None
     heights: tuple[float, ...] | None = None
     letters: Literal["a", "A"] | None = "a"
-    legend: Literal["right", "bottom"] | None = None
+    gathered: Literal["right", "bottom"] | None = None
     share: Literal["x", "y"] | None = None
 
     @beartype
@@ -404,7 +451,7 @@ class Panel(Plot):
             if not isinstance(plot, Panel):
                 new = plot._bare[1]
             else:  # one with a legend of its own keeps it
-                new = {} if plot.legend else plot._legend
+                new = {} if plot.gathered else plot._legend
             for name, handle in new.items():
                 keys.setdefault(name, handle)
                 bare, shade = re.sub(_NUMBER, "", name), _colour(handle)
@@ -458,10 +505,10 @@ class Panel(Plot):
         return heads, _tracks(high), _tracks(wide)
 
     def _natural(self, bare: bool, lettered: bool, top: float) -> tuple[float, float]:
-        keys = self._legend if self.legend else {}
+        keys = self._legend if self.gathered else {}
         _, rows, columns = self._grid(bare or bool(keys), lettered, top)
         width, height = sum(columns), sum(rows)
-        if keys and self.legend == "right":
+        if keys and self.gathered == "right":
             width += _strip(keys, "right", height)[1]
         elif keys:
             height += _strip(keys, "bottom", width)[1]
@@ -472,8 +519,8 @@ class Panel(Plot):
     ) -> "_Place | list":
         page.edited |= bool(self.edits)
         figure = _heading(part, head, None, *self.texts)
-        if self.legend and self._legend:
-            figure = _beside(figure, self._legend, self.legend)
+        if self.gathered and self._legend:
+            figure = _beside(figure, self._legend, self.gathered)
             bare = True
         heads, rows, columns = self._grid(bare, page.lettered, top)
         grid = figure.add_gridspec(
@@ -767,6 +814,40 @@ def _axes_of(drawn: Any) -> Iterator[Axes]:
     elif isinstance(drawn, list | np.ndarray):
         for part in drawn:
             yield from _axes_of(part)
+
+
+def _move_legends(drawn: Any, options: dict[str, Any]) -> None:
+    """Draw the first legend of each owner again, as matplotlib's options say."""
+    axes = list(_axes_of(drawn))
+    found = []
+    for owner in dict.fromkeys([*axes, *(ax.figure for ax in axes)]):
+        legends = [k for k in owner.get_children() if type(k) is Legend]
+        if legends := [k for k in legends if k.get_gid() != "key"]:
+            found.append((owner, legends[0]))
+            for key in legends[1:]:  # a key to sizes stays, after a second call too
+                key.set_gid("key")
+    if not found:
+        raise ValueError("This plot has no matplotlib legend to move")
+    outside = str(options.get("loc", "")).startswith("outside")
+    same = "handlelength handleheight handletextpad labelspacing columnspacing"
+    for owner, old in found:
+        target = owner.figure if outside and isinstance(owner, Axes) else owner
+        names = [text.get_text() for text in old.get_texts()]
+        look: dict[str, Any] = {name: getattr(old, name) for name in same.split()} | {
+            "title": old.get_title().get_text() or None,
+            "title_fontsize": old.get_title().get_fontsize(),
+            "alignment": old.get_alignment(),
+            "fontsize": old.get_texts()[0].get_fontsize(),
+            "ncols": getattr(old, "_ncols", 1),  # matplotlib has no getter
+            "frameon": False,
+        }
+        old.remove()
+        kept = target.get_legend() if isinstance(target, Axes) else None
+        look |= options
+        handles = [h for h in old.legend_handles if h is not None]
+        target.legend(handles, names, **look).set_gid("own")  # panels leave it
+        if kept:  # `legend` drops the one the axes had
+            target.add_artist(kept).set_clip_on(False)
 
 
 def _is_board(drawn: Any) -> bool:
@@ -1104,7 +1185,7 @@ def panel(
         widths=None if widths is None else tuple(map(float, widths)),
         heights=None if heights is None else tuple(map(float, heights)),
         letters=letters,
-        legend=legend,
+        gathered=legend,
         share=share,
     )
 

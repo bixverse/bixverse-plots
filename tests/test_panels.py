@@ -810,3 +810,44 @@ def test_the_title_of_a_colour_bar_is_inside_the_figure(width: float) -> None:
     (title,) = [t for t in figure.findobj(Text) if t.get_text().startswith("Cells per")]
     figure.canvas.draw()
     assert title.get_window_extent().x1 <= figure.bbox.x1
+
+
+def test_save_takes_a_size_and_a_layout(atoms, tmp_path) -> None:
+    plot = atoms[0].title("Cells")
+    plot.save(tmp_path / "a.png", width=10, height=8, dpi=50)
+    with Image.open(tmp_path / "a.png") as image:
+        assert image.size == (500, 400)  # the file, its title included
+    plot.save(tmp_path / "b.png", layout="tight")
+    assert type(plot.figure.get_layout_engine()).__name__ == "_Steady"
+
+
+def test_legends_move_with_the_options_of_matplotlib(atoms) -> None:
+    umap, bars, _ = atoms
+    moved = umap.legend(loc="outside lower center", ncols=2)
+    assert not moved.ax.get_legend()
+    (legend,) = moved.figure.findobj(Legend)
+    assert legend._ncols == 2
+    assert [t.get_text() for t in legend.get_texts()] == ["B cell (20)", "T cell (30)"]
+    assert (umap | bars).legend(loc="lower left").figure.findobj(Legend)
+    with pytest.raises(ValueError, match="no matplotlib legend"):
+        bars.legend(loc="upper left").figure
+
+
+def test_a_moved_legend_stays_with_its_plot(atoms) -> None:
+    umap, bars, _ = atoms
+    moved = umap.legend(loc="lower left")
+    both = bp.panel(moved, bars, legend="bottom").figure
+    assert "B cell (20)" in [
+        t.get_text() for k in both.findobj(Legend) for t in k.texts
+    ]
+
+
+def test_save_keeps_the_height_of_size_and_tight_wants_one_plot(
+    atoms, tmp_path
+) -> None:
+    umap, bars, _ = atoms
+    umap.size(8, 6).save(path=tmp_path / "a.png", width=5, dpi=50)
+    with Image.open(tmp_path / "a.png") as saved:
+        assert saved.size == (250, 300)
+    with pytest.raises(ValueError, match="cuts off"):
+        (umap | bars).save(path=tmp_path / "b.png", layout="tight")

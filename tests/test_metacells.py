@@ -219,3 +219,12 @@ def test_the_bar_of_pure_metacells_does_not_go_past_1(sc, mc) -> None:
         assert points.get_clim() == (0, 1)
     finally:
         del mc.obs
+
+
+def test_moving_the_legend_keeps_the_key_to_the_sizes(sc, mc) -> None:
+    plot = metacell_embedding_plot(sc, mc, "cell_type", "pca")
+    ax = plot.legend(loc="lower left").legend(loc="upper center", ncols=2).ax
+    keys = [k for k in ax.get_children() if isinstance(k, Legend)]
+    titles = [k.get_title().get_text() for k in keys]
+    assert titles == ["Cells per metacell", ""]  # the types have no heading
+    assert keys[1]._ncols == 2
