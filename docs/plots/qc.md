@@ -6,7 +6,6 @@ differ in how deeply they were sequenced.
 <div class="thumbs" markdown>
 
 - [![](../img/thumb/density_plot.svg) Density by sample](#density_plot)
-- [![](../img/thumb/joint_plot.svg) Counts and genes](#joint_plot)
 - [![](../img/thumb/mito_plot.svg) Mitochondrial share](#mito_plot)
 
 </div>
@@ -102,53 +101,6 @@ samples that happens easily, and the hills show that nothing is wrong.
 ??? info "All arguments of `density_plot`"
 
     ::: bixverse_plots.pl.density_plot
-        options:
-          show_root_heading: false
-          show_root_toc_entry: false
-
-## Counts and genes { #joint_plot }
-
-Do cells with more counts also have more genes? They should. Like `FeatureScatter(object,
-"nCount_RNA", "nFeature_RNA")` in Seurat.
-
-### Basic
-
-```python
-bp.pl.joint_plot(sc)
-```
-
-![Genes against counts per cell in hexagons](../img/basic_joint.png){ width="420" height="364" }
-
-### How to read it
-
-- To the right are cells with more counts, upwards cells with more genes. Both axes are
-  logarithmic. UMIs are the counts: each one stands for one RNA molecule.
-- Cells are counted in small hexagons. Yellow hexagons hold more than 100 cells, dark ones a
-  few.
-- The grey hills at the edges show each of the two numbers by itself.
-- Healthy cells lie on one band from the bottom left to the top right.
-
-Below the band is a second, small cloud: many counts, but fewer than 200 genes. 110 of these
-111 cells have haemoglobin (*HBB*). They are red blood cells, which make little else.
-
-### Go further
-
-#### Show the flagged cells
-
-Give the plot the result of `bv.qc.run_cell_qc`, here run on all 16 samples. Hexagons in
-which most cells are flagged get a red outline.
-
-```python
-bp.pl.joint_plot(k.qc)
-```
-
-![The same plot with flagged hexagons outlined in red](../img/joint_qc.png){ width="420" height="364" }
-
-The check catches the red blood cells and the cells with the most counts.
-
-??? info "All arguments of `joint_plot`"
-
-    ::: bixverse_plots.pl.joint_plot
         options:
           show_root_heading: false
           show_root_toc_entry: false

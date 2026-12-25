@@ -74,13 +74,15 @@ class _Mark(NamedTuple):
 def _checked(ask: _Ask, joins: bool) -> None:
     """Refuse arguments that contradict each other. `joins`: the plot joins pairs."""
     if ask.paired and ask.id is None:
-        raise ValueError("`paired` needs `id`, the column that says what is a pair")
+        raise ValueError(
+            "`paired` needs `sample_key`, the column that says what is a pair"
+        )
     if ask.method is None:
         given = {
             "comparisons": ask.comparisons is not None,
             "ref_group": ask.ref_group is not None,
             "paired": ask.paired and not joins,
-            "id": ask.id is not None and not (joins and ask.paired),
+            "sample_key": ask.id is not None and not (joins and ask.paired),
             "label": ask.label != "p.format",
         }
         if extra := [f"`{name}`" for name, there in given.items() if there]:
@@ -89,7 +91,8 @@ def _checked(ask: _Ask, joins: bool) -> None:
         raise ValueError("Pass `comparisons` or `ref_group`, not both")
     if ask.method == "friedman" and not ask.paired:
         raise ValueError(
-            "Friedman is paired: add paired=True and `id`, or use method='kruskal'"
+            "Friedman is paired: add paired=True and `sample_key`, "
+            "or use method='kruskal'"
         )
     if ask.method == "kruskal" and ask.paired:
         raise ValueError("Kruskal-Wallis is not paired: use method='friedman'")

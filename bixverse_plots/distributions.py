@@ -34,6 +34,7 @@ from bixverse_plots.look import (
     _note,
     _open,
     _percent,
+    _titled,
     _width,
 )
 from bixverse_plots.panels import _facets, atomic
@@ -91,7 +92,7 @@ def _table(
 ) -> tuple[pl.DataFrame, bool]:
     """The columns needed, and whether the variable is a gene."""
     if group is None or variable is None:
-        raise ValueError("A table needs `grouping_column` and `variable`")
+        raise ValueError("A table needs `groupby` and `variable`")
     obs = [c for c in (group, split, donor) if c is not None]
     frame = x if isinstance(x, pl.DataFrame) else x.obs(filtered=True)
     gene = variable not in frame.columns and not isinstance(x, pl.DataFrame)
@@ -108,7 +109,7 @@ def _table(
 def _distributions(
     shape: Any,
     x: bv.qc.CellQc | Cells,
-    grouping_column: str | None,
+    groupby: str | None,
     variable: str | None,
     split_by: str | None,
     log_scale: bool | None,
@@ -130,9 +131,9 @@ def _distributions(
                 "`method` and `paired` are for a table: a CellQc has cutoffs, and no "
                 "groups to compare"
             )
-        if grouping_column or split_by:
+        if groupby or split_by:
             raise ValueError(
-                "`grouping_column` and `split_by` are for a table; a CellQc has "
+                "`groupby` and `split_by` are for a table; a CellQc has "
                 "its groups. Choose a metric with `variable=`."
             )
         if variable is not None and variable not in x.metrics:
@@ -142,7 +143,7 @@ def _distributions(
         groups = pl.Series([str(g) for g in x.groups])
     else:
         unit_of = ask.id
-        table, gene = _table(x, grouping_column, variable, split_by, unit_of)
+        table, gene = _table(x, groupby, variable, split_by, unit_of)
         if pair is not None:
             table = table.sort(pair)
         if unit_of is not None:
@@ -150,7 +151,7 @@ def _distributions(
             donor = key if pair is not None else None
         metrics = [cast(str, variable)]
         columns = {metrics[0]: table[metrics[0]].cast(pl.Float64).to_numpy()}
-        groups = table[cast(str, grouping_column)]
+        groups = table[cast(str, groupby)]
         parts = None if split_by is None else table[split_by]
     levels = _levels(groups)
     if lineages is not None:
@@ -322,19 +323,20 @@ def _distributions(
         _open(ax)
         ax.tick_params(axis="x", length=0)
         ax.set_ylabel(
-            _label(metric, metric_labels), fontstyle="italic" if gene else "normal"
+            _label(metric, metric_labels, gene),
+            fontstyle="italic" if gene else "normal",
         )
         if log or metric.startswith("log10_"):
             _count_ticks(ax)
         if log and qc is None and (lost := int((~drawn).sum())):
             zeros = not columns[metric][~drawn].any()  # nan counts as true
-            what = "at 0 are not on the log axis"
-            notes.insert(0, f"{lost:,} cells {what if zeros else 'have no log'}")
+            what = "at 0" if zeros else "without a log"
+            notes.insert(0, f"{lost:,} cells {what} not shown")
     if parts is not None:
         axes[0].legend(
             handles=[Patch(color=fill[j], label=h) for j, h in enumerate(halves)],
             loc="center left", bbox_to_anchor=(1.01, 0.5), handlelength=0.8,
-            handleheight=0.8, title=split_by, alignment="left",
+            handleheight=0.8, title=_titled(str(split_by)), alignment="left",
         )  # fmt: skip
     if marks:
         ax = axes[0]
@@ -371,7 +373,7 @@ def _shares(
             rotation=90 * tall, **style,
         )  # fmt: skip
     ax.annotate(
-        "cells > 0", (-0.68, 0), (0, 3), edge, ha="right", fontsize=5.5, color=GREY,
+        "Cells > 0", (-0.68, 0), (0, 3), edge, ha="right", fontsize=5.5, color=GREY,
         fontweight="bold", annotation_clip=False, **style,
     )  # fmt: skip
 
@@ -500,7 +502,7 @@ def _box(ax: Axes, column: _Column) -> None:
 @beartype
 def violin_plot(
     x: bv.qc.CellQc | Cells,
-    grouping_column: str | None = None,
+    groupby: str | None = None,
     variable: str | None = None,
     *,
     split_by: str | None = None,
@@ -513,7 +515,7 @@ def violin_plot(
     comparisons: Comparisons | None = None,
     ref_group: str | None = None,
     paired: bool = False,
-    id: str | None = None,
+    sample_key: str | None = None,
     p_adjust_method: Adjust = "holm",
     label: Label = "p.format",
 ) -> np.ndarray:
@@ -529,7 +531,7 @@ def violin_plot(
         x: The object, its `obs` table, or a `bixverse.qc.run_cell_qc` result,
             which adds its cutoffs as dashed lines and counts the flagged cells
             in red.
-        grouping_column: The groups, side by side. An Enum sets the order.
+        groupby: The groups, side by side. An Enum sets the order.
         variable: An obs column of numbers or, from the object, a gene. A CellQc
             defaults to all its metrics, one panel each.
         split_by: An obs column, such as the condition, that splits every group:
@@ -551,11 +553,12 @@ def violin_plot(
             compares every pair, up to ten. After a test over all they are optional
             and made by rank-sum, signed-rank or Welch's test.
         ref_group: One name that every other is compared with, instead of pairs.
-        paired: Compare the same donors, or whatever `id` names, in every group.
+        paired: Compare the same donors, or whatever `sample_key` names, in every
+            group.
             Those that lack a group are left out and counted.
-        id: The column with the donor or sample. The `method` then compares one mean
-            per donor. Cells of one donor are not independent: without `id` every
-            cell counts, and p-values are far too small.
+        sample_key: The column with the donor or sample. The `method` then compares
+            one mean per donor. Cells of one donor are not independent: without
+            `sample_key` every cell counts, and p-values are far too small.
         p_adjust_method: Adjust the p-values for their number: "holm", "bonferroni",
             "BH", "BY" or "none".
         label: "p.format" writes p-values; "p.signif" writes ns, *, **, *** and ****
@@ -574,9 +577,11 @@ def violin_plot(
         >>> violin_plot(sc, "cell_type", "ISG15", split_by="condition")
     """
     return _distributions(
-        _violin, x, grouping_column, variable, split_by, log_scale, lineages,
+        _violin, x, groupby, variable, split_by, log_scale, lineages,
         metric_labels, colours,
-        _Ask(method, comparisons, ref_group, paired, id, p_adjust_method, label),
+        _Ask(
+            method, comparisons, ref_group, paired, sample_key, p_adjust_method, label
+        ),
         detected=detected,
     )  # fmt: skip
 
@@ -585,7 +590,7 @@ def violin_plot(
 @beartype
 def box_plot(
     x: bv.qc.CellQc | Cells,
-    grouping_column: str | None = None,
+    groupby: str | None = None,
     variable: str | None = None,
     *,
     split_by: str | None = None,
@@ -597,7 +602,7 @@ def box_plot(
     comparisons: Comparisons | None = None,
     ref_group: str | None = None,
     paired: bool = False,
-    id: str | None = None,
+    sample_key: str | None = None,
     p_adjust_method: Adjust = "holm",
     label: Label = "p.format",
 ) -> np.ndarray:
@@ -613,7 +618,7 @@ def box_plot(
         x: The object, a table with one row per cell or sample, or a
             `bixverse.qc.run_cell_qc` result, which adds its cutoffs and counts
             the flagged cells in red.
-        grouping_column: The groups, side by side. An Enum sets the order.
+        groupby: The groups, side by side. An Enum sets the order.
         variable: A column of numbers or, from the object, a gene. A CellQc
             defaults to all its metrics, one panel each.
         split_by: A column, such as the condition, that puts one box per level
@@ -633,13 +638,14 @@ def box_plot(
             compares every pair, up to ten. After a test over all they are optional
             and made by rank-sum, signed-rank or Welch's test.
         ref_group: One name that every other is compared with, instead of pairs.
-        paired: Compare the same donors, or whatever `id` names, in every group,
+        paired: Compare the same donors, or whatever `sample_key` names, in every
+            group,
             and join their dots from box to box, also without a `method`. Needs one
             value per donor in each box, at most 50. Donors that lack a group are
             left out of the test and counted.
-        id: The column with the donor or sample. The `method` then compares one mean
-            per donor. Cells of one donor are not independent: without `id` every
-            cell counts, and p-values are far too small.
+        sample_key: The column with the donor or sample. The `method` then compares
+            one mean per donor. Cells of one donor are not independent: without
+            `sample_key` every cell counts, and p-values are far too small.
         p_adjust_method: Adjust the p-values for their number: "holm", "bonferroni",
             "BH", "BY" or "none".
         label: "p.format" writes p-values; "p.signif" writes ns, *, **, *** and ****
@@ -658,9 +664,11 @@ def box_plot(
         >>> box_plot(per_donor, "cell_type", "ISG15", split_by="condition")
     """
     return _distributions(
-        _box, x, grouping_column, variable, split_by, log_scale, lineages,
+        _box, x, groupby, variable, split_by, log_scale, lineages,
         metric_labels, colours,
-        _Ask(method, comparisons, ref_group, paired, id, p_adjust_method, label),
+        _Ask(
+            method, comparisons, ref_group, paired, sample_key, p_adjust_method, label
+        ),
     )  # fmt: skip
 
 
@@ -668,7 +676,7 @@ def box_plot(
 @beartype
 def violin_box_plot(
     x: bv.qc.CellQc | Cells,
-    grouping_column: str | None = None,
+    groupby: str | None = None,
     variable: str | None = None,
     *,
     split_by: str | None = None,
@@ -681,7 +689,7 @@ def violin_box_plot(
     comparisons: Comparisons | None = None,
     ref_group: str | None = None,
     paired: bool = False,
-    id: str | None = None,
+    sample_key: str | None = None,
     p_adjust_method: Adjust = "holm",
     label: Label = "p.format",
 ) -> np.ndarray:
@@ -697,7 +705,7 @@ def violin_box_plot(
         x: The object, its `obs` table, or a `bixverse.qc.run_cell_qc` result,
             which adds its cutoffs as dashed lines and counts the flagged cells
             in red.
-        grouping_column: The groups, side by side. An Enum sets the order.
+        groupby: The groups, side by side. An Enum sets the order.
         variable: An obs column of numbers or, from the object, a gene. A CellQc
             defaults to all its metrics, one panel each.
         split_by: An obs column, such as the condition, that splits every group:
@@ -719,11 +727,12 @@ def violin_box_plot(
             compares every pair, up to ten. After a test over all they are optional
             and made by rank-sum, signed-rank or Welch's test.
         ref_group: One name that every other is compared with, instead of pairs.
-        paired: Compare the same donors, or whatever `id` names, in every group.
+        paired: Compare the same donors, or whatever `sample_key` names, in every
+            group.
             Those that lack a group are left out and counted.
-        id: The column with the donor or sample. The `method` then compares one mean
-            per donor. Cells of one donor are not independent: without `id` every
-            cell counts, and p-values are far too small.
+        sample_key: The column with the donor or sample. The `method` then compares
+            one mean per donor. Cells of one donor are not independent: without
+            `sample_key` every cell counts, and p-values are far too small.
         p_adjust_method: Adjust the p-values for their number: "holm", "bonferroni",
             "BH", "BY" or "none".
         label: "p.format" writes p-values; "p.signif" writes ns, *, **, *** and ****
@@ -742,9 +751,11 @@ def violin_box_plot(
         >>> violin_box_plot(sc, "cell_type", "ISG15", split_by="condition")
     """
     return _distributions(
-        _violin_box, x, grouping_column, variable, split_by, log_scale, lineages,
+        _violin_box, x, groupby, variable, split_by, log_scale, lineages,
         metric_labels, colours,
-        _Ask(method, comparisons, ref_group, paired, id, p_adjust_method, label),
+        _Ask(
+            method, comparisons, ref_group, paired, sample_key, p_adjust_method, label
+        ),
         detected=detected,
     )  # fmt: skip
 
@@ -753,7 +764,7 @@ def violin_box_plot(
 @beartype
 def raincloud_plot(
     x: bv.qc.CellQc | Cells,
-    grouping_column: str | None = None,
+    groupby: str | None = None,
     variable: str | None = None,
     *,
     split_by: str | None = None,
@@ -765,7 +776,7 @@ def raincloud_plot(
     comparisons: Comparisons | None = None,
     ref_group: str | None = None,
     paired: bool = False,
-    id: str | None = None,
+    sample_key: str | None = None,
     p_adjust_method: Adjust = "holm",
     label: Label = "p.format",
 ) -> np.ndarray:
@@ -779,7 +790,7 @@ def raincloud_plot(
     Args:
         x: The object, its `obs` table, or a `bixverse.qc.run_cell_qc` result,
             which adds its cutoffs as dashed lines and the flagged cells in red.
-        grouping_column: The groups, side by side. An Enum sets the order.
+        groupby: The groups, side by side. An Enum sets the order.
         variable: An obs column of numbers or, from the object, a gene. A CellQc
             defaults to all its metrics, one panel each.
         split_by: An obs column, such as the condition, that splits every group in
@@ -799,11 +810,12 @@ def raincloud_plot(
             compares every pair, up to ten. After a test over all they are optional
             and made by rank-sum, signed-rank or Welch's test.
         ref_group: One name that every other is compared with, instead of pairs.
-        paired: Compare the same donors, or whatever `id` names, in every group.
+        paired: Compare the same donors, or whatever `sample_key` names, in every
+            group.
             Those that lack a group are left out and counted.
-        id: The column with the donor or sample. The `method` then compares one mean
-            per donor. Cells of one donor are not independent: without `id` every
-            cell counts, and p-values are far too small.
+        sample_key: The column with the donor or sample. The `method` then compares
+            one mean per donor. Cells of one donor are not independent: without
+            `sample_key` every cell counts, and p-values are far too small.
         p_adjust_method: Adjust the p-values for their number: "holm", "bonferroni",
             "BH", "BY" or "none".
         label: "p.format" writes p-values; "p.signif" writes ns, *, **, *** and ****
@@ -821,7 +833,9 @@ def raincloud_plot(
         >>> raincloud_plot(sc, "cell_type", "ISG15", split_by="condition")
     """
     return _distributions(
-        _raincloud, x, grouping_column, variable, split_by, log_scale, lineages,
+        _raincloud, x, groupby, variable, split_by, log_scale, lineages,
         metric_labels, colours,
-        _Ask(method, comparisons, ref_group, paired, id, p_adjust_method, label),
+        _Ask(
+            method, comparisons, ref_group, paired, sample_key, p_adjust_method, label
+        ),
     )  # fmt: skip

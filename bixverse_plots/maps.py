@@ -46,6 +46,7 @@ from bixverse_plots.look import (
     _percent,
     _short,
     _subtitle,
+    _titled,
 )
 from bixverse_plots.panels import _facets, _new_axes, atomic
 from bixverse_plots.trends import _title
@@ -317,7 +318,8 @@ def embedding_plot(
     name = embedding.upper()
     limits = _limits(_xy(cells), 2.9, 0.11 if labels and not number else 0.03)
     if number:
-        title = f"mean {colour_by}" if geom == "hex" else colour_by
+        words = colour_by.replace("_", " ")
+        title = f"Mean {words}" if geom == "hex" else _titled(colour_by)
         title = textwrap.fill(title, 20, break_long_words=False)
         longest = max(map(len, title.split("\n")))
         right = max(0.65, longest * 6 * 0.57 / 72 + 0.2)
@@ -341,7 +343,7 @@ def embedding_plot(
             )  # fmt: skip
         said += f" in {middles.height:,} hexagons"
     if left_out := frame.height - cells.height:
-        said += f"; {left_out:,} with no {colour_by} are not shown"
+        said += f"; {left_out:,} without {colour_by.replace('_', ' ')} not shown"
     # no wider than the map, or the layout would shrink the map to fit it
     wide = int(2.9 * _shape(limits) * 72 / (6 * 0.57))
     said = textwrap.fill(said, wide, break_long_words=False)
@@ -549,7 +551,7 @@ def _panels(
     # the name once, where nothing stands to the right
     named = max((p for p in scaled if p < columns), default=min(scaled, default=0))
     for place, points in scaled.items():
-        name = f"mean\n{value}" if geom == "hex" else value
+        name = f"Mean\n{value}" if geom == "hex" else _titled(value)
         name = name if place == named else ""
         bar = _bar(axes[place], points, name, ticks=[0, points.norm.vmax])
         bar.set_yticklabels(["0", _short(cast(float, points.norm.vmax))])
@@ -615,7 +617,7 @@ def _split_panels(
             )  # fmt: skip
         if points is None or (shared is not None and titled):
             continue
-        name = f"mean\n{value}" if geom == "hex" else value
+        name = f"Mean\n{value}" if geom == "hex" else _titled(value)
         name = "" if titled else name
         bar = _bar(axes[row * columns + columns - 1], points, name, ticks=[0, top])
         bar.set_yticklabels(["0", _short(top)])
@@ -816,7 +818,7 @@ def paga_plot(
     if keys:
         handles += [
             Line2D([], [], linestyle="none", label=" "),
-            Line2D([], [], linestyle="none", label="connectivity"),
+            Line2D([], [], linestyle="none", label="Connectivity"),
         ]
         handles += [
             Line2D(

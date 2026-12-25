@@ -154,11 +154,11 @@ def test_no_branch_looks_like_the_shared_trunk() -> None:
         assert np.linalg.norm(_lab(colour) - _lab(INK)) > 20
 
 
-def test_key_titles_are_in_lower_case(sc, fate) -> None:
+def test_key_titles_are_in_sentence_case(sc, fate) -> None:
     for colour_by in ("pseudotime", "entropy"):
         ax = trajectory_plot(sc, fate, "pca", colour_by=colour_by).ax
-        assert ax.child_axes[0].get_title(loc="left") == colour_by
-        assert ax.get_legend().get_title().get_text() == "branch"
+        assert ax.child_axes[0].get_title(loc="left") == colour_by.capitalize()
+        assert ax.get_legend().get_title().get_text() == "Branch"
 
 
 @pytest.mark.parametrize(
@@ -302,10 +302,10 @@ def test_the_heatmap_can_say_the_highest_fit_of_every_gene() -> None:
         # the heading is not in `ax.texts`
         return [t.get_text() for t in plot.figure.findobj(Text)]
 
-    assert "peak" not in texts()
+    assert "Peak" not in texts()
     # in the order of the rows: early, a, b
-    found = texts(level=True)
-    assert "peak" in found
+    found = texts(show_level=True)
+    assert "Peak" in found
     assert [t for t in found if t in ("1.0", "2.0", "3.0")] == ["1.0", "2.0", "3.0"]
 
 
@@ -330,11 +330,11 @@ def test_the_heatmap_key_says_clipped_only_where_a_value_is() -> None:
     def key(frame: pl.DataFrame) -> str:
         plot = gene_trend_heatmap_plot(frame, ["b", "a", "early"], colours=SHADES)
         said = [t.get_text() for t in plot.figure.findobj(Text)]
-        return next(t for t in said if t.startswith("z-score"))
+        return next(t for t in said if t.startswith("Z-score"))
 
-    assert key(_trends()) == "z-score"
+    assert key(_trends()) == "Z-score"
     spike = pl.when(gene="a", pseudotime=1.0).then(100).otherwise(pl.col("expression"))
-    assert key(_trends().with_columns(expression=spike)) == "z-score\nclipped at ±3"
+    assert key(_trends().with_columns(expression=spike)) == "Z-score\nclipped at ±3"
 
 
 def test_a_trajectory_is_drawn_on_metacells(sc) -> None:

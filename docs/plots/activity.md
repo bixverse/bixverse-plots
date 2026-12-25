@@ -183,9 +183,8 @@ bp.pl.embedding_plot(
 
 ## Activity in a volcano plot
 
-[`volcano_plot`](differential.md#volcano_plot) and
-[`deg_heatmap_plot`](differential.md#deg_heatmap_plot) take scores as well. With
-`kind="activity"` they say score instead of fold change, and do not set the names in italics.
+[`volcano_plot`](differential.md#volcano_plot) takes scores as well. With
+`kind="activity"` it says score instead of fold change, and does not set the names in italics.
 
 The p-values of such models are often too small, because the targets of a factor are not
 independent of each other. Rank factors by their score, and do not read the FDR as proof.

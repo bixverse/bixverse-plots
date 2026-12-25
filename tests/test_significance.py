@@ -119,7 +119,7 @@ def test_the_parts_are_compared_in_every_group(cells, plot) -> None:
 def test_a_plot_without_a_test_has_none(cells, plot) -> None:
     ax = plot(cells, "type", "v", split_by="condition").ax[0]
     assert _labels(ax) == [] == _brackets(ax)
-    for extra in ({"ref_group": "T"}, {"id": "donor"}, {"label": "p.signif"}):
+    for extra in ({"ref_group": "T"}, {"sample_key": "donor"}, {"label": "p.signif"}):
         with pytest.raises(ValueError, match="`method`"):
             plot(cells, "type", "v", **extra).ax
 
@@ -144,7 +144,7 @@ def test_paired_donors_average_their_cells(cells, plot, test, direct, name) -> N
         split_by="condition",
         method=test,
         paired=True,
-        id="donor",
+        sample_key="donor",
         p_adjust_method="none",
     ).ax[0]
     p = [
@@ -159,7 +159,7 @@ def test_an_id_compares_donor_means_and_still_draws_the_cells(cells) -> None:
     def draw(**extra) -> Axes:
         return violin_plot(cells, "condition", "v", **extra).ax[0]
 
-    ax = draw(method="t-test", id="donor")
+    ax = draw(method="t-test", sample_key="donor")
     of = [_means(cells, condition=c) for c in ("ctrl", "stim")]
     p = stats.ttest_ind(*of, equal_var=False).pvalue
     assert _labels(ax) == [_p_text(p, False)]
@@ -177,9 +177,9 @@ def test_one_global_test_over_all_groups(cells) -> None:
         ax = violin_plot(cells, "type", "v", method=test).ax[0]
         assert _labels(ax) == [f"{name}, {_p_text(direct(*of).pvalue, False)}"]
         assert _brackets(ax) == [[0, 1, 2]]  # a tip on every group in it
-    ax = violin_plot(cells, "type", "v", method="friedman", paired=True, id="donor").ax[
-        0
-    ]
+    ax = violin_plot(
+        cells, "type", "v", method="friedman", paired=True, sample_key="donor"
+    ).ax[0]
     p = stats.friedmanchisquare(*(_means(cells, type=t) for t in ("B", "Mono", "T")))
     assert _labels(ax) == [f"Friedman, {_p_text(p.pvalue, False)}"]
     assert "Friedman, paired by donor (n = 6)" in _footnote(ax)
@@ -226,7 +226,7 @@ def test_named_pairs_and_a_global_line(cells) -> None:
         "v",
         method="kruskal",
         comparisons=[("T", "B"), ["Mono", "T"]],
-        id="donor",
+        sample_key="donor",
     ).ax[0]
     of = {t: _means(cells, type=t) for t in ("B", "Mono", "T")}
     p = [stats.mannwhitneyu(of[a], of["T"]).pvalue for a in ("Mono", "B")]
@@ -297,7 +297,7 @@ def test_incomplete_pairs_are_left_out_and_counted(cells) -> None:
         split_by="condition",
         method="t-test",
         paired=True,
-        id="donor",
+        sample_key="donor",
     ).ax[0]
     some = lost.filter(type="B", donor="d0")
     assert some.height == 20
@@ -319,7 +319,7 @@ def test_what_cannot_be_tested_says_so(cells) -> None:
         split_by="condition",
         method="wilcoxon",
         paired=True,
-        id="donor",
+        sample_key="donor",
     ).ax[0]
     assert _labels(ax)[0] == "n/a"
     assert "n/a: fewer than 2 values, or all the same" in _footnote(ax)
@@ -329,11 +329,15 @@ def test_what_cannot_be_tested_says_so(cells) -> None:
     hopeless: list[tuple[pl.DataFrame, Any, dict[str, Any]]] = [
         (flat, "wilcoxon", {}),
         (flat, "kruskal", {}),
-        (flat, "wilcoxon", {"paired": True, "id": "donor"}),
+        (flat, "wilcoxon", {"paired": True, "sample_key": "donor"}),
         (steps, "t-test", {}),  # no spread within a group: p would be 0
         (steps, "anova", {}),
-        (steps, "t-test", {"paired": True, "id": "donor"}),
-        (alone, "wilcoxon", {"paired": True, "id": "donor"}),  # no donor in both
+        (steps, "t-test", {"paired": True, "sample_key": "donor"}),
+        (
+            alone,
+            "wilcoxon",
+            {"paired": True, "sample_key": "donor"},
+        ),  # no donor in both
     ]
     for frame, test, extra in hopeless:
         with pytest.raises(ValueError, match="cannot be run"):
@@ -346,25 +350,29 @@ def test_asking_for_what_does_not_exist(cells) -> None:
         with pytest.raises(ValueError, match="CellQc"):
             plot(qc, method="wilcoxon").ax
     with pytest.raises(ValueError, match="paired ANOVA"):
-        violin_plot(cells, "type", "v", method="anova", paired=True, id="donor").ax
+        violin_plot(
+            cells, "type", "v", method="anova", paired=True, sample_key="donor"
+        ).ax
     with pytest.raises(ValueError, match="three"):
         violin_plot(
-            cells, "condition", "v", method="friedman", paired=True, id="donor"
+            cells, "condition", "v", method="friedman", paired=True, sample_key="donor"
         ).ax
     with pytest.raises(ValueError, match="method='friedman'"):
-        violin_plot(cells, "type", "v", method="kruskal", paired=True, id="donor").ax
+        violin_plot(
+            cells, "type", "v", method="kruskal", paired=True, sample_key="donor"
+        ).ax
     with pytest.raises(ValueError, match="method='kruskal'"):
-        violin_plot(cells, "type", "v", method="friedman", id="donor").ax
-    with pytest.raises(ValueError, match="`paired` needs `id`"):
+        violin_plot(cells, "type", "v", method="friedman", sample_key="donor").ax
+    with pytest.raises(ValueError, match="`paired` needs `sample_key`"):
         violin_plot(cells, "type", "v", method="t-test", paired=True).ax
     with pytest.raises(ValueError, match="nope"):
-        violin_plot(cells, "type", "v", method="t-test", id="nope").ax
+        violin_plot(cells, "type", "v", method="t-test", sample_key="nope").ax
 
 
 def test_boxes_without_a_split_join_their_donors(cells) -> None:
     donors = cells.group_by("condition", "donor").agg(pl.col("v").mean())
     ax = box_plot(
-        donors, "condition", "v", paired=True, id="donor", method="wilcoxon"
+        donors, "condition", "v", paired=True, sample_key="donor", method="wilcoxon"
     ).ax[0]
     of = [_means(donors, condition=c) for c in ("ctrl", "stim")]
     assert _labels(ax) == [_p_text(stats.wilcoxon(*of).pvalue, False)]
@@ -382,7 +390,7 @@ def test_a_log_scale_tests_what_is_drawn(cells) -> None:
     of = [np.log10(_of(counts, condition=c)) for c in ("ctrl", "stim")]
     p = stats.ttest_ind(*of, equal_var=False).pvalue
     assert _labels(ax) == [_p_text(p, False)]
-    assert _footnote(ax).startswith("1 cells at 0 are not on the log axis Welch's")
+    assert _footnote(ax).startswith("1 cells at 0 not shown Welch's")
     assert _footnote(ax).endswith("; without the 1 not drawn")
 
 
@@ -503,7 +511,7 @@ def test_the_p_values_are_those_of_r() -> None:
 
 def test_a_group_of_one_does_not_stop_a_test_over_all(cells) -> None:
     one = cells.filter((pl.col("type") != "B") | (pl.col("donor") == "d0"))
-    ax = violin_plot(one, "type", "v", method="kruskal", id="donor").ax[0]
+    ax = violin_plot(one, "type", "v", method="kruskal", sample_key="donor").ax[0]
     of = [_means(one, type=t) for t in ("B", "Mono", "T")]
     assert [len(v) for v in of] == [1, 6, 6]
     p = _p_text(stats.kruskal(*of).pvalue, False)
@@ -514,7 +522,7 @@ def test_a_group_of_one_does_not_stop_a_test_over_all(cells) -> None:
 def test_sets_and_pairs_left_out_are_told_apart(cells) -> None:
     lost = cells.filter(~((pl.col("type") == "B") & pl.col("donor").is_in(["d0"])))
     ax = violin_plot(
-        lost, "type", "v", method="friedman", paired=True, id="donor",
+        lost, "type", "v", method="friedman", paired=True, sample_key="donor",
         comparisons=[("T", "B"), ("T", "Mono")],
     ).ax[0]  # fmt: skip
     assert "1 incomplete set and 1 incomplete pair left out" in _footnote(ax)

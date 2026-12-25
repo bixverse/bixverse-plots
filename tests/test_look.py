@@ -109,7 +109,7 @@ def _overlaps(ax: Axes) -> bool:
 def test_each_side_of_zero_names_its_group_in_its_colour() -> None:
     ax = _axis(3.5, ("ctrl", "stim"))
     said = [t.get_text() for t in ax.texts]
-    assert said == ["\u2190 higher in ctrl", "higher in stim \u2192"]
+    assert said == ["\u2190 Higher in ctrl", "Higher in stim \u2192"]
     assert [to_hex(t.get_color()) for t in ax.texts] == [DOWN, UP]
     assert not _overlaps(ax)
 
@@ -117,8 +117,8 @@ def test_each_side_of_zero_names_its_group_in_its_colour() -> None:
 @pytest.mark.parametrize(
     ("width", "said"),
     [
-        (4.5, "\u2190 higher in {}"),
-        (3.4, "higher in {}"),
+        (4.5, "\u2190 Higher in {}"),
+        (3.4, "Higher in {}"),
     ],
 )
 def test_long_group_names_stay_clear_of_the_axis_title(width, said) -> None:

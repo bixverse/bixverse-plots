@@ -1,6 +1,6 @@
 # How every plot works
 
-All 37 plots follow the same few rules. Learn them here on one map and one violin, and you
+All 31 plots follow the same few rules. Learn them here on one map and one violin, and you
 can use the rest.
 
 ## The data
@@ -25,7 +25,7 @@ bv.embed.umap(sc)
 
 ## One function, one plot
 
-Every plot is a function in `bp.pl`, and its name ends in `_plot`. bixverse has 14 of them
+Every plot is a function in `bp.pl`, and its name ends in `_plot`. bixverse has 10 of them
 too, in `bixverse.pl`. They have the same names here and take the same first arguments.
 
 First say what to draw from, then what to draw:
@@ -62,7 +62,7 @@ three = [
     "CD14+ Monocytes",
 ]
 some = cells.filter(pl.col("cell").is_in(three))
-bp.pl.violin_plot(some, "cell", "LYZ")
+bp.pl.violin_box_plot(some, "cell", "LYZ")
 ```
 
 ![LYZ in three cell types](../img/works_table.png){ width="360" height="289" }
@@ -79,10 +79,9 @@ The argument with the column of the groups does not have the same name everywher
 
 | Argument | Plots |
 | --- | --- |
-| `colour_by` | Maps, gene against gene |
-| `grouping_variable` | Dot plot, stacked violins, heatmap, programme scores |
-| `grouping_column` | Violins, box plot, raincloud, density, mitochondrial share |
-| `cell_type`, `sample` | Cell counts, composition |
+| `colour_by` | Maps |
+| `groupby` | Violins, box plot, raincloud, dot plot, heatmap, programme scores, composition |
+| `sample_key` | Density, mitochondrial share |
 
 You need the names only if you change the order. In the usual order you can leave them out,
 as in the examples.
@@ -90,7 +89,7 @@ as in the examples.
 `split_by` cuts each group in two or more, most often by condition:
 
 ```python
-bp.pl.violin_plot(
+bp.pl.violin_box_plot(
     some, "cell", "LYZ", split_by="stim"
 )
 ```
@@ -146,7 +145,7 @@ leave the data alone:
 
 - `feature_labels` renames genes: `{"CXCL10": "IP-10"}`
 - `metric_labels` renames the axis of a number: `{"nnz": "Genes per cell"}`
-- `titles` renames programmes, branches and the sides of a flow plot
+- `titles` renames programmes and branches
 
 Genes are in italics, as journals want it. Only the violins, box plots and rainclouds write
 a column of your own table upright, since it may not be a gene.
@@ -157,7 +156,7 @@ The function returns a plot object. In a notebook it shows itself when it is the
 of a cell. Before that nothing is drawn, so you can still change it:
 
 ```python
-plot = bp.pl.violin_plot(some, "cell", "LYZ")
+plot = bp.pl.violin_box_plot(some, "cell", "LYZ")
 plot = plot.title(
     "Monocytes make lysozyme", "8 donors"
 )

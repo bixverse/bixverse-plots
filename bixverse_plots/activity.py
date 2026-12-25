@@ -107,7 +107,7 @@ def activity_heatmap_plot(
     def build(wider: float = 0, taller: float = 0):
         board = ma.Heatmap(
             values, cmap=DIVERGING.with_extremes(bad="white"), vmin=-top, vmax=top,
-            label="activity score",
+            label="Activity score",
             cbar_kws=_key([-top, 0, top], FuncFormatter(_short)),
             rasterized=True, linewidth=0.5, linecolor="white",
             width=max(0.24 * len(contrasts) + wider, 0.3),
@@ -205,12 +205,12 @@ def activity_target_plot(
         )  # fmt: skip
     dot: dict[str, Any] = {"linestyle": "", "markersize": 3.5, "marker": "o"}
     keys = [Line2D([], [], color=c, markeredgewidth=0, **dot) for c in (UP, DOWN)]
-    names = [f"fits an active factor ({(ys > 0).sum():,})"]
-    names.append(f"against ({(ys < 0).sum():,})")
+    names = [f"Supports activity ({(ys > 0).sum():,})"]
+    names.append(f"Against ({(ys < 0).sum():,})")
     if repressed.any():
         hollow: dict[str, Any] = dot | {"marker": "v", "markerfacecolor": "white"}
         keys.append(Line2D([], [], color=GREY, markeredgewidth=0.8, **hollow))
-        names.append(f"repressed target ({repressed.sum():,})")
+        names.append(f"Repressed target ({repressed.sum():,})")
     key = ax.legend(
         keys, names, loc="lower left", bbox_to_anchor=(0, 1), borderaxespad=0.2,
         ncols=3, frameon=False, fontsize=6, handlelength=1, handletextpad=0.3,

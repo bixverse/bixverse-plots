@@ -1,13 +1,12 @@
-"""A genes by cells heatmap, and two genes against each other, cell by cell.
+"""A genes by cells heatmap.
 
 The numbers come from `bixverse.pl`; nothing is normalised or tested here.
 """
 
 import re
-import textwrap
 from collections.abc import Mapping, Sequence
 from itertools import pairwise
-from typing import TYPE_CHECKING, Any, Literal, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import bixverse as bv
 import numpy as np
@@ -15,36 +14,27 @@ import polars as pl
 from beartype import beartype
 
 # shortcut: private, but it keeps the densities those of `bv.pl`
-from bixverse._core.plots import _point_density
 from matplotlib import colormaps
 from matplotlib.axes import Axes
 from matplotlib.collections import QuadMesh
-from matplotlib.colors import LogNorm
 from matplotlib.font_manager import FontProperties
 from matplotlib.textpath import TextPath
 from matplotlib.ticker import FuncFormatter
 
 from bixverse_plots.dotplot import _found, _genes, _labelled, _unit
 from bixverse_plots.heatmap import _finish, _greys, _key, _marsilea
-from bixverse_plots.labels import _count_legend
 from bixverse_plots.look import (
     DIVERGING,
     GREY,
-    PALE,
     Lineages,
     Scale,
     _arrange,
-    _bar,
     _levels,
     _listed,
-    _open,
-    _plottable,
     _short,
-    _subtitle,
-    _width,
+    _titled,
 )
-from bixverse_plots.maps import _legend_inches
-from bixverse_plots.panels import _new_axes, atomic
+from bixverse_plots.panels import atomic
 from bixverse_plots.trends import _apart
 
 if TYPE_CHECKING:
@@ -198,10 +188,10 @@ def _names(board: Any, names: list[str], upright: bool) -> None:
 def heatmap_plot(
     x: bv.SingleCells | bv.SingleCellsSubset | bv.MetaCells | pl.DataFrame,
     features: str | Sequence[str] | None = None,
-    grouping_variable: str | None = None,
+    groupby: str | None = None,
     *,
-    average_by: str | None = None,
-    annotation: str | None = None,
+    sample_key: str | None = None,
+    annotation_key: str | None = None,
     feature_labels: Mapping[str, str] | None = None,
     feature_grouping: Mapping[str, str] | None = None,
     scale: bool = True,
@@ -223,7 +213,7 @@ def heatmap_plot(
     is said once, under the plot. Inside a type the cells are ordered by the
     genes that are highest there.
 
-    With `average_by`, every column is the mean of one sample in one cell type,
+    With `sample_key`, every column is the mean of one sample in one cell type,
     which shows whether all samples agree. A sample with fewer than ten cells of
     a type keeps its column there, white with a dotted line, and a type that no
     sample has ten cells of is left out and named under the plot.
@@ -236,15 +226,15 @@ def heatmap_plot(
             grouping column.
         features: Gene ids, top to bottom. Defaults to the keys of
             `feature_grouping`, or to every gene of a frame.
-        grouping_variable: obs column with the cell type.
-        average_by: obs column with the sample, for one column per sample
+        groupby: obs column with the cell type.
+        sample_key: obs column with the sample, for one column per sample
             instead of per cell.
-        annotation: obs column, such as the condition, shown as a grey strip
+        annotation_key: obs column, such as the condition, shown as a grey strip
             over the tiles. It sorts the columns inside each cell type.
         feature_labels: Gene id to the name shown. Genes left out keep their id.
         feature_grouping: Gene id to the name of its block.
         scale: z-score every gene. A frame is drawn as it is, so say whether
-            it holds z-scores; with `average_by` it holds expression.
+            it holds z-scores; with `sample_key` it holds expression.
         value: What the numbers of a frame are, for the colour bar without `scale`.
         clip: Where the colours of z-scores stop.
         max_cells_per_group: Cells drawn per group at most; `None` for all.
@@ -266,15 +256,15 @@ def heatmap_plot(
 
     Examples:
         >>> heatmap_plot(sc, ["CD3D", "MS4A1", "LYZ"], "cell_type")
-        >>> heatmap_plot(sc, genes, "cell_type", average_by="sample")
+        >>> heatmap_plot(sc, genes, "cell_type", sample_key="sample")
     """
-    if grouping_variable is None:
-        raise ValueError("grouping_variable is needed")
+    if groupby is None:
+        raise ValueError("groupby is needed")
     features = None if features is None else _listed(features)
     if features is None:
         features = list(feature_grouping or ())
         if not features and isinstance(x, pl.DataFrame):
-            others = ("cell_id", grouping_variable, average_by, annotation)
+            others = ("cell_id", groupby, sample_key, annotation_key)
             features = [
                 c for c in x.columns if c not in others and x[c].dtype.is_numeric()
             ]
@@ -283,7 +273,7 @@ def heatmap_plot(
     if max_cells_per_group is not None and max_cells_per_group < 1:
         raise ValueError("max_cells_per_group must be at least 1")
     genes, blocks = _genes(features, feature_grouping)
-    obs = [c for c in (grouping_variable, average_by, annotation) if c is not None]
+    obs = [c for c in (groupby, sample_key, annotation_key) if c is not None]
     obs = list(dict.fromkeys(obs))
     if isinstance(x, pl.DataFrame):
         cells = x
@@ -292,7 +282,7 @@ def heatmap_plot(
             x,
             genes,
             obs_cols=obs,
-            scale=scale and average_by is None,
+            scale=scale and sample_key is None,
             clip=None if clip is None else float(clip),
         )
     _found(genes, cells.columns)
@@ -301,15 +291,15 @@ def heatmap_plot(
     cells = cells.drop_nulls(obs)
     if not cells.height:
         raise ValueError(f"No cells with a value in all of: {obs}")
-    if average_by is not None:
-        before = _levels(cells[grouping_variable])
+    if sample_key is not None:
+        before = _levels(cells[groupby])
         cells = _averages(cells, genes, obs, clip if scale else None, scale)
         max_cells_per_group = None
     blank = np.zeros(cells.height, bool)
-    if average_by is not None:
+    if sample_key is not None:
         blank = cells["_cells"].is_null().to_numpy()
-    groups = _levels(cells[grouping_variable])
-    lost = [] if average_by is None else [t for t in before if t not in groups]
+    groups = _levels(cells[groupby])
+    lost = [] if sample_key is None else [t for t in before if t not in groups]
     families, fill = _arrange(groups, lineages, colours)
     order = list(fill)
     if group_order is not None:
@@ -317,7 +307,7 @@ def heatmap_plot(
             raise ValueError(f"`group_order` must hold each of: {groups}")
         order = list(group_order)
 
-    of = cells[grouping_variable].cast(pl.String).to_numpy()
+    of = cells[groupby].cast(pl.String).to_numpy()
     rng = np.random.default_rng(seed)
     kept = []
     for group in order:
@@ -325,7 +315,7 @@ def heatmap_plot(
         if max_cells_per_group is not None and len(rows) > max_cells_per_group:
             rows = np.sort(rng.choice(rows, max_cells_per_group, replace=False))
         kept.append(rows)
-    marks = None if annotation is None else cells[annotation]
+    marks = None if annotation_key is None else cells[annotation_key]
     shades = (
         {}
         if marks is None
@@ -339,13 +329,13 @@ def heatmap_plot(
     if marks is not None:
         places = {level: i for i, level in enumerate(shades)}
         rank = marks.cast(pl.String).replace_strict(places).to_numpy()
-    if average_by is None:
+    if sample_key is None:
         kept = [rows[np.lexsort((-_height(table[rows]), rank[rows]))] for rows in kept]
     columns = np.concatenate(kept)
     values = table[columns].T
     if (
         scale
-        and average_by is None
+        and sample_key is None
         and isinstance(x, pl.DataFrame)
         and values.min() >= 0 < values.max()
     ):
@@ -360,13 +350,13 @@ def heatmap_plot(
         top = float(clip if clip is not None else np.nanmax(np.abs(values))) or 1.0
         low, colour_map = -top, DIVERGING
         over = clip is not None and np.nanmax(np.abs(values)) >= clip
-        key = f"z-score\nclipped at ±{clip:g}" if over else "z-score"
+        key = f"Z-score\nclipped at ±{clip:g}" if over else "Z-score"
     else:
         top = float(np.nanmax(values)) or 1.0
         low, colour_map, key = (
             min(0.0, float(np.nanmin(values))),
             colormaps[cmap],
-            value,
+            _titled(value),
         )
     labelled = len(genes) <= 80 if show_feature_labels is None else show_feature_labels
     lineage = {t: i for i, family in enumerate(families) for t in family}
@@ -376,7 +366,7 @@ def heatmap_plot(
     drawn = len(columns) < len(of)
     # one count for all is said once, under the plot
     capped = drawn and bool((sizes == max_cells_per_group).all())
-    plain = capped or average_by is not None
+    plain = capped or sample_key is not None
     counts = [None if plain else int(n) for n in sizes]
 
     # names of more than 80 genes need a taller plot to stay apart
@@ -408,7 +398,10 @@ def heatmap_plot(
             board.group_cols(of_column, order=order, spacing=gaps)
         if marks is not None:
             over = marks.cast(pl.String).to_numpy()[columns]
-            key_of = {"title": annotation, "title_fontproperties": {"size": 6}}
+            key_of = {
+                "title": _titled(str(annotation_key)),
+                "title_fontproperties": {"size": 6},
+            }
             strip = mp.Colors(over[None], palette=shades, label="", legend_kws=key_of)
             board.add_top(strip, size=0.07, pad=0.03)
         strip = mp.Colors(of_column[None], palette=fill)
@@ -428,20 +421,14 @@ def heatmap_plot(
             props = {"fontsize": 6}
             board.add_left(mp.Chunk(list(blocks), props=props, rotation=0), pad=0.08)
         note = ""
-        if average_by is not None:
-            note = (
-                f"one column per {average_by} with at least {_LEAST} cells, their mean"
-            )
+        if sample_key is not None:
+            words = sample_key.replace("_", " ")
+            note = f"Mean per {words}, \u2265 {_LEAST} cells"
         if blank.any():
-            note = (
-                f"one column per {average_by}, the mean of its cells; "
-                f"dotted: fewer than {_LEAST} cells"
-            )
+            note = f"Mean per {words}; dotted: < {_LEAST} cells"
         if drawn:
-            most = "" if capped else "at most "
-            note = (
-                f"{most}{max_cells_per_group:,} {_unit(x)} per group, drawn at random"
-            )
+            most = "" if capped else "Up to "
+            note = f"{most}{max_cells_per_group:,} random {_unit(x)} per group"
         if lost:
             note += f"; none for {', '.join(lost)}"
         if note:
@@ -452,173 +439,3 @@ def heatmap_plot(
     _names(board, named, upright)
     _blanks(_meshes(board.get_ax("names").figure))
     return board
-
-
-def _counts(ax: Axes, line: str) -> None:
-    """The counts in one grey line, folded where it is wider than plot and key."""
-    _subtitle(ax, line)
-    text = ax.texts[-1]
-    root = ax.get_figure(root=True)
-    assert root is not None
-    root.canvas.draw()  # the room needs the final axes size
-    boxes = [ax.get_window_extent()]
-    boxes += [b for bar in ax.child_axes if (b := bar.get_tightbbox()) is not None]
-    if legend := ax.get_legend():
-        boxes.append(legend.get_window_extent())
-    room = (max(b.x1 for b in boxes) - boxes[0].x0) / root.dpi
-    if _width([line]) > room:
-        text.set_text(textwrap.fill(line, 30))
-
-
-@atomic
-@beartype
-def feature_scatter_plot(
-    x: bv.SingleCells | bv.SingleCellsSubset | bv.MetaCells | pl.DataFrame,
-    feature_1: str | None = None,
-    feature_2: str | None = None,
-    *,
-    geom: Literal["density", "hex"] = "density",
-    colour_by: str | None = None,
-    lineages: Lineages | None = None,
-    colours: Mapping[str, str] | None = None,
-    remove_zeros: bool = True,
-    smoothness: float | int = 0.5,
-    bins: int = 40,
-    feature_labels: Mapping[str, str] | None = None,
-    cmap: Scale = "viridis",
-    ax: Axes | None = None,
-) -> Axes:
-    """Two genes against each other, one point per cell or binned in hexagons.
-
-    A grey line says how many cells express both genes, out of all cells. With
-    `geom="density"` the colour is how crowded the plot is around a cell, with
-    `"hex"` the number of cells in a hexagon, on a log scale. With `colour_by` it
-    is the cell type, and the key says how many cells of each are drawn.
-
-    Args:
-        x: The object, or `bv.pl.extract_feature_pair` output.
-        feature_1: Gene on the x axis. The axis label for a frame.
-        feature_2: Gene on the y axis, as `feature_1`.
-        geom: `"density"` or `"hex"`.
-        colour_by: obs column, such as the cell type, to colour the points by.
-            Cells without a value are pale grey. A frame must hold the column.
-        lineages: Lineage name to its cell types, which sets the order and the
-            colours of `colour_by`.
-        colours: Colour per value of `colour_by`.
-        remove_zeros: Leave out the cells with neither gene.
-        smoothness: Bandwidth of the density, as in `bv.pl`, whose default of
-            10 hides where the cells are.
-        bins: Hexagons across.
-        feature_labels: Gene id to the name shown. Genes left out keep their id.
-        cmap: Colour scale.
-        ax: Your own axes, to draw on at once. Make and save the figure inside
-            `plt.style.context("bixverse_plots.nature")`.
-
-    Returns:
-        The plot.
-
-    Raises:
-        ValueError: If a gene or column is missing, `colour_by` comes with
-            hexagons, or `lineages` or `colours` misses a value.
-        KeyError: If the object has no such obs column.
-
-    Examples:
-        >>> feature_scatter_plot(sc, "CD14", "LYZ", geom="hex")
-        >>> feature_scatter_plot(sc, "NKG7", "GNLY", colour_by="cell_type")
-    """
-    if colour_by is not None and geom == "hex":
-        raise ValueError("A hexagon has many cells: colour_by needs points, not hex")
-    obs = [] if colour_by is None else [colour_by]
-    if isinstance(x, pl.DataFrame):
-        frame = x
-    else:
-        if feature_1 is None or feature_2 is None:
-            raise ValueError("feature_1 and feature_2 are needed")
-        try:
-            frame = bv.pl.extract_feature_pair(x, feature_1, feature_2, obs_cols=obs)
-        except ValueError as error:  # bixverse does not say which gene
-            raise ValueError(f"{error} Genes: {[feature_1, feature_2]}") from error
-    columns = ("feature_1", "feature_2")
-    frame = _plottable(frame, (*columns, *obs), columns)
-    u, v = (frame[c].to_numpy().astype(float) for c in columns)
-    either, both = (u > 0) | (v > 0), (u > 0) & (v > 0)
-    names = [feature_1 or columns[0], feature_2 or columns[1]]
-    names = _labelled(names, feature_labels)
-    counted = f"{both.sum():,} of {len(u):,} {_unit(x)} express both"
-    names = [textwrap.fill(n, 24) for n in names]
-    width = 3.2
-    if colour_by is not None:
-        kind = frame[colour_by].cast(pl.String)
-        families, shades = _arrange(_levels(frame[colour_by]), lineages, colours)
-        if remove_zeros:
-            kind = kind.filter(either)
-        drawn = dict(kind.value_counts().iter_rows())
-        levels = [t for family in families for t in family if t in drawn]
-        width = 2.6 + _legend_inches([f"{t} ({drawn[t]:,})" for t in levels])
-    if remove_zeros:
-        u, v = u[either], v[either]
-
-    ax = ax or _new_axes(width, 2.7)
-    ax.set_box_aspect(1)
-    limits = []
-    for values in (u, v):
-        low = float(values.min(initial=0.0))
-        high = float(values.max(initial=0.0)) or 1.0
-        pad = 0.03 * (high - low)
-        limits.append((low - pad, high + pad))
-    where: dict[str, Any] = {"where": (1.04, 0.0, 0.04, 0.4)}
-    if colour_by is not None and len(u):
-        order = np.random.default_rng(0).permutation(len(u))  # no type hides another
-        faces = np.array([shades.get(t, PALE) for t in kind])
-        ax.scatter(
-            u[order],
-            v[order],
-            c=faces[order].tolist(),
-            s=4,
-            linewidths=0,
-            rasterized=True,
-        )
-        _count_legend(ax, kind, levels, shades, 6)
-    elif geom == "density" and len(u):
-        # one cell has no spread to estimate a density from
-        density = np.ones(1)
-        if len(u) > 1:
-            density = _point_density(u, v, float(smoothness))
-        order = np.argsort(density, kind="stable")  # crowded ones on top
-        points = ax.scatter(
-            u[order],
-            v[order],
-            c=density[order],
-            cmap=cmap,
-            s=4,
-            linewidths=0,
-            rasterized=True,
-        )
-        ends = [float(np.min(density)), float(np.max(density))]
-        if ends[0] < ends[1]:
-            bar = _bar(ax, points, "density", ticks=ends, **where)
-            bar.set_yticklabels(["low", "high"])
-    elif len(u):
-        points = ax.hexbin(
-            u,
-            v,
-            gridsize=bins,
-            cmap=cmap,
-            norm=LogNorm(vmin=1),
-            mincnt=1,
-            linewidths=0,
-            extent=(*limits[0], *limits[1]),
-        )
-        points.set_rasterized(True)
-        most = int(np.asarray(points.get_array()).max())
-        if most > 1:
-            if most < 10:  # no power of ten above 1 to tick
-                where["ticks"] = [1, most]
-            _bar(ax, points, f"{_unit(x)} per\nhexagon", format="%g", **where)
-    ax.set_xlim(limits[0])
-    ax.set_ylim(limits[1])
-    ax.set_xlabel(names[0], fontstyle="italic")
-    ax.set_ylabel(names[1], fontstyle="italic")
-    _open(ax)
-    _counts(ax, counted)
-    return ax

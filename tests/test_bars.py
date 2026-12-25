@@ -75,8 +75,8 @@ def test_a_name_never_breaks_inside_a_word() -> None:
 
 
 def test_the_label_of_the_axis(scores) -> None:
-    assert bar_plot(scores).ax.get_xlabel() == "es"
-    ax = bar_plot(scores, label="activity score").ax
+    assert bar_plot(scores).ax.get_xlabel() == "Score"
+    ax = bar_plot(scores, x_label="activity score").ax
     assert ax.get_xlabel() == "activity score"
 
 

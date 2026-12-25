@@ -1,13 +1,11 @@
 """The ATAC plots, on frames shaped like those of `bixverse.atac`."""
 
 import time
-from typing import cast
 
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 import pytest
-from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.collections import FillBetweenPolyCollection, PathCollection
 from matplotlib.colors import to_hex
 from matplotlib.text import Text
@@ -51,16 +49,6 @@ def _tss(groups, half=2000):
             )
         )
     return pl.concat(rows)
-
-
-def _depth(cor, dropped=()):
-    return pl.DataFrame(
-        {
-            "component": np.arange(1, len(cor) + 1),
-            "depth_cor": cor,
-            "dropped": [i + 1 in dropped for i in range(len(cor))],
-        }
-    )
 
 
 def _texts(ax):
@@ -107,7 +95,7 @@ def test_lengths_mark_the_nucleosome_classes():
     ax = bp.pl.fragment_length_plot(_lengths(["all"])).ax
     at = {line.get_xdata()[0] for line in ax.lines if len(line.get_xdata()) == 2}
     assert {147, 294, 441} <= at
-    assert {"free", "mono", "di"} <= {t.split()[0] for t in _texts(ax)}
+    assert {"Free", "Mono", "Di"} <= {t.split()[0] for t in _texts(ax)}
     assert ax.get_legend() is None
     assert any("fragments" in t for t in _texts(ax))
 
@@ -149,7 +137,7 @@ def test_tss_draws_the_column_asked_for_and_labels_the_score():
     frame = _tss(["all"])
     ax = bp.pl.tss_profile_plot(frame).ax
     np.testing.assert_allclose(_data_lines(ax)[0].get_ydata(), frame["enrichment"])
-    assert "peak 21.0" in _texts(ax)
+    assert "Peak 21.0" in _texts(ax)
     raw = bp.pl.tss_profile_plot(frame, value="insertions").ax
     np.testing.assert_allclose(_data_lines(raw)[0].get_ydata(), frame["insertions"])
     assert not any("peak" in t for t in _texts(raw))
@@ -159,7 +147,7 @@ def test_tss_legend_gives_each_peak():
     ax = bp.pl.tss_profile_plot(_tss(["a", "b"])).ax
     assert _legend(ax) == ["a  21.0", "b  20.5"]
     # "TSS score" is bixverse's per-cell `atac_tss_enrichment`, another number
-    assert ax.get_legend().get_title().get_text() == "peak enrichment"
+    assert ax.get_legend().get_title().get_text() == "Peak enrichment"
 
 
 def test_tss_group_without_background_is_not_scored():
@@ -168,44 +156,9 @@ def test_tss_group_without_background_is_not_scored():
     assert _legend(ax) == ["a  21.0", "b  n.d."]
 
 
-def test_lsi_draws_values_and_marks_what_tracks_depth():
-    drawn = bp.pl.lsi_depth_plot(_depth([0.9, -0.1, -0.8, 0.2], dropped=(1,)))
-    ax = drawn.ax
-    xy = np.vstack(
-        [c.get_offsets() for c in ax.collections if isinstance(c, PathCollection)]
-    )
-    assert sorted(map(tuple, xy.tolist())) == [
-        (1, 0.9), (2, -0.1), (3, -0.8), (4, 0.2),
-    ]  # fmt: skip
-    red = {
-        float(x)
-        for c in ax.collections
-        if isinstance(c, PathCollection)
-        for (x, _), edge in zip(c.get_offsets(), c.get_edgecolor(), strict=False)
-        if to_hex(edge) == UP
-    }
-    assert red == {1.0, 3.0}
-    assert {0.75, -0.75} <= {line.get_ydata()[0] for line in ax.lines}
-    assert any("r = 0.90" in t for t in _texts(ax))
-    assert _legend(ax) == ["in the embedding", "left out"]
-    assert _collisions(drawn.figure) == []
-
-
-@pytest.mark.parametrize("n", [1, 5, 50])
-def test_lsi_axis_has_no_component_zero(n):
-    ticks = bp.pl.lsi_depth_plot(_depth([0.1] * n)).ax.get_xticks()
-    assert 1 <= min(ticks) <= max(ticks) <= n
-
-
-def test_lsi_without_dropped_has_no_legend_and_takes_a_threshold():
-    ax = bp.pl.lsi_depth_plot(_depth([0.3, -0.1]), threshold=0.5).ax
-    assert ax.get_legend() is None
-    assert {0.5, -0.5} <= {line.get_ydata()[0] for line in ax.lines}
-
-
 @pytest.mark.parametrize(
     "plot",
-    [bp.pl.fragment_length_plot, bp.pl.tss_profile_plot, bp.pl.lsi_depth_plot],
+    [bp.pl.fragment_length_plot, bp.pl.tss_profile_plot],
 )
 def test_missing_columns_are_named(plot):
     with pytest.raises(ValueError, match="not in frame"):
@@ -216,7 +169,6 @@ def test_they_sit_in_a_panel():
     drawn = bp.panel(
         bp.pl.fragment_length_plot(_lengths(["a", "b"])),
         bp.pl.tss_profile_plot(_tss(["a", "b"])),
-        bp.pl.lsi_depth_plot(_depth([0.9, 0.1], dropped=(1,))),
     )
     assert _collisions(drawn.figure) == []
 
@@ -255,22 +207,6 @@ def test_rows_without_a_group_are_left_out(plot, make):
 def test_an_empty_frame_says_what_to_do(plot, make):
     with pytest.raises(ValueError, match="fragment_profiles"):
         _ = plot(make(["a"]).head(0)).ax
-
-
-@pytest.mark.parametrize("sign", [1, -1])
-@pytest.mark.parametrize("at", [2, 40])
-def test_lsi_label_of_a_full_correlation_stays_inside(sign, at):
-    cor = [0.05] * 40
-    cor[at - 1] = 0.99 * sign
-    drawn = bp.pl.lsi_depth_plot(_depth(cor, dropped=(1,)))
-    ax = drawn.ax
-    assert _collisions(drawn.figure) == []
-    with plt.style.context("bixverse_plots.nature"):
-        drawn.figure.canvas.draw()
-    renderer = cast("FigureCanvasAgg", drawn.figure.canvas).get_renderer()
-    (label,) = [t for t in ax.texts if "component" in t.get_text()]
-    text, box = label.get_window_extent(renderer), ax.get_window_extent(renderer)
-    assert box.y0 <= text.y0 and text.y1 <= box.y1
 
 
 def test_samples_have_the_colours_of_every_other_plot():
@@ -326,9 +262,9 @@ def test_one_group_is_filled_and_several_are_not(plot, make, column, scale, floo
 
 
 def test_tss_names_the_background_line_of_one_group():
-    assert "background" in _texts(bp.pl.tss_profile_plot(_tss(["a"])).ax)
+    assert "Background" in _texts(bp.pl.tss_profile_plot(_tss(["a"])).ax)
     raw = bp.pl.tss_profile_plot(_tss(["a"]), value="insertions").ax
-    assert "background" not in _texts(raw)
+    assert "Background" not in _texts(raw)
 
 
 @pytest.mark.parametrize("n", [1, 9])
@@ -338,23 +274,6 @@ def test_an_area_on_a_log_axis_has_no_floor_so_it_is_not_filled(n):
     ax = drawn.ax if n == 1 else drawn.ax[0]
     assert _fill_heights(ax) == []
     assert len(ax.yaxis.get_minorticklocs()) == 0
-
-
-@pytest.mark.parametrize("sign", [1, -1])
-@pytest.mark.parametrize("first, second", [(0.90, 0.80), (0.95, 0.92)])
-def test_lsi_label_stands_clear_of_the_stems_beside_it(first, second, sign):
-    cor = [first * sign, second * sign] + [0.05] * 18
-    drawn = bp.pl.lsi_depth_plot(_depth(cor))
-    ax = drawn.ax
-    with plt.style.context("bixverse_plots.nature"):
-        drawn.figure.canvas.draw()
-    renderer = cast("FigureCanvasAgg", drawn.figure.canvas).get_renderer()
-    (label,) = [t for t in ax.texts if "component 1" in t.get_text()]
-    box = label.get_window_extent(renderer)
-    for x, r in enumerate(cor, 1):
-        (at, floor), (_, head) = ax.transData.transform([(x, 0), (x, r)])
-        low, high = sorted((floor, head))
-        assert not (box.x0 - 2 < at < box.x1 + 2 and low < box.y1 and box.y0 < high)
 
 
 def _links(rows):
@@ -454,9 +373,9 @@ def test_one_group_gives_the_share_of_the_fragments_in_each_region():
         }
     )
     ax = bp.pl.fragment_length_plot(frame).ax
-    assert {"free\n50%", "mono\n34%", "di\n15%"} <= set(_texts(ax))
+    assert {"Free\n50%", "Mono\n34%", "Di\n15%"} <= set(_texts(ax))
     two = bp.pl.fragment_length_plot(_lengths(["a", "b"])).ax
-    assert {"free", "mono", "di"} <= set(_texts(two))
+    assert {"Free", "Mono", "Di"} <= set(_texts(two))
 
 
 def test_the_rule_for_a_link_has_the_threshold_asked_for():

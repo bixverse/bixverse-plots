@@ -51,7 +51,7 @@ def test_the_usage_goes_second(tables) -> None:
 def test_the_draw_is_capped_and_said(tables) -> None:
     ax = nmf_usage_plot(*tables, "kind", max_cells_per_group=2).ax
     assert [np.asarray(i.get_array()).shape[1] for i in ax.images] == [2, 2]
-    assert "At most 2 cells per group" in ax.texts[0].get_text()
+    assert "Up to 2 random cells per group" in ax.texts[0].get_text()
 
 
 def test_usage_of_a_result_and_bad_input(sc, tables) -> None:

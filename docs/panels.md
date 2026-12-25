@@ -37,16 +37,14 @@ Give each plot a name, then join them. `|` puts them side by side, `/` one above
 umap = bp.pl.embedding_plot(
     sc, "umap", "cell_type", lineages=lineages
 )
-counts = bp.pl.abundance_plot(
-    sc, "cell_type", lineages=lineages
-)
-umap | counts
+gene = bp.pl.feature_plot(sc, "LYZ")
+umap | gene
 ```
 
-![A map of the cells beside the number of cells of each type](img/panel_basic.png){ width="700" height="343" }
+![A map of the cells beside a map of LYZ](img/panel_basic.png){ width="700" height="408" }
 
 The letters **a** and **b** come by themselves. Brackets work as in arithmetic: `(umap |
-counts) / dots` has two plots above and one below.
+gene) / dots` has two plots above and one below.
 
 ## A layout of your own
 
@@ -62,8 +60,8 @@ bars = bp.pl.composition_plot(
     sc,
     "cell_type",
     "sample",
-    condition="condition",
-    id="donor",
+    group_key="condition",
+    donor_key="donor",
     lineages=lineages,
 )
 figure = bp.panel(

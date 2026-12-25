@@ -8,8 +8,6 @@ first. A link without a drawing is a short example in matplotlib.
 | I want to see | Plot |
 | --- | --- |
 | all cells at once, by type or sample | [![](../img/thumb/embedding_plot.svg) Map of cells](../plots/embeddings.md#embedding_plot) |
-| how many cells there are of each type | [![](../img/thumb/abundance_plot.svg) Cell counts](../plots/abundance.md#abundance_plot) |
-| which clusters are which cell types | [![](../img/thumb/flow_plot.svg) Flow](../plots/abundance.md#flow_plot) |
 | which cell types are alike | [![](../img/thumb/paga_plot.svg) PAGA graph](../plots/embeddings.md#paga_plot) |
 
 On a map, only trust that neighbours are alike. The size of an island and the distance to
@@ -20,7 +18,6 @@ the next one mean little. Do not read cell numbers from a map either, take the c
 | I want to see | Plot |
 | --- | --- |
 | whether samples differ, and which cells are far off | [![](../img/thumb/density_plot.svg) Density by sample](../plots/qc.md#density_plot) |
-| cells with many counts but few genes | [![](../img/thumb/joint_plot.svg) Counts and genes](../plots/qc.md#joint_plot) |
 | dying cells | [![](../img/thumb/mito_plot.svg) Mitochondrial share](../plots/qc.md#mito_plot) |
 
 Judge the cells of each sample by themselves, never those of a cell type. T cells have fewer
@@ -39,12 +36,10 @@ genes than monocytes, and that is not a fault.
 | --- | --- |
 | one to four genes on the map | [![](../img/thumb/feature_plot.svg) Gene on the map](../plots/embeddings.md#feature_plot) |
 | many genes in every cell type | [![](../img/thumb/dot_plot.svg) Dot plot](../plots/expression.md#dot_plot) |
-| the same, with the spread of the cells | [![](../img/thumb/stacked_violin_plot.svg) Stacked violins](../plots/expression.md#stacked_violin_plot) |
 | whether single cells or samples agree | [![](../img/thumb/heatmap_plot.svg) Heatmap](../plots/expression.md#heatmap_plot) |
-| whether the same cells have two genes | [![](../img/thumb/feature_scatter_plot.svg) Gene against gene](../plots/expression.md#feature_scatter_plot) |
 
 Start with the dot plot. It takes little space and shows both how many cells have a gene and
-how much. It hides whether all cells are alike, and for that there are the stacked violins.
+how much. It hides whether all cells are alike, and for that there is the heatmap.
 
 ## Does one number differ between groups?
 
@@ -64,9 +59,8 @@ plot](statistics.md).
 | I want to see | Plot |
 | --- | --- |
 | all genes of a test | [![](../img/thumb/volcano_plot.svg) Volcano](../plots/differential.md#volcano_plot) |
-| whether all samples agree on the top genes | [![](../img/thumb/deg_heatmap_plot.svg) Heatmap of top genes](../plots/differential.md#deg_heatmap_plot) |
 
-Both draw the result of a test that you ran before. Test samples, not single cells:
+It draws the result of a test that you ran before. Test samples, not single cells:
 [p-values on a plot](statistics.md#do-not-test-cells) says why.
 
 ## Which transcription factors are active?
@@ -84,6 +78,7 @@ Both draw the result of a test that you ran before. Test samples, not single cel
 | the share of each type in each sample | [![](../img/thumb/composition_plot.svg) Composition](../plots/abundance.md#composition_plot) |
 | where on the map cells become more or fewer | [![](../img/thumb/milo_nhood_plot.svg) Milo on the map](../plots/abundance.md#milo_nhood_plot) |
 | the same, one row per cell type | [![](../img/thumb/milo_violin_plot.svg) Milo by cell type](../plots/abundance.md#milo_violin_plot) |
+| the same, one line per cell type | [![](../img/thumb/milo_forest_plot.svg) Milo forest plot](../plots/abundance.md#milo_forest_plot) |
 
 The composition plot shows shares and tests nothing. If one type grows, all others seem to
 shrink.
@@ -119,7 +114,6 @@ blood. The methods always give an order, also where there is none.
 | --- | --- |
 | whether the pieces have the right length | [![](../img/thumb/fragment_length_plot.svg) Fragment length](../plots/atac.md#fragment_length_plot) |
 | whether the cuts are at the start of genes | [![](../img/thumb/tss_profile_plot.svg) TSS profile](../plots/atac.md#tss_profile_plot) |
-| which components only measure depth | [![](../img/thumb/lsi_depth_plot.svg) LSI and depth](../plots/atac.md#lsi_depth_plot) |
 | which peaks go with a gene | [![](../img/thumb/peak_to_gene_plot.svg) Peaks and a gene](../plots/atac.md#peak_to_gene_plot) |
 
 ## Are my metacells good?
@@ -127,4 +121,4 @@ blood. The methods always give an order, also where there is none.
 | I want to see | Plot |
 | --- | --- |
 | whether they cover all cells | [![](../img/thumb/metacell_embedding_plot.svg) Metacells on the map](../plots/metacells.md#metacell_embedding_plot) |
-| their size and purity | [![](../img/thumb/box_plot.svg) Metacell quality](../plots/metacells.md#quality) |
+| their size and purity | [![](../img/thumb/violin_box_plot.svg) Metacell quality](../plots/metacells.md#quality) |

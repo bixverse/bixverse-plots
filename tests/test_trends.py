@@ -4,22 +4,16 @@ import bixverse as bv
 import numpy as np
 import polars as pl
 import pytest
-import scipy.sparse as sp
-from bixverse import params
 from matplotlib.axes import Axes
 from matplotlib.collections import LineCollection, PathCollection
 from matplotlib.colors import to_hex
 from matplotlib.figure import Figure
-from matplotlib.patches import PathPatch
 from matplotlib.text import Text
 
-from bixverse_plots import panel
 from bixverse_plots.look import GREY, INK, lineage_colours
-from bixverse_plots.pl import composition_plot, flow_plot, gene_trend_plot, program_plot
+from bixverse_plots.pl import gene_trend_plot, program_plot
 
 pytestmark = pytest.mark.usefixtures("nature")
-
-PALETTE = ["#579cb5", "#776da4"]
 
 
 def _shown(figure: Figure) -> list[Text]:
@@ -63,48 +57,6 @@ def _nothing_touches(ax: Axes) -> None:
 
 
 @pytest.fixture
-def moves() -> pl.DataFrame:
-    """Cluster 0 is all T; cluster 1 is 10 T and 30 B."""
-    return pl.DataFrame(
-        {"leiden": ["0"] * 40 + ["1"] * 40, "cell_type": ["T"] * 50 + ["B"] * 30}
-    )
-
-
-def _ribbons(ax: Axes) -> list[tuple[str, float]]:
-    """(colour, height at its left end) of every ribbon."""
-    out = []
-    for patch in ax.patches:
-        if isinstance(patch, PathPatch):
-            v = np.asarray(patch.get_path().vertices)
-            left = v[np.isclose(v[:, 0], v[:, 0].min()), 1]
-            out.append((to_hex(patch.get_facecolor()), round(float(np.ptp(left)), 6)))
-    return sorted(out)
-
-
-def test_ribbons_are_as_thick_as_the_cells_they_carry(moves: pl.DataFrame) -> None:
-    ax = flow_plot(moves, "leiden", "cell_type").ax
-    b, t = PALETTE
-    ribbons = _ribbons(ax)
-    # coloured by where they end: 30 cells to B; 10 and 40 to T
-    (to_b,) = [h for c, h in ribbons if c == b]
-    small, large = [h for c, h in ribbons if c == t]
-    assert to_b / small == pytest.approx(3)
-    assert large / small == pytest.approx(4)
-    assert {
-        "0",
-        "1",
-        "T",
-        "B",
-        "Leiden",
-        "Cell type",
-        "80 cells",
-    } <= set(_texts(ax))
-    _nothing_touches(ax)
-    with pytest.raises(ValueError, match="nope"):
-        flow_plot(moves, "nope", "cell_type").ax
-
-
-@pytest.fixture
 def trends() -> pl.DataFrame:
     """The frame of `bv.traj.run_gene_trends(...).trends`."""
     grid = np.linspace(0, 1, 50)
@@ -131,8 +83,8 @@ def test_one_panel_per_gene_and_one_line_per_branch(trends: pl.DataFrame) -> Non
     assert {
         "Mono",
         "Ery",
-        "Pseudotime from the start cell",
-        "Fitted expression",
+        "Pseudotime",
+        "Expression",
     } <= set(_texts(axes[0]))
     _nothing_touches(axes[0])
     assert len(gene_trend_plot(trends).ax) == 3
@@ -171,28 +123,6 @@ def test_lollipops_rank_the_top_genes_of_each_programme(
         program_plot(weights.drop("gene_id")).ax
 
 
-def test_reads_the_obs_of_a_bixverse_object(tmp_path) -> None:
-    counts = sp.csr_matrix(
-        np.random.default_rng(0).poisson(3, (40, 3)).astype(np.uint32)
-    )
-    sc = bv.io.load_csr(
-        tmp_path / "sc",
-        counts,
-        pl.DataFrame(
-            {
-                "cell_id": [f"c{i}" for i in range(40)],
-                "cell_type": ["B", "T"] * 20,
-                "sample": ["s1"] * 20 + ["s2"] * 20,
-            }
-        ),
-        pl.DataFrame({"gene_id": ["g1", "g2", "g3"]}),
-        qc=params.MinQualityParams(min_unique_genes=0, min_lib_size=0, min_cells=0),
-        verbose=0,
-    )
-    assert "s2" in _texts(composition_plot(sc, "cell_type", "sample").ax)
-    assert "s2" in _texts(flow_plot(sc, "sample", "cell_type").ax)
-
-
 def _inside(ax: Axes) -> None:
     """Every text is on the page: saving does not grow to fit."""
     figure = _figure(ax)
@@ -201,44 +131,6 @@ def _inside(ax: Axes) -> None:
         box = text.get_window_extent()
         assert box.x0 >= page.x0 - 1 and box.x1 <= page.x1 + 1, text.get_text()
         assert box.y0 >= page.y0 - 1 and box.y1 <= page.y1 + 1, text.get_text()
-
-
-def _many() -> pl.DataFrame:
-    """Twenty-two long names, most of them on a handful of cells."""
-    names = [f"a rather long cell type name {i:02d}" for i in range(22)]
-    sizes = [3000, 2000] + [3] * 20
-    values = [n for n, k in zip(names, sizes, strict=True) for _ in range(k)]
-    return pl.DataFrame({"leiden": values, "cell_type": values})
-
-
-def test_names_of_small_groups_do_not_overlap_or_leave_the_page() -> None:
-    ax = flow_plot(_many(), "leiden", "cell_type").ax
-    _nothing_touches(ax)
-    _inside(ax)
-
-
-def test_one_group_still_draws() -> None:
-    one = pl.DataFrame({"leiden": ["0"] * 3, "cell_type": ["T"] * 3})
-    ax = flow_plot(one, "leiden", "cell_type").ax
-    assert "1 cell" in _texts(flow_plot(one.head(1), "leiden", "cell_type").ax)
-    _nothing_touches(ax)
-    _inside(ax)
-
-
-def test_lineages_set_the_order_and_colours_of_the_right_column(
-    moves: pl.DataFrame,
-) -> None:
-    lineages = {"Myeloid": ["T"], "B": ["B"]}
-    ax = flow_plot(moves, "leiden", "cell_type", lineages=lineages).ax
-    colour = lineage_colours(lineages)
-    assert {c for c, _ in _ribbons(ax)} == set(colour.values())
-    texts = _texts(ax)
-    assert texts["T"].get_window_extent().y0 > texts["B"].get_window_extent().y0
-
-
-def test_column_titles_can_be_given(moves: pl.DataFrame) -> None:
-    ax = flow_plot(moves, "leiden", "cell_type", titles={"leiden": "Cluster"}).ax
-    assert {"Cluster", "Cell type"} <= set(_texts(ax))
 
 
 def test_trend_lines_end_in_a_mark_and_say_what_was_fitted(
@@ -257,7 +149,7 @@ def test_trend_lines_end_in_a_mark_and_say_what_was_fitted(
     assert {
         "Mono (1,200 cells)",
         "Ery (30 cells)",
-        "Fitted normalised expression",
+        "Normalised expression",
     } <= texts
     ends = [
         c.get_offsets()[0].tolist()
@@ -319,32 +211,6 @@ def test_programmes_read_as_names_and_genes_lose_their_ensembl_id() -> None:
     ).ax
     assert renamed[0].get_title() == "IFN"
     assert renamed[0].get_yticklabels()[0].get_text() == "Ccl5"
-
-
-def test_flow_takes_number_and_flag_columns() -> None:
-    frame = pl.DataFrame({"a": [1, 2, 10, 10], "b": [True, False, True, True]})
-    texts = set(_texts(flow_plot(frame, "a", "b").ax))
-    assert {"10", "true", "false", "4 cells"} <= texts
-
-
-@pytest.mark.parametrize(
-    ("values", "after", "match"),
-    [([None], "b", "No cells"), (["x"], "a", "two different columns")],
-)
-def test_flow_says_why_it_cannot_draw(values: list, after: str, match: str) -> None:
-    frame = pl.DataFrame({"a": values, "b": ["p"]}, schema_overrides={"a": pl.String})
-    with pytest.raises(ValueError, match=match):
-        flow_plot(frame, "a", after).ax
-
-
-def test_long_column_titles_do_not_run_into_the_count(moves: pl.DataFrame) -> None:
-    long = {
-        "leiden": "A very long title of the left column indeed",
-        "cell_type": "and a very long one on the right side",
-    }
-    ax = flow_plot(moves, "leiden", "cell_type", titles=long).ax
-    _nothing_touches(ax)
-    _inside(ax)
 
 
 def test_trend_gaps_are_left_out(trends: pl.DataFrame) -> None:
@@ -436,28 +302,6 @@ def test_branches_differ_by_line_style_as_well_as_colour(trends: pl.DataFrame) -
     assert [line.get_linestyle() for line in legend.get_lines()] == styles
 
 
-def test_flow_counts_are_a_grey_column_beside_the_names(moves: pl.DataFrame) -> None:
-    ax = flow_plot(moves, "leiden", "cell_type").ax
-    drawn = _shown(_figure(ax))
-    counts = [t for t in drawn if t.get_text() in {"40", "50", "30"}]
-    assert sorted(t.get_text() for t in counts) == ["30", "40", "40", "50"]
-    assert {to_hex(t.get_color()) for t in counts} == {GREY}
-    # a column on each side, outside the names, so that the digits line up
-    names = _texts(ax)
-    for group, side in ((("0", "1"), -1), (("T", "B"), 1)):
-        at = names[group[0]].get_position()[0]
-        column = [t for t in counts if side * (t.get_position()[0] - at) > 0]
-        assert len(column) == 2
-        assert len({round(t.get_window_extent().x1, 1) for t in column}) == 1
-
-
-def test_wide_letters_do_not_run_into_the_counts() -> None:
-    wide = ["WWWWWWWWWWWWWW", "MMMMMMMM"]
-    ax = flow_plot(pl.DataFrame({"a": wide, "b": wide}), "a", "b").ax
-    _nothing_touches(ax)
-    _inside(ax)
-
-
 def test_genes_of_more_than_one_programme_recede_and_the_key_says_so() -> None:
     frame = pl.DataFrame(
         {
@@ -485,22 +329,6 @@ def test_genes_of_more_than_one_programme_recede_and_the_key_says_so() -> None:
     ]
     _nothing_touches(axes[0])
     _inside(axes[0])
-
-
-@pytest.mark.parametrize("across", [1, 3])
-def test_flow_names_and_counts_stay_apart_with_less_width_than_asked(across) -> None:
-    names = ["CD4 T", "CD14 mono", "Megakaryocyte"]
-    kinds = pl.Series(names).sample(3000, with_replacement=True, seed=0)
-    obs = pl.DataFrame({"leiden": np.arange(3000) % 12, "cell_type": kinds})
-    plot = panel(*[flow_plot(obs, "leiden", "cell_type")] * across)
-    ax = plot.size(2.4 * across, 2.8).ax[0]
-    _nothing_touches(ax)
-    _inside(ax)
-    drawn = _shown(_figure(ax))
-    (name,) = [t for t in drawn if t.get_text() == "11" and t.axes is ax]
-    bar = ax.transData.transform((ax.get_xlim()[0], 0))[0]
-    gap = bar - name.get_window_extent().x1
-    assert gap * 72 / _figure(ax).dpi == pytest.approx(6.5, abs=0.7)  # as in full size
 
 
 def test_programmes_that_share_every_gene_are_drawn_as_usual() -> None:

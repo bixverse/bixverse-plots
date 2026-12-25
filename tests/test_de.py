@@ -105,7 +105,7 @@ def test_volcano_legend_and_caption(frame: pl.DataFrame) -> None:
     assert isinstance(figure, Figure)
     figure.canvas.draw()
     texts = {t.get_text(): t for t in ax.texts}
-    caption = next(t for text, t in texts.items() if text.startswith("total = "))
+    caption = next(t for text, t in texts.items() if text.endswith("FDR < 0.05"))
     legend = ax.get_legend()
     assert legend is not None
     # top to bottom: legend, axes, x label, caption
@@ -132,7 +132,7 @@ def _footer(ax: Axes) -> str:
 
 def test_footer_gives_the_total_and_the_fdr_cutoff(frame: pl.DataFrame) -> None:
     # the gene without an fdr is not drawn
-    assert _footer(volcano_plot(frame).ax) == "total = 5 genes, FDR < 0.05"
+    assert _footer(volcano_plot(frame).ax) == "5 genes, FDR < 0.05"
 
 
 def test_an_fdr_of_zero_is_marked(frame: pl.DataFrame) -> None:
@@ -421,7 +421,7 @@ def test_ensembl_suffixes_are_dropped_from_names_unless_that_merges_two_genes(
 
 def test_the_footer_is_grey_so_that_the_data_leads(frame: pl.DataFrame) -> None:
     ax = volcano_plot(frame).ax
-    (note,) = [t for t in ax.texts if t.get_text().startswith("total =")]
+    (note,) = [t for t in ax.texts if "FDR <" in t.get_text()]
     assert to_hex(note.get_color()) == GREY
 
 
@@ -435,17 +435,17 @@ def test_a_named_gene_has_a_ring_around_its_point(frame: pl.DataFrame) -> None:
 def test_volcano_names_the_group_higher_on_each_side(frame: pl.DataFrame) -> None:
     ax = volcano_plot(frame, groups=("ctrl", "stim")).ax
     ax.figure.canvas.draw()
-    sides = {t.get_text(): t for t in ax.texts if "higher in" in t.get_text()}
+    sides = {t.get_text(): t for t in ax.texts if "Higher in" in t.get_text()}
     left, right = sorted(sides.values(), key=lambda t: t.get_window_extent().x0)
     assert "ctrl" in left.get_text() and "stim" in right.get_text()
-    assert not any("higher in" in t.get_text() for t in volcano_plot(frame).ax.texts)
+    assert not any("Higher in" in t.get_text() for t in volcano_plot(frame).ax.texts)
 
 
 def test_volcano_long_group_names_stay_off_the_note(frame: pl.DataFrame) -> None:
     ax = volcano_plot(frame, groups=("untreated control", "interferon beta")).ax
     ax.figure.canvas.draw()
-    sides = [_extent(t) for t in ax.texts if "higher in" in t.get_text()]
-    (note,) = [_extent(t) for t in ax.texts if t.get_text().startswith("total")]
+    sides = [_extent(t) for t in ax.texts if "Higher in" in t.get_text()]
+    (note,) = [_extent(t) for t in ax.texts if "FDR <" in t.get_text()]
     assert len(sides) == 2 and not any(side.overlaps(note) for side in sides)
 
 

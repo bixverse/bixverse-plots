@@ -198,17 +198,18 @@ and *NKG7*: CD8 T cells. Cluster 7 has *PPBP*, the megakaryocytes.
 The authors of the data named the cells as well. Do we agree?
 
 ```python
-bp.pl.flow_plot(sc, "clusters", "cell_type")
+bp.pl.composition_plot(
+    sc, "cell_type", "clusters"
+)
 ```
 
-![Ribbons from 14 clusters to eight cell types](../img/analysis_flow.png){ width="500" height="419" }
+![Share of each cell type in 14 clusters](../img/analysis_names.png){ width="700" height="367" }
 
-Each ribbon carries cells from a cluster (left) to a name (right), and its thickness is
-their number. Most clusters go to one name. Three of the large ones split: cluster 1 holds
-the CD14 monocytes and also 424 CD16 monocytes, cluster 3 the NK cells and also 440 CD8 T
-cells, and cluster 4 holds CD8 and some CD4 T cells. These types have
-many genes in common, and no clustering cuts them cleanly. From here on we use the names of
-the authors.
+Each bar is a cluster, and its colours are the names of its cells. The large clusters are
+mostly one name. Three of them take in a second: cluster 1 holds CD14 monocytes and also
+CD16 monocytes, cluster 3 NK cells and also CD8 T cells, and cluster 4 CD8 and some CD4 T
+cells. These types have many genes in common, and no clustering cuts them cleanly. From here
+on we use the names of the authors.
 
 ## Fix the colours once
 
@@ -240,8 +241,8 @@ bp.pl.composition_plot(
     sc,
     "cell_type",
     "sample",
-    condition="condition",
-    id="donor",
+    group_key="condition",
+    donor_key="donor",
     lineages=lineages,
 )
 ```
@@ -293,14 +294,14 @@ certain. `log_or` is on a log2 scale: 0.25 for the NK cells is about 1.2 times t
 *CXCL10* calls other immune cells to a virus. Which cells make it?
 
 ```python
-bp.pl.violin_plot(
+bp.pl.violin_box_plot(
     sc,
     "cell_type",
     "CXCL10",
     split_by="condition",
     lineages=lineages,
     method="t-test",
-    id="donor",
+    sample_key="donor",
     paired=True,
 )
 ```
@@ -308,8 +309,8 @@ bp.pl.violin_plot(
 ![Violins of CXCL10 in eight cell types, control and stimulated, with p-values](../img/analysis_gene.png){ width="700" height="279" }
 
 The left half of each violin is control, the right half treated. Monocytes and dendritic
-cells make the most. T and NK cells make it in few cells: their medians, the white dots,
-stay at zero. The p-values over the cell types compare the means of the eight donors.
+cells make the most. T and NK cells make it in few cells: their medians, the lines in the
+boxes, stay at zero. The p-values over the cell types compare the means of the eight donors.
 [p-values on a plot](statistics.md) explains why it has to be donors.
 
 ## Which genes respond?
@@ -375,8 +376,8 @@ bp.pl.heatmap_plot(
     sc,
     top,
     "cell_type",
-    average_by="sample",  # one column per sample
-    annotation="condition",
+    sample_key="sample",  # one column per sample
+    annotation_key="condition",
     lineages=lineages,
 )
 ```
@@ -401,8 +402,8 @@ bars = bp.pl.composition_plot(
     sc,
     "cell_type",
     "sample",
-    condition="condition",
-    id="donor",
+    group_key="condition",
+    donor_key="donor",
     lineages=lineages,
 )
 volcano = bp.pl.volcano_plot(

@@ -6,7 +6,6 @@ done before, with one row per gene.
 <div class="thumbs" markdown>
 
 - [![](../img/thumb/volcano_plot.svg) Volcano](#volcano_plot)
-- [![](../img/thumb/deg_heatmap_plot.svg) Heatmap of top genes](#deg_heatmap_plot)
 
 </div>
 
@@ -107,75 +106,12 @@ bp.pl.volcano_plot(
 
 #### A table with other column names
 
-Say which columns to take. For the result of `bv.de.find_markers` that is `label="gene_id",
-log_fc="lfc"`, and for DESeq2 usually `label="gene", log_fc="log2FoldChange", fdr="padj"`.
+Say which columns to take. For the result of `bv.de.find_markers` that is `label_col="gene_id",
+log_fc="lfc"`, and for DESeq2 usually `label_col="gene", log_fc="log2FoldChange", fdr="padj"`.
 
 ??? info "All arguments of `volcano_plot`"
 
     ::: bixverse_plots.pl.volcano_plot
-        options:
-          show_root_heading: false
-          show_root_toc_entry: false
-
-## Heatmap of top genes { #deg_heatmap_plot }
-
-Do all samples agree on the top genes? It needs the `heatmap` extra, see
-[Install](../learn/first_plot.md#install).
-
-### Basic
-
-```python
-bp.pl.deg_heatmap_plot(
-    log_cpm, results, "condition"
-)
-```
-
-![Heatmap of the top 20 genes in 16 samples](../img/basic_deg_heatmap.png){ width="540" height="488" }
-
-The arguments are the expression of every sample, the results for every gene, and the column
-that says which samples belong together.
-
-### How to read it
-
-- Each row is a gene and each column a sample: eight control samples on the left, eight
-  treated ones on the right.
-- The colour is a z-score: red where the sample is above the mean of that gene, blue below.
-  The scale stops at 2 standard deviations.
-- The bars on the right are the log2 fold change, with the number beside them.
-- The genes are the ten with the lowest FDR on each side.
-- The tree on the left joins genes that behave alike. Its first split separates up from
-  down.
-
-A gene that is red in all eight treated samples goes up in every donor. If only two columns
-were red, two donors would make the result.
-
-### Go further
-
-#### Which donor, and how high is the gene?
-
-`id` puts the donors in the same order in both blocks and writes their names below. `level`
-writes a column of the results beside the bars, here the average expression, which a z-score
-hides.
-
-```python
-# the rows of log_cpm are sorted by sample
-obs = sc.obs(filtered=True)
-samples = obs.select("sample", "donor").unique()
-donors = samples.sort("sample")["donor"]
-bp.pl.deg_heatmap_plot(
-    log_cpm.with_columns(donors),
-    results,
-    "condition",
-    id="donor",
-    level="log_cpm",
-)
-```
-
-![The heatmap with donor names below and the average expression on the right](../img/deg_heatmap_donors.png){ width="590" height="516" }
-
-??? info "All arguments of `deg_heatmap_plot`"
-
-    ::: bixverse_plots.pl.deg_heatmap_plot
         options:
           show_root_heading: false
           show_root_toc_entry: false

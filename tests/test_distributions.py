@@ -219,7 +219,7 @@ def test_on_a_log_axis_the_drawn_cells_are_counted_and_the_zeros_named() -> None
     values = np.r_[np.full(96, 5), np.zeros(904), np.full(1_000, 5)]
     frame = pl.DataFrame({"s": np.repeat(["a", "b"], 1_000), "v": values})
     ax = violin_plot(frame, "s", "v", log_scale=True).ax[0]
-    assert _texts(ax) == ["96", "1,000", "904 cells at 0 are not on the log axis"]
+    assert _texts(ax) == ["96", "1,000", "904 cells at 0 not shown"]
     assert _texts(violin_plot(frame, "s", "v").ax[0]) == ["1,000", "1,000"]
     qc = bv.qc.run_cell_qc({"nnz": values}, np.arange(2_000), groups=frame["s"])
     of_qc = [s for s in _texts(violin_plot(qc).ax[0]) if s == "1,000"]
@@ -300,7 +300,7 @@ def test_detected_writes_the_share_above_zero_under_each_half(plot) -> None:
     assert [t.get_text() for t in under] == ["15%", ">99%", "0%", "100%"]
     at = [t.xy[0] for t in cast("list[Annotation]", under)]
     assert at == pytest.approx([-0.215, 0.215, 0.785, 1.215])
-    assert "cells > 0" in _texts(ax)
+    assert "Cells > 0" in _texts(ax)
     bottom, top = ax.get_ylim()
     assert bottom < -0.115
     assert all(0 <= t <= top for t in ax.get_yticks())
@@ -358,7 +358,7 @@ def _lines(ax: Axes) -> list[tuple]:
 def test_pair_joins_the_dots_of_one_donor() -> None:
     def draw(frame: pl.DataFrame) -> Axes:
         return box_plot(
-            frame, "type", "v", split_by="condition", paired=True, id="donor"
+            frame, "type", "v", split_by="condition", paired=True, sample_key="donor"
         ).ax[0]
 
     ax = draw(_donors())
@@ -379,10 +379,12 @@ def test_pair_joins_the_dots_of_one_donor() -> None:
 
 def test_pair_needs_one_value_per_donor() -> None:
     with pytest.raises(ValueError, match="one value per donor"):
-        box_plot(_donors(), "type", "v", paired=True, id="donor").ax
+        box_plot(_donors(), "type", "v", paired=True, sample_key="donor").ax
     twice = pl.concat([_donors(), _donors()])
     with pytest.raises(ValueError, match="one value per donor"):
-        box_plot(twice, "type", "v", split_by="condition", paired=True, id="donor").ax
+        box_plot(
+            twice, "type", "v", split_by="condition", paired=True, sample_key="donor"
+        ).ax
     crowd = pl.DataFrame(
         {
             "type": "a",
@@ -392,10 +394,12 @@ def test_pair_needs_one_value_per_donor() -> None:
         }
     )
     with pytest.raises(ValueError, match="at most 50"):
-        box_plot(crowd, "type", "v", split_by="condition", paired=True, id="donor").ax
+        box_plot(
+            crowd, "type", "v", split_by="condition", paired=True, sample_key="donor"
+        ).ax
     with pytest.raises(ValueError, match="nope"):
         box_plot(
-            _donors(), "type", "v", split_by="condition", paired=True, id="nope"
+            _donors(), "type", "v", split_by="condition", paired=True, sample_key="nope"
         ).ax
 
 
@@ -412,7 +416,7 @@ def test_values_without_a_log_are_not_called_zeros(obs) -> None:
     ax = violin_plot(odd, "sample", "score", log_scale=True).ax[0]
     said = [t.get_text() for t in [*ax.texts, *ax.figure.texts]]
     said += [ax.get_title(loc="left"), ax.get_title()]
-    assert any("8 cells have no log" in t for t in said), said
+    assert any("8 cells without a log not shown" in t for t in said), said
     assert not any("at 0" in t for t in said)
 
 

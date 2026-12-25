@@ -35,7 +35,7 @@ _USED = 1e-6  # the solver writes 1e-10 for no usage
 def nmf_usage_plot(
     x: Cells,
     usage: "bv.nmf.ConsensusNmfResult | pl.DataFrame",
-    grouping_variable: str,
+    groupby: str,
     *,
     max_cells_per_group: int | None = 200,
     seed: int = 42,
@@ -57,7 +57,7 @@ def nmf_usage_plot(
         usage: `bixverse.nmf.consensus_nmf` result, whose programmes all have the
             same length, so that their scores compare. Or a table with `cell_idx`
             and one column per programme.
-        grouping_variable: obs column with the cell type.
+        groupby: obs column with the cell type.
         max_cells_per_group: Cells drawn per group at most; `None` for all.
         seed: Seed of the draw.
         lineages: Lineage name to its cell types, which sets the order.
@@ -82,11 +82,11 @@ def nmf_usage_plot(
     for frame, column in ((table, "cell_idx"), (obs, "cell_idx")):
         if column not in frame.columns:
             raise ValueError(f"No column `{column}`: {frame.columns}")
-    if grouping_variable not in obs.columns:
-        raise ValueError(f"Columns not in obs: {[grouping_variable]}")
+    if groupby not in obs.columns:
+        raise ValueError(f"Columns not in obs: {[groupby]}")
     programmes = [c for c in table.columns if c != "cell_idx"]
     cells = table.join(
-        obs.select("cell_idx", pl.col(grouping_variable).alias("_type")),
+        obs.select("cell_idx", pl.col(groupby).alias("_type")),
         on="cell_idx",
     ).drop_nulls()
     if not cells.height:
@@ -158,5 +158,5 @@ def nmf_usage_plot(
         handleheight=0.8, labelspacing=0.35, ncols=columns,
     )  # fmt: skip
     if capped:
-        _note(ax, f"At most {max_cells_per_group:,} cells per group, drawn at random")
+        _note(ax, f"Up to {max_cells_per_group:,} random cells per group")
     return ax

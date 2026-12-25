@@ -22,7 +22,7 @@ volcano = bp.pl.volcano_plot(results)
 (umap | volcano).save("figure_1.pdf")
 ```
 
-- `bp.pl` has 37 plots, one function each. The 14 that `bixverse.pl` has too keep their names
+- `bp.pl` has 31 plots, one function each. The 10 that `bixverse.pl` has too keep their names
   and first arguments.
 - `a | b`, `a / b` and `bp.panel(...)` put plots together, as patchwork does in R.
 - `.ax` gives the matplotlib axes, for anything else.

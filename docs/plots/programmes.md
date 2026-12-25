@@ -222,8 +222,8 @@ bp.pl.heatmap_plot(
     list(names),
     "cell_type",
     feature_labels=names,
-    average_by="sample",
-    annotation="condition",
+    sample_key="sample",
+    annotation_key="condition",
     lineages=lineages,
 )
 ```
@@ -311,12 +311,12 @@ bp.pl.program_similarity_plot(
     every,
     8,
     annotation=condition,
-    annotation_title="condition",
+    annotation_title="Condition",
     samples=sample_of,
 )
 ```
 
-![The same blocks with the number of samples of each](../img/program_similarity_samples.png){ width="700" height="391" }
+![The same blocks with the number of samples of each](../img/program_similarity_samples.png){ width="700" height="395" }
 
 MP3, genes of monocytes, came back in all 16 samples. MP5, the answer to interferon, was
 found in 8, and the strip shows that these are the treated ones. MP1, the genes of

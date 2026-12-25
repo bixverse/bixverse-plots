@@ -164,7 +164,7 @@ def _strips(plot, colour: str) -> int:
 def test_the_key_names_the_jaccard_index(weights) -> None:
     plot = program_similarity_plot(weights, 2, n_genes=5)
     shown = {t.get_text() for t in plot.figure.findobj(Text)}
-    assert "Jaccard of the\ntop 5 genes" in shown
+    assert "Jaccard, top\n5 genes" in shown
 
 
 def test_block_colours_stay_on_top_only_without_another_strip(weights) -> None:
@@ -211,8 +211,8 @@ def test_the_silhouette_stands_under_every_title(weights) -> None:
     plain = program_plot(two, n_genes=3).ax
     axes = program_plot(two, n_genes=3, silhouette={"s0_a": 0.999, "s0_b": 0.6249}).ax
     assert [t.get_text() for a in axes for t in a.texts] == [
-        "silhouette 1.00",
-        "silhouette 0.62",
+        "Silhouette 1.00",
+        "Silhouette 0.62",
     ]
     assert not [t for a in plain for t in a.texts]
     figure = axes[0].figure

@@ -12,12 +12,10 @@ from matplotlib import colormaps
 from matplotlib.axes import Axes
 from matplotlib.cm import ScalarMappable
 from matplotlib.colors import LinearSegmentedColormap, LogNorm
-from matplotlib.lines import Line2D
 from matplotlib.mlab import GaussianKDE
 from matplotlib.ticker import MaxNLocator
 
 from bixverse_plots.look import (
-    GREY,
     UP,
     Cells,
     Scale,
@@ -31,8 +29,9 @@ from bixverse_plots.look import (
     _open,
     _rail,
     _subtitle,
+    _titled,
 )
-from bixverse_plots.panels import _facets, _new_axes, atomic
+from bixverse_plots.panels import _facets, atomic
 
 # fewer cells than this have no shape to estimate: they are drawn one by one
 _FEW = 10
@@ -70,7 +69,7 @@ def _count_ticks(ax: Axes, axis: str = "y") -> None:
 
 def _calls(
     x: bv.qc.CellQc | Cells,
-    grouping_column: str | None,
+    sample_key: str | None,
     variable: str | None,
     direction: Direction,
     threshold: float,
@@ -81,19 +80,19 @@ def _calls(
     A table on a log scale is called on its log10, so that is the metric.
     """
     if isinstance(x, bv.qc.CellQc):
-        if grouping_column is not None:
+        if sample_key is not None:
             raise ValueError(
-                "`grouping_column` is for a table; a CellQc has its groups. "
+                "`sample_key` is for a table; a CellQc has its groups. "
                 "Choose a metric with `variable=`."
             )
         if variable is not None and variable not in x.metrics:
             raise ValueError(f"Not a metric: {variable}. There is {list(x.metrics)}")
         shown = list(x.metrics) if variable is None else [variable]
         return x, shown, bool(log_scale), []
-    if grouping_column is None or variable is None:
-        raise ValueError("A table needs `grouping_column` and `variable`")
-    obs = _finite(_obs(x, [grouping_column, variable]), variable)
-    groups = obs[grouping_column]
+    if sample_key is None or variable is None:
+        raise ValueError("A table needs `sample_key` and `variable`")
+    obs = _finite(_obs(x, [sample_key, variable]), variable)
+    groups = obs[sample_key]
     order = _levels(groups) if isinstance(groups.dtype, pl.Enum) else []
     metric, values = variable, obs[variable].to_numpy()
     if not variable.startswith("log10") if log_scale is None else log_scale:
@@ -138,11 +137,11 @@ def _values(
     return values, seen
 
 
-def _label(metric: str, labels: Mapping[str, str] | None) -> str:
+def _label(metric: str, labels: Mapping[str, str] | None, gene: bool = False) -> str:
     """The axis label of a metric; its log10 has the same one."""
     names = _NAMES | dict(labels or {})
     plain = metric.removeprefix("log10_")
-    return names.get(metric, names.get(plain, plain))
+    return names.get(metric, names.get(plain, plain if gene else _titled(plain)))
 
 
 def _thinned(values: np.ndarray) -> np.ndarray:
@@ -209,7 +208,7 @@ def _above(
 @beartype
 def density_plot(
     x: bv.qc.CellQc | Cells,
-    grouping_column: str | None = None,
+    sample_key: str | None = None,
     variable: str | None = None,
     *,
     direction: Direction = "twosided",
@@ -236,7 +235,7 @@ def density_plot(
         x: `bixverse.qc.run_cell_qc` result, run with `groups` set to the
             sample. Or the object, or its `obs` table; an Enum sample column
             sets the order.
-        grouping_column: Table only: the sample column.
+        sample_key: Table only: the sample column.
         variable: The metric to draw. A CellQc defaults to all, side by side.
         direction: Table only: which tail(s) are flagged.
         threshold: Table only: MADs from the median.
@@ -251,7 +250,7 @@ def density_plot(
 
     Raises:
         ValueError: If `variable` is not a metric, a table comes without
-            `grouping_column` and `variable`, `colours` misses a sample, the
+            `sample_key` and `variable`, `colours` misses a sample, the
             metric has no value that can be drawn, or a table on a log scale has
             a negative value or a sample that is half zeros.
 
@@ -259,7 +258,7 @@ def density_plot(
         >>> density_plot(sc, "sample", "nnz", metric_labels={"nnz": "Genes per cell"})
     """
     qc, metrics, log, order = _calls(
-        x, grouping_column, variable, direction, threshold, log_scale
+        x, sample_key, variable, direction, threshold, log_scale
     )
     names = pl.Series([str(g) for g in qc.groups])
     samples = order or _levels(names)
@@ -360,136 +359,14 @@ def _outlier_samples(ax: Axes, qc: bv.qc.CellQc, metric: str) -> None:
         out_text = ", ".join(map(str, out))
         _note(ax, f"Outlier samples: {out_text}")
     else:
-        _note(ax, "Bold red: median is an outlier among samples")
-
-
-@atomic
-@beartype
-def joint_plot(
-    x: bv.qc.CellQc | Cells,
-    library_size: str | None = None,
-    nb_features: str | None = None,
-    *,
-    cmap: Scale = "viridis",
-    x_label: str | None = None,
-    y_label: str | None = None,
-    ax: Axes | None = None,
-) -> Axes:
-    """Genes against counts per cell, both on a log scale.
-
-    With a CellQc a hexagon in which most cells are flagged, by any of its
-    metrics, is outlined in red, and the flagged cells are counted.
-
-    Args:
-        x: The object, its `obs` table, or a `bixverse.qc.run_cell_qc` result.
-        library_size: The column or metric on the x axis, the counts per cell.
-            Defaults to `lib_size`, for a CellQc `log10_lib_size`.
-        nb_features: The column or metric on the y axis, the genes per cell.
-            Defaults to `nnz`, for a CellQc `log10_nnz`. A CellQc metric named
-            `log10_...` is shown in counts.
-        cmap: Colour scale of the number of cells.
-        x_label: x-axis label.
-        y_label: y-axis label.
-        ax: Your own axes, to draw on at once. Make and save the figure inside
-            `plt.style.context("bixverse_plots.nature")`.
-
-    Returns:
-        The plot.
-
-    Raises:
-        ValueError: If a column is missing or a value is not positive.
-
-    Examples:
-        >>> joint_plot(sc)
-    """
-    is_qc = isinstance(x, bv.qc.CellQc)
-    across = library_size or ("log10_lib_size" if is_qc else "lib_size")
-    up = nb_features or ("log10_nnz" if is_qc else "nnz")
-    if isinstance(x, bv.qc.CellQc):
-        if missing := [c for c in (across, up) if c not in x.metrics]:
-            raise ValueError(f"Not a metric: {missing}. There is {list(x.metrics)}")
-        counts, genes = (
-            10 ** np.asarray(x.metrics[c], dtype=float)
-            if c.startswith("log10")
-            else np.asarray(x.metrics[c], dtype=float)
-            for c in (across, up)
-        )
-    else:
-        obs = _obs(x, [across, up])
-        counts, genes = obs[across].to_numpy(), obs[up].to_numpy()
-    finite = np.isfinite(counts) & np.isfinite(genes)
-    counts, genes = counts[finite], genes[finite]
-    flagged = np.zeros(len(finite), bool)
-    if isinstance(x, bv.qc.CellQc):
-        flagged = np.any([x.final(m) for m in x.metrics], axis=0)[finite]
-    if not (len(counts) and (counts > 0).all() and (genes > 0).all()):
-        raise ValueError("A log scale needs positive values: drop the empty cells")
-    if ax is None:
-        ax = _new_axes(3.0, 2.6)
-    grid: dict[str, Any] = {
-        "gridsize": 50, "mincnt": 1, "xscale": "log", "yscale": "log",
-    }  # fmt: skip
-    bins = ax.hexbin(counts, genes, bins="log", cmap=cmap, linewidths=0.1, **grid)
-    if flagged.any():  # before the ticks, which a second hexbin resets
-        _flag_hexagons(ax, counts, genes, flagged, grid)
-    _open(ax)
-    for values, where, side in (
-        (counts, (0, 1.02, 1, 0.14), "vertical"),
-        (genes, (1.02, 0, 0.14, 1), "horizontal"),
-    ):
-        upright = side == "vertical"
-        margin = ax.inset_axes(
-            where, sharex=ax if upright else None, sharey=None if upright else ax
-        )
-        # widened, so that one cell or one value still has bins
-        edges = np.geomspace(values.min() / 1.001, values.max() * 1.001, 50).tolist()
-        margin.hist(values, edges, orientation=side, color="#aeb7bd")
-        margin.axis("off")
-    _count_ticks(ax, "x")
-    _count_ticks(ax)
-    ax.set_xlabel(x_label or _NAMES.get(across.removeprefix("log10_"), across))
-    ax.set_ylabel(y_label or _NAMES.get(up.removeprefix("log10_"), up))
-    where = (1.22, 0.3, 0.035, 0.4)
-    _bar(ax, bins, "cells per\nhexagon", where, format=lambda n, _: f"{n:,.0f}")
-    return ax
-
-
-def _flag_hexagons(
-    ax: Axes,
-    counts: np.ndarray,
-    genes: np.ndarray,
-    flagged: np.ndarray,
-    grid: Mapping[str, Any],
-) -> None:
-    """Red outlines where most cells are flagged, their key and their number."""
-    marks = ax.hexbin(
-        counts, genes, C=flagged.astype(float), reduce_C_function=np.mean,
-        linewidths=0.6, **grid,
-    )  # fmt: skip
-    most = np.asarray(marks.get_array()) > 0.5
-    marks.set_array(None)
-    marks.set_facecolor("none")
-    marks.set_edgecolor([UP if m else "none" for m in most])
-    key = Line2D(
-        [], [], marker="h", linestyle="", markersize=5, markerfacecolor="none",
-        markeredgecolor=UP, markeredgewidth=0.8,
-    )  # fmt: skip
-    ax.legend(
-        [key], ["most cells\nflagged"], loc="upper left", bbox_to_anchor=(1.22, 0.23),
-        handlelength=0.8, handletextpad=0.4, borderpad=0, borderaxespad=0,
-        fontsize=6,
-    )  # fmt: skip
-    ax.text(
-        0.98, 0.02, f"{flagged.sum():,} of {len(flagged):,}\ncells flagged",
-        transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=GREY,
-    )  # fmt: skip
+        _note(ax, "Bold red: outlier sample")
 
 
 @atomic
 @beartype
 def mito_plot(
     x: bv.qc.CellQc | Cells,
-    grouping_column: str | None = None,
+    sample_key: str | None = None,
     variable: str = "mito",
     *,
     nb_features: str | None = None,
@@ -509,7 +386,7 @@ def mito_plot(
     Args:
         x: The object, its `obs` table, or a `bixverse.qc.run_cell_qc` result with
             the share and the genes per cell among its metrics.
-        grouping_column: Table only: the sample column. An Enum sets the order.
+        sample_key: Table only: the sample column. An Enum sets the order.
         variable: The share, as `bixverse.qc.gene_set_proportions` writes it, from
             0 to 1, or a percentage. Values that never pass 1 are taken as shares.
         nb_features: The genes per cell. Defaults to `nnz`, for a CellQc
@@ -538,12 +415,12 @@ def mito_plot(
         qc, order = x, []
         genes = np.asarray(x.metrics[across], dtype=float)
     else:
-        if grouping_column is None:
-            raise ValueError("A table needs `grouping_column`")
+        if sample_key is None:
+            raise ValueError("A table needs `sample_key`")
         across = nb_features or "nnz"
-        obs = _finite(_obs(x, [grouping_column, variable, across]), variable)
+        obs = _finite(_obs(x, [sample_key, variable, across]), variable)
         genes = obs[across].cast(pl.Float64).to_numpy()
-        groups = obs[grouping_column]
+        groups = obs[sample_key]
         order = _levels(groups) if isinstance(groups.dtype, pl.Enum) else []
         hard = (
             None
@@ -639,7 +516,7 @@ def mito_plot(
         bins.set(facecolor=colours, edgecolor=colours)
     figure = axes[0].figure
     _bar(
-        axes[columns - 1], ScalarMappable(norm, cmap), "cells per\nhexagon",
+        axes[columns - 1], ScalarMappable(norm, cmap), "Cells per\nhexagon",
         (1.24, 0.3, 0.05, 0.4), format=lambda n, _: f"{n:,.0f}",
     )  # fmt: skip
     names = {variable: "Mitochondrial share"} | dict(metric_labels or {})

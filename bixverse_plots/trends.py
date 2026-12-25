@@ -1,4 +1,4 @@
-"""Flow between labellings, gene trends and gene programmes.
+"""Genes along branches and gene programmes.
 
 The numbers come from `bixverse` or are counts of its `obs` table.
 """
@@ -12,38 +12,23 @@ import bixverse as bv
 import numpy as np
 import polars as pl
 from beartype import beartype
-from matplotlib.axes import Axes
 from matplotlib.lines import Line2D
-from matplotlib.patches import PathPatch
-from matplotlib.path import Path
 from matplotlib.ticker import MaxNLocator
 
 from bixverse_plots.look import (
     GREY,
     HAIR,
     INK,
-    Cells,
     Lineages,
     _arrange,
-    _from_edge,
-    _levels,
     _listed,
-    _obs,
     _palette,
     _percent,
     _plottable,
     _subtitle,
     _width,
 )
-from bixverse_plots.panels import _facets, _new_axes, atomic
-
-
-def _titled(column: str, titles: Mapping[str, str] | None) -> str:
-    """The name the reader sees: given, or the column name in words."""
-    if titles and column in titles:
-        return titles[column]
-    words = column.replace("_", " ")
-    return words[:1].upper() + words[1:]
+from bixverse_plots.panels import _facets, atomic
 
 
 def _symbols(
@@ -83,202 +68,6 @@ def _branches(
             n: swap.get(c, c) for n, c in zip(names, _palette(len(names)), strict=True)
         }
     return _arrange(names, lineages, colours)
-
-
-@atomic
-@beartype
-def flow_plot(
-    x: Cells,
-    before: str,
-    after: str,
-    *,
-    lineages: Lineages | None = None,
-    colours: Mapping[str, str] | None = None,
-    titles: Mapping[str, str] | None = None,
-    ax: Axes | None = None,
-) -> Axes:
-    """How the cells of one labelling spread over another, as ribbons.
-
-    For instance clusters against annotated cell types. A ribbon is as thick as
-    the cells it carries and has the colour of the group it ends in. The cells of
-    each group stand in grey beside its name. The left groups are ordered so that
-    few ribbons cross. Cells with a gap in either
-    column are left out, also of the count at the top.
-
-    Args:
-        x: The object, or its `obs` table.
-        before: obs column on the left.
-        after: obs column on the right.
-        lineages: Lineage name to its cell types, which sets the order and the
-            colours of `after`.
-        colours: Colour per value of `after`, as passed to the embedding.
-        titles: Column name to the title over its side.
-        ax: Your own axes, to draw on at once. Make and save the figure inside
-            `plt.style.context("bixverse_plots.nature")`.
-
-    Returns:
-        The plot.
-
-    Raises:
-        ValueError: If a column is missing, `before` is `after`, no cell has
-            both, or `lineages` or `colours` misses a value.
-
-    Examples:
-        >>> flow_plot(sc, "leiden", "cell_type")
-    """
-    if before == after:
-        raise ValueError("`before` and `after` need two different columns")
-    obs = _obs(x, [before, after])
-    if obs.is_empty():
-        raise ValueError(f"No cells with both {before!r} and {after!r}")
-    left = _levels(obs[before])
-    blocks, shades = _arrange(_levels(obs[after]), lineages, colours)
-    right = [name for block in blocks for name in block]
-    fill = [shades[name] for name in right]
-    table = np.zeros((len(left), len(right)))
-    counts = obs.group_by(before, after).len()
-    # as `_levels` writes them: polars says "true" where Python says "True"
-    for a, b, n in counts.with_columns(pl.col(before, after).cast(pl.String)).rows():
-        table[left.index(a), right.index(b)] = n
-    # the left groups in the order of where they go, so that few ribbons cross
-    order = np.argsort(table @ np.arange(len(right)) / table.sum(axis=1), kind="stable")
-    left, table = [left[i] for i in order], table[order]
-
-    counts_left = [f"{n:,.0f}" for n in table.sum(axis=1)]
-    counts_right = [f"{n:,.0f}" for n in table.sum(axis=0)]
-    # inches beside the ribbons: the names, a column of counts and the bold title
-    pad, between = 0.09, 6 / 72
-    name_left, name_right = _width(left), _width(right)
-    wide_left, wide_right = (
-        max(
-            pad + names + between + _width(numbers) + 0.15,
-            len(_titled(column, titles)) * 0.6 * 7 / 72,
-        )
-        for names, numbers, column in (
-            (name_left, counts_left, before),
-            (name_right, counts_right, after),
-        )
-    )
-    ribbons = 1.8
-    height = max(2.6, 0.17 * max(len(left), len(right)) + 0.6)
-    if ax is None:
-        ax = _new_axes(wide_left + ribbons + wide_right, height)
-
-    total = table.sum()
-    gap = 0.015 * total
-    # more air where the lineage changes
-    lineage = [i for i, block in enumerate(blocks) for _ in block]
-    air_left = np.full(len(left) - 1, gap)
-    air_right = gap * (1 + 2 * np.diff(lineage))
-    tallest = total + max(air_left.sum(), air_right.sum())
-
-    def tops(sizes: np.ndarray, air: np.ndarray) -> np.ndarray:
-        """Where every block starts, both columns centred on each other."""
-        before_it = np.r_[0, np.cumsum(sizes[:-1] + air)]
-        return (tallest - total - air.sum()) / 2 + before_it
-
-    start = tops(table.sum(axis=1), air_left)
-    end = tops(table.sum(axis=0), air_right)
-    used_left, used_right = start.copy(), end.copy()
-    for i in range(len(left)):
-        for j in range(len(right)):
-            if not (n := table[i, j]):
-                continue
-            a, b = used_left[i], used_right[j]
-            used_left[i] += n
-            used_right[j] += n
-            points = [
-                (0, a), (0.5, a), (0.5, b), (1, b),
-                (1, b + n), (0.5, b + n), (0.5, a + n), (0, a + n), (0, a),
-            ]  # fmt: skip
-            codes = [Path.MOVETO, *[Path.CURVE4] * 3, Path.LINETO, *[Path.CURVE4] * 3]
-            ax.add_patch(
-                PathPatch(
-                    Path(points, [*codes, Path.CLOSEPOLY]),
-                    facecolor=fill[j],
-                    edgecolor="none",
-                    alpha=0.45,
-                )
-            )
-
-    # the names and counts stand outside the axes, in points from the bars, so that
-    # only the ribbons give way where there is less room than asked for
-    bar = 0.07 / ribbons
-    ax.set_xlim(-bar, 1 + bar)
-    ax.set_ylim(1.02 * tallest, -0.13 * tallest)
-    ax.axis("off")
-    # a line of 6 pt names, in cells; the margin covers what the layout takes
-    room = 7.5 / (height * 72 * 0.85) * 1.15 * tallest
-    greys = ["#999999"] * len(left)
-    # how far from its bar a column of counts ends: they line up on the right
-    out_left = pad + name_left + between
-    out_right = pad + name_right + between + _width(counts_right)
-    for names, numbers, out, sizes, starts, edge, side, shade, column in (
-        (left, counts_left, out_left, table.sum(1), start, 0.0, -1, greys, before),
-        (right, counts_right, out_right, table.sum(0), end, 1.0, 1, fill, after),
-    ):
-        for top, n, colour in zip(starts, sizes, shade, strict=True):
-            ax.fill_between(
-                [edge - bar, edge] if side < 0 else [edge, edge + bar],
-                top,
-                top + n,
-                color=colour,
-                linewidth=0,
-            )
-        middles = starts + sizes / 2
-        beside = _from_edge(ax, edge)
-        places = _apart(middles, room, -0.03 * tallest, 1.01 * tallest)
-        for name, number, middle, place in zip(
-            names, numbers, middles, places, strict=True
-        ):
-            at = side * pad * 72
-            if abs(place - middle) > 0.2 * room:  # moved off its block: lead to it
-                ax.plot(
-                    [0, at - side * 2],
-                    [middle, place],
-                    transform=beside,
-                    clip_on=False,
-                    color=HAIR,
-                    linewidth=0.5,
-                )
-            ax.text(
-                at,
-                place,
-                name,
-                transform=beside,
-                ha="left" if side > 0 else "right",
-                va="center",
-                fontsize=6,
-            )
-            ax.text(
-                side * out * 72,
-                place,
-                number,
-                transform=beside,
-                ha="right",
-                va="center",
-                fontsize=6,
-                color=GREY,
-            )
-        ax.text(
-            edge,
-            -0.06 * tallest,
-            _titled(column, titles),
-            ha="right" if side < 0 else "left",
-            va="bottom",
-            fontsize=7,
-            fontweight="bold",
-        )
-    ax.text(
-        0.5,
-        -0.06 * tallest,
-        f"{total:,.0f} cell" + ("" if total == 1 else "s"),
-        ha="center",
-        va="bottom",
-        fontsize=6,
-        color=GREY,
-    )
-    return ax
 
 
 @atomic
@@ -342,14 +131,14 @@ def gene_trend_plot(
         if trends.params["use_magic"]:
             raise ValueError("Cells cannot be drawn behind fits of imputed values")
     cells: Mapping[str, int] = {}
-    what = "Fitted expression"
+    what = "Expression"
     if isinstance(trends, pl.DataFrame):
         frame = trends
     else:
         frame = trends.trends
         cells = trends.run_info["n_cells"]  # ty: ignore[invalid-assignment]
         source = "imputed" if trends.params["use_magic"] else "normalised"
-        what = f"Fitted {source} expression"
+        what = f"{source} expression".capitalize()
     columns = ("branch", "gene", "pseudotime", "expression")
     # the names come from all rows, so that a gene of gaps only keeps its panel
     drawn = _plottable(frame, columns, columns[2:])
@@ -411,10 +200,7 @@ def gene_trend_plot(
         ax.minorticks_off()
     figure = axes[0].figure
     figure.supylabel(what, fontsize=7)
-    figure.supxlabel(
-        "Pseudotime from the start cell" if across > 1 else "Pseudotime from start",
-        fontsize=7,
-    )
+    figure.supxlabel("Pseudotime", fontsize=7)
     figure.legend(
         *axes[0].get_legend_handles_labels(),
         loc="outside upper center",
@@ -483,7 +269,7 @@ def _behind(
                 ax.set_title(branch, loc="left", fontweight="bold", pad=12)
             if not column:
                 ax.set_ylabel(titles[gene], fontstyle="italic")
-    axes[0].figure.supxlabel("Pseudotime from the start cell", fontsize=7)
+    axes[0].figure.supxlabel("Pseudotime", fontsize=7)
     return axes
 
 
@@ -587,7 +373,7 @@ def program_plot(
         else:
             ax.set_title(_title(programme, titles), pad=12)
             ax.annotate(
-                f"silhouette {silhouette[programme]:.2f}", (0.5, 1), (0, 2),
+                f"Silhouette {silhouette[programme]:.2f}", (0.5, 1), (0, 2),
                 xycoords="axes fraction", textcoords="offset points",
                 ha="center", va="bottom", fontsize=6, color=GREY,
             )  # fmt: skip

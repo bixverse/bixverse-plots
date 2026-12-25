@@ -33,11 +33,16 @@ def obs() -> pl.DataFrame:
     )
 
 
+def _scores(obs: pl.DataFrame) -> pl.DataFrame:
+    """The cells of each type, a table with one bar per type."""
+    return obs.group_by("cell_type").len().select(source="cell_type", es="len")
+
+
 @pytest.fixture
 def atoms(obs: pl.DataFrame) -> tuple[bp.Plot, bp.Plot, bp.Plot]:
     return (
         bp.pl.embedding_plot(obs, "umap", "cell_type"),
-        bp.pl.abundance_plot(obs, "cell_type"),
+        bp.pl.bar_plot(_scores(obs)),
         bp.pl.composition_plot(obs, "cell_type", "sample"),
     )
 
@@ -58,12 +63,12 @@ def _where(plot: bp.Plot) -> dict[str, tuple[float, float]]:
 
 
 def test_an_atom_is_drawn_once_and_only_when_asked(obs: pl.DataFrame) -> None:
-    atom = bp.pl.abundance_plot(obs, "nope")  # like ggplot: no error yet
+    atom = bp.pl.bar_plot(obs, term="nope")  # like ggplot: no error yet
     with pytest.raises(ValueError, match="nope"):
         _ = atom.ax
-    with pytest.raises(TypeError, match="cell_typ"):
-        bp.pl.abundance_plot(obs, cell_typ="cell_type")  # ty: ignore
-    atom = bp.pl.abundance_plot(obs, "cell_type")
+    with pytest.raises(TypeError, match="scor"):
+        bp.pl.bar_plot(obs, scor="es")  # ty: ignore
+    atom = bp.pl.bar_plot(_scores(obs))
     assert atom.ax is atom.ax
     assert isinstance(atom.figure, Figure)
     assert not plt.get_fignums()  # nothing is left open
@@ -71,8 +76,8 @@ def test_an_atom_is_drawn_once_and_only_when_asked(obs: pl.DataFrame) -> None:
 
 def test_atoms_draw_on_your_own_axes(obs: pl.DataFrame) -> None:
     _, axes = plt.subplots(1, 2)
-    atom = bp.pl.abundance_plot(obs, "cell_type", ax=axes[1])
-    assert axes[1].get_xlabel() == "Cells (log scale)"  # at once
+    atom = bp.pl.bar_plot(_scores(obs), ax=axes[1])
+    assert axes[1].get_xlabel() == "Score"  # at once
     assert atom.ax is axes[1]
     assert not axes[0].has_data()
 
@@ -148,7 +153,7 @@ def test_edits_travel_with_the_atom(atoms) -> None:
     changed = b.edit(lambda ax: ax.set_xlabel("n"))
     assert changed.ax.get_xlabel() == "n"
     assert (changed | c).ax[0].get_xlabel() == "n"
-    assert b.ax.get_xlabel() == "Cells (log scale)"
+    assert b.ax.get_xlabel() == "Score"
 
 
 def test_saved_in_our_style_whatever_the_settings(atoms, tmp_path) -> None:
@@ -231,7 +236,7 @@ def test_the_images_in_an_svg_are_packed_without_loss(obs, tmp_path) -> None:
 
 def test_an_svg_has_coordinates_to_a_thousandth_of_a_point(atoms, tmp_path) -> None:
     text = "P = 0.123456 of 0.1234567"  # what is written stays as it is
-    atoms[1].edit(lambda ax: ax.set_xlabel(text)).save(tmp_path / "a.svg")
+    atoms[2].edit(lambda ax: ax.set_xlabel(text)).save(tmp_path / "a.svg")
     svg = (tmp_path / "a.svg").read_text()
     assert text in svg
     places = re.findall(r' (?:d|x|y)="([^"]+)"', svg)
@@ -278,8 +283,8 @@ def test_the_heatmap_fits_in_a_panel(atoms) -> None:
     heatmap = _heatmap()
     at = _where(heatmap.title("Genes") | atoms[1])
     alone = _where(heatmap)
-    assert {"gene0", "ctrl (n = 3)", "Genes", "b"} <= set(at)
-    assert at["Genes"][1] > at["ctrl (n = 3)"][1]
+    assert {"gene0", "T cell (30)", "Genes", "b"} <= set(at)
+    assert at["Genes"][1] > at["T cell (30)"][1]
     assert at["gene0"][0] < at["b"][0]
     assert "gene0" in alone
 
@@ -441,13 +446,13 @@ def test_sizes_by_name_and_width_alone(atoms) -> None:
 def _heatmap() -> bp.Plot:
     rng = np.random.default_rng(0)
     genes = [f"gene{i}" for i in range(6)]
-    samples = pl.DataFrame(
-        {"condition": ["ctrl", "stim"] * 3, **{g: rng.normal(size=6) for g in genes}}
+    cells = pl.DataFrame(
+        {
+            "cell_type": ["T cell", "B cell"] * 30,
+            **{g: rng.normal(size=60) for g in genes},
+        }
     )
-    results = pl.DataFrame(
-        {"feature_id": genes, "log_fc": [2.0, -2] * 3, "fdr": [1e-3] * 6}
-    )
-    return bp.pl.deg_heatmap_plot(samples, results, "condition")
+    return bp.pl.heatmap_plot(cells, genes, "cell_type", max_cells_per_group=None)
 
 
 def _counted(plot: bp.Plot) -> tuple[bp.Plot, list[int]]:
@@ -555,7 +560,7 @@ def test_heatmaps_line_up_with_their_neighbours(atoms) -> None:
 def test_a_heatmap_ends_where_a_slightly_shorter_plot_in_its_column_does(atoms) -> None:
     keyed = atoms[1].edit(
         lambda ax: ax.annotate(
-            "k", (1, 0.5), (100, 0), xycoords="axes fraction",
+            "k", (1, 0.5), (60, 0), xycoords="axes fraction",
             textcoords="offset points",
         )
     )  # fmt: skip
@@ -572,9 +577,9 @@ def test_a_heatmap_that_shrinks_stays_in_one_piece(atoms) -> None:
     parts = np.array([_box(ax) for ax in board.figure.axes])
     tiles = np.array([_box(ax) for ax in np.ravel(board.get_main_ax())])
     assert _box(beside)[[1, 3]] == pytest.approx(tiles[0][[1, 3]], abs=1)
-    # the names, the tree and the bars are still exactly as tall as the tiles
+    # the names and the bar are still exactly as tall as the tiles
     same = np.isclose(parts[:, [1, 3]], tiles[0][[1, 3]], atol=0.5).all(axis=1)
-    assert same.sum() >= 5
+    assert same.sum() >= 4  # two boards of tiles, names, bar
     # and the grey strip is still just above the tiles
     gap = (parts[:, 1] - tiles[0][3]) / board.figure.dpi
     assert ((gap > 0) & (gap < 0.05)).any()
@@ -730,7 +735,9 @@ def test_a_heatmap_keeps_the_width_its_headers_were_made_for(sc) -> None:
         return tiles[-1].x1 - tiles[0].x0
 
     alone = across(bp.panel(heat), 0)
-    assert across(bp.pl.abundance_plot(long, "type") / heat, 1) > 0.9 * alone
+    assert across(
+        bp.pl.bar_plot(_scores(long.rename({"type": "cell_type"}))) / heat, 1
+    ) > (0.9 * alone)
 
 
 def test_a_shared_legend_lists_a_numbered_type_once() -> None:
@@ -800,6 +807,6 @@ def test_the_title_of_a_colour_bar_is_inside_the_figure(width: float) -> None:
         }
     )
     figure = bp.pl.mito_plot(cells, "sample").size(width, 2).figure
-    (title,) = [t for t in figure.findobj(Text) if t.get_text().startswith("cells per")]
+    (title,) = [t for t in figure.findobj(Text) if t.get_text().startswith("Cells per")]
     figure.canvas.draw()
     assert title.get_window_extent().x1 <= figure.bbox.x1

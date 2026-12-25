@@ -6,7 +6,7 @@ most of its genes, and a sum of 70 does not. SEACells makes them.
 <div class="thumbs" markdown>
 
 - [![](../img/thumb/metacell_embedding_plot.svg) Metacells on the map](#metacell_embedding_plot)
-- [![](../img/thumb/box_plot.svg) Metacell quality](#quality)
+- [![](../img/thumb/violin_box_plot.svg) Metacell quality](#quality)
 
 </div>
 
@@ -129,7 +129,7 @@ quality = mc.obs().filter(
 
 
 def box(column, name, log=False):
-    return bp.pl.box_plot(
+    return bp.pl.violin_box_plot(
         quality,
         "mc_top_label",
         column,
@@ -162,12 +162,3 @@ same data, not as a cutoff.
 ## Genes in metacells
 
 Every plot of the [Expression](expression.md) page takes metacells in place of cells.
-Compare this with the same two genes in [single cells](expression.md#feature_scatter_plot).
-
-```python
-bp.pl.feature_scatter_plot(mc, "NKG7", "GNLY")
-```
-
-![NKG7 against GNLY, one dot per metacell](../img/metacell_genes.png){ width="450" height="380" }
-
-Both genes are found in 221 of the 330 metacells, but in only 2,743 of the 24,673 cells.

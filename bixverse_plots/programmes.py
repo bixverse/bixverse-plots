@@ -160,7 +160,7 @@ def program_similarity_plot(
     def build(wider: float = 0, taller: float = 0):
         board = ma.Heatmap(
             shared[np.ix_(order, order)], cmap=f"{cmap}_r", vmin=0, vmax=1,
-            label=f"Jaccard of the\ntop {n_genes} genes", cbar_kws=_key([0, 0.5, 1]),
+            label=f"Jaccard, top\n{n_genes} genes", cbar_kws=_key([0, 0.5, 1]),
             rasterized=True, width=max(side + wider, 0.6),
             height=max(side + taller, 0.6),
         )  # fmt: skip
@@ -300,7 +300,7 @@ def program_heatmap_plot(
     def build(wider: float = 0, taller: float = 0):
         board = ma.Heatmap(
             share, cmap=f"{cmap}_r", vmin=0, vmax=1,
-            label="weight, highest\nof the gene = 1", cbar_kws=_key([0, 0.5, 1]),
+            label="Weight\n(gene max = 1)", cbar_kws=_key([0, 0.5, 1]),
             rasterized=True, linewidth=0.3, linecolor="white",
             width=max(wide + wider, 0.6),
             height=max(0.16 * len(programmes) + taller, 0.3),

@@ -11,11 +11,10 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Rectangle
 from matplotlib.text import Text
 
-from bixverse_plots import lineage_colours
-from bixverse_plots.look import DOWN, HAIR, UP
+from bixverse_plots.look import DOWN, UP
 from bixverse_plots.pl import (
-    abundance_plot,
     composition_plot,
+    milo_forest_plot,
     milo_nhood_plot,
     milo_violin_plot,
 )
@@ -40,28 +39,6 @@ def _rail(ax: Axes) -> list[str]:
 def _names(ax: Axes) -> list[str]:
     ticks = zip(ax.get_yticks(), ax.get_yticklabels(), strict=True)
     return [t.get_text() for _, t in sorted(ticks, key=lambda k: float(k[0]))]
-
-
-def test_abundance_ranks_by_lineage_with_the_counts(sc) -> None:
-    ax = abundance_plot(sc, "cell_type", lineages=LINEAGES).ax
-    counts = dict(sc.obs()["cell_type"].value_counts().iter_rows())
-    assert _names(ax) == ["T", "B", "Mono"]
-    # the counts stand in a column of their own, on the rows
-    column = {t.get_position()[1]: t.get_text() for t in ax.texts}
-    assert [column[y] for y in sorted(ax.get_yticks())] == [
-        f"{counts[t]:,}" for t in ("T", "B", "Mono")
-    ]
-    assert "Cells" in column.values()
-    colours = lineage_colours(LINEAGES)
-    assert _rail(ax) == [colours[t] for t in ("T", "B", "Mono")]
-    tips = [line.get_xdata()[-1] for line in ax.lines if len(line.get_xdata()) == 1]
-    assert sorted(tips) == sorted(counts.values())
-    # a length on a log axis is no amount, so the line to a dot has no colour
-    assert {line.get_color() for line in ax.lines if len(line.get_xdata()) == 2} == {
-        HAIR
-    }
-    with pytest.raises(ValueError, match="In no lineage"):
-        abundance_plot(sc, "cell_type", lineages={"a": ["T"]}).ax
 
 
 def test_milo_colours_only_what_is_significant(sc, milo) -> None:
@@ -119,16 +96,16 @@ def test_composition_puts_the_bars_of_a_donor_side_by_side() -> None:
         obs,
         "cell_type",
         "sample",
-        condition="condition",
-        id="donor",
+        group_key="condition",
+        donor_key="donor",
         lineages=LINEAGES,
     ).ax
     assert [t.get_text() for t in ax.get_xticklabels()] == ["d1", "d2"]
     xs = sorted({round(p.get_x() + p.get_width() / 2, 3) for p in ax.patches})
     assert xs[1] - xs[0] < xs[2] - xs[1]
     assert _strings(ax).count("ctrl\n4") == 2
-    with pytest.raises(ValueError, match="condition"):
-        composition_plot(obs, "cell_type", "sample", id="donor").ax
+    with pytest.raises(ValueError, match="group_key"):
+        composition_plot(obs, "cell_type", "sample", donor_key="donor").ax
 
 
 PALETTE = ["#579cb5", "#776da4"]
@@ -202,7 +179,7 @@ def _segments(ax: Axes) -> dict[tuple[float, str], float]:
 def test_composition_is_percent_per_sample_grouped_by_condition(
     obs: pl.DataFrame,
 ) -> None:
-    ax = composition_plot(obs, "cell_type", "sample", condition="condition").ax
+    ax = composition_plot(obs, "cell_type", "sample", group_key="condition").ax
     heights = _segments(ax)
     xs = sorted({x for x, _ in heights})
     samples = [t.get_text() for t in ax.get_xticklabels()]
@@ -223,7 +200,7 @@ def test_composition_without_condition_and_bad_input(obs: pl.DataFrame) -> None:
         composition_plot(obs, "nope", "sample").ax
     mixed = obs.with_columns(sample=pl.lit("s1"))
     with pytest.raises(ValueError, match="more than one"):
-        composition_plot(mixed, "cell_type", "sample", condition="condition").ax
+        composition_plot(mixed, "cell_type", "sample", group_key="condition").ax
 
 
 def _cohort(samples: int, types: int = 3, name: str = "S{}") -> pl.DataFrame:
@@ -267,7 +244,7 @@ def test_composition_orders_numbers_as_numbers() -> None:
     ax = composition_plot(obs, "cell_type", "sample").ax
     assert [t.get_text() for t in ax.get_xticklabels()] == ["s1", "s2", "s10"]
     ax = composition_plot(
-        obs, "cell_type", "sample", condition="condition", id="donor"
+        obs, "cell_type", "sample", group_key="condition", donor_key="donor"
     ).ax
     assert [t.get_text() for t in ax.get_xticklabels()] == ["101", "107", "1015"]
     assert not ax.spines["bottom"].get_visible()  # no line past the bars
@@ -275,7 +252,7 @@ def test_composition_orders_numbers_as_numbers() -> None:
 
 @pytest.mark.parametrize(
     "grouping",
-    [{}, {"condition": "condition"}, {"condition": "condition", "id": "donor"}],
+    [{}, {"group_key": "condition"}, {"group_key": "condition", "donor_key": "donor"}],
 )
 def test_composition_of_thirty_samples_fits_a_page(grouping) -> None:
     plot = composition_plot(_cohort(30), "cell_type", "sample", **grouping)
@@ -289,19 +266,10 @@ def test_composition_keeps_many_long_names_on_the_page() -> None:
     obs = _cohort(30, 24, "Patient_{}_biopsy_replicate").with_columns(
         cell_type=pl.col("cell_type") + " activated memory subset"
     )
-    ax = composition_plot(obs, "cell_type", "sample", condition="condition").ax
+    ax = composition_plot(obs, "cell_type", "sample", group_key="condition").ax
     _inside(ax)
     _nothing_touches(ax)
     assert ax.get_window_extent().height > 1.2 * _figure(ax).dpi
-
-
-def test_abundance_has_ticks_over_a_narrow_range() -> None:
-    obs = pl.DataFrame({"cell_type": ["T"] * 45 + ["B"] * 25})
-    ax = abundance_plot(obs, "cell_type").ax
-    _figure(ax).canvas.draw()
-    low, high = ax.get_xlim()
-    assert len([t for t in ax.get_xticks() if low <= t <= high]) >= 4
-    _nothing_touches(ax)
 
 
 def test_milo_medians_lie_over_the_dots(milo) -> None:
@@ -316,7 +284,7 @@ def test_milo_medians_lie_over_the_dots(milo) -> None:
 def test_milo_keys_the_dot_sizes(sc, milo) -> None:
     ax = milo_nhood_plot(sc, milo, embedding="pca").ax
     key = ax.get_legend()
-    assert key.get_title().get_text() == "cells"
+    assert key.get_title().get_text() == "Cells"
     cells = [int(t.get_text().replace(",", "")) for t in key.get_texts()]
     drawn = ax.collections[-1]
     size = {n: s for n, s in zip(cells, key.legend_handles, strict=True)}
@@ -342,7 +310,7 @@ def test_milo_keys_sit_close_to_the_cells(sc, milo) -> None:
 
 def test_milo_violin_says_only_the_cutoff(milo) -> None:
     texts = [t.get_text() for t in milo_violin_plot(milo).ax.texts]
-    assert "coloured: spatial FDR \u2264 0.1" in texts
+    assert "Coloured: spatial FDR \u2264 0.1" in texts
 
 
 def test_significant_means_the_same_in_both_milo_plots(sc, milo) -> None:
@@ -369,7 +337,7 @@ def test_composition_keeps_long_donor_and_condition_names_apart(changes) -> None
     obs = _cohort(6).with_columns(**changes)
     for pair in (None, "donor"):
         ax = composition_plot(
-            obs, "cell_type", "sample", condition="condition", id=pair
+            obs, "cell_type", "sample", group_key="condition", donor_key=pair
         ).ax
         _inside(ax)
         _nothing_touches(ax)
@@ -377,7 +345,7 @@ def test_composition_keeps_long_donor_and_condition_names_apart(changes) -> None
 
 def test_composition_counts_stay_apart_at_column_width() -> None:
     plot = composition_plot(
-        _cohort(16), "cell_type", "sample", condition="condition", id="donor"
+        _cohort(16), "cell_type", "sample", group_key="condition", donor_key="donor"
     ).size(3.5, 2.5)
     _inside(plot.ax)
     _nothing_touches(plot.ax)
@@ -389,38 +357,27 @@ def test_composition_refuses_two_samples_in_one_place() -> None:
     ).with_columns(cell_type=pl.lit("T"))
     with pytest.raises(ValueError, match="one sample"):
         composition_plot(
-            obs, "cell_type", "sample", condition="condition", id="donor"
+            obs, "cell_type", "sample", group_key="condition", donor_key="donor"
         ).ax
 
 
-@pytest.mark.parametrize("plot", [abundance_plot, composition_plot])
-def test_no_cells_says_so(plot) -> None:
-    empty = _cohort(4).clear()
-    args = ["cell_type"] + (["sample"] if plot is composition_plot else [])
+def test_no_cells_says_so() -> None:
     with pytest.raises(ValueError, match="No cells"):
-        plot(empty, *args).ax
+        composition_plot(_cohort(4).clear(), "cell_type", "sample").ax
 
 
-def test_abundance_never_marks_a_part_of_a_cell() -> None:
-    obs = pl.DataFrame({"cell_type": ["T"] * 4 + ["B"]})
-    ax = abundance_plot(obs, "cell_type").ax
-    _figure(ax).canvas.draw()
-    assert not [t for t in ax.get_xticklabels() if t.get_text().startswith("0")]
-    assert ax.get_xlim()[0] < 1  # the single cell still has a stem
+@pytest.mark.parametrize("plot", [milo_violin_plot, milo_forest_plot])
+def test_long_cell_type_names_stay_on_the_page(plot, milo) -> None:
+    cells = pl.format("A very long name of a cell type, number {}", pl.col("Nhood") % 3)
+    info = milo.nhoods_info.with_columns(majority_celltype=cells)
+    ax = plot(dataclasses.replace(milo, nhoods_info=info)).ax
+    _inside(ax)
+    _nothing_touches(ax)
 
 
-@pytest.mark.parametrize("name", ["abundance", "violin"])
-def test_long_cell_type_names_stay_on_the_page(name, milo) -> None:
-    cells = pl.format("A very long name of a cell type, number {}", pl.col("x") % 3)
-    if name == "abundance":
-        obs = pl.DataFrame({"x": range(300)}).select(cell_type=cells)
-        plot = abundance_plot(obs, "cell_type")
-    else:
-        info = milo.nhoods_info.with_columns(x=pl.col("Nhood"))
-        info = info.with_columns(majority_celltype=cells)
-        plot = milo_violin_plot(dataclasses.replace(milo, nhoods_info=info))
-    _inside(plot.ax)
-    _nothing_touches(plot.ax)
+def test_composition_reads_the_obs_of_a_bixverse_object(sc) -> None:
+    ax = composition_plot(sc, "cell_type", "sample").ax
+    assert "ctrl1" in [t.get_text() for t in ax.get_xticklabels()]
 
 
 def test_milo_note_fits_a_column(milo) -> None:
@@ -464,7 +421,7 @@ def test_milo_with_no_fold_change_at_all_says_so(milo) -> None:
 
 @pytest.mark.parametrize(
     "grouping",
-    [{}, {"condition": "condition"}, {"condition": "condition", "id": "donor"}],
+    [{}, {"group_key": "condition"}, {"group_key": "condition", "donor_key": "donor"}],
 )
 def test_composition_has_no_empty_band_before_the_legend(grouping) -> None:
     ax = composition_plot(_cohort(16), "cell_type", "sample", **grouping).ax
@@ -503,7 +460,7 @@ def test_composition_legend_sets_the_lineages_apart(obs: pl.DataFrame) -> None:
 @pytest.mark.parametrize("pair", [None, "donor"])
 def test_composition_says_what_the_numbers_are(pair) -> None:
     ax = composition_plot(
-        _cohort(6), "cell_type", "sample", condition="condition", id=pair
+        _cohort(6), "cell_type", "sample", group_key="condition", donor_key=pair
     ).ax
     head = _texts(ax)["Cells"]  # set as over every column of counts
     assert (head.get_fontsize(), head.get_fontweight()) == (5.5, "bold")
@@ -519,21 +476,12 @@ def test_composition_keeps_a_long_legend_on_the_page() -> None:
     _nothing_touches(ax)
 
 
-def test_abundance_counts_millions_in_millions() -> None:
-    obs = pl.DataFrame({"cell_type": ["T"] * 1_500_000 + ["B"] * 3})
-    ax = abundance_plot(obs, "cell_type").ax
-    _figure(ax).canvas.draw()
-    ticks = [t.get_text() for t in ax.get_xticklabels()]
-    assert "1M" in ticks
-    assert "1000k" not in ticks
-
-
 @pytest.mark.parametrize("samples", [2, 4, 8])
 def test_composition_never_breaks_a_condition_name(samples: int) -> None:
     obs = _cohort(samples).with_columns(
         condition=pl.col("condition").replace({"ctrl": "control", "stim": "stimulated"})
     )
-    ax = composition_plot(obs, "cell_type", "sample", condition="condition").ax
+    ax = composition_plot(obs, "cell_type", "sample", group_key="condition").ax
     assert {"control", "stimulated"} <= set(_texts(ax))
     _nothing_touches(ax)
     _inside(ax)
@@ -551,10 +499,10 @@ def test_composition_lays_short_names_flat(types: int) -> None:
 def test_milo_violin_names_the_group_higher_on_each_side(milo) -> None:
     ax = milo_violin_plot(milo, groups=("ctrl", "stim")).ax
     ax.figure.canvas.draw()
-    sides = [t for t in ax.texts if "higher in" in t.get_text()]
+    sides = [t for t in ax.texts if "Higher in" in t.get_text()]
     left, right = sorted(sides, key=lambda t: t.get_window_extent().x0)
     assert "ctrl" in left.get_text() and "stim" in right.get_text()
-    assert not any("higher in" in s for s in _strings(milo_violin_plot(milo).ax))
+    assert not any("Higher in" in s for s in _strings(milo_violin_plot(milo).ax))
 
 
 @pytest.mark.parametrize("groups", [("ctrl", "stim"), ("a" * 20, "b" * 20)])
@@ -565,7 +513,7 @@ def test_milo_nhood_names_the_ends_of_the_colour_bar(sc, milo, groups) -> None:
     figure.canvas.draw()
     (bar,) = ax.child_axes
     words = {t.get_text(): t for t in bar.texts}
-    low, high = (words[f"higher in {g}"].get_window_extent() for g in groups)
+    low, high = (words[f"Higher in {g}"].get_window_extent() for g in groups)
     ends = bar.get_window_extent()
     assert low.y1 <= ends.y0 and high.y0 >= ends.y1
     key = ax.get_legend()
@@ -576,75 +524,19 @@ def test_milo_nhood_names_the_ends_of_the_colour_bar(sc, milo, groups) -> None:
     _nothing_touches(ax)
 
 
-def _dots(ax: Axes) -> list[list[float]]:
-    """The counts drawn as dots, row by row from the top."""
-    rows = [np.asarray(c.get_offsets()) for c in ax.collections]
-    return [
-        sorted(r[:, 0].tolist()) for r in sorted(rows, key=lambda r: r[:, 1].mean())
-    ]
-
-
-def test_abundance_shows_the_cells_of_every_sample() -> None:
-    of = {"s1": (4, 10), "s2": (6, 20), "s3": (20, 90)}
-    obs = pl.DataFrame(
-        {
-            "sample": [s for s, n in of.items() for _ in range(sum(n))],
-            "cell_type": [t for n in of.values() for t in ["B"] * n[0] + ["T"] * n[1]],
-        }
-    )
-    ax = abundance_plot(obs, "cell_type", sample="sample").ax
-    assert _dots(ax) == [[4, 6, 20], [10, 20, 90]]
-    ticks = [
-        line.get_xdata()[0] for line in ax.lines if len(set(line.get_xdata())) == 1
-    ]
-    assert sorted(ticks) == [6, 20]  # the medians, and no stems
-    assert {"30", "120"} <= set(_strings(ax))  # the totals stay
-    assert ax.get_xlabel() == "Cells per sample (log scale)"
-    assert ax.get_xlim()[0] == 2  # half the smallest count
-    assert "0" not in [t.get_text() for t in ax.get_xticklabels()]
-    _nothing_touches(ax)
-
-
-def test_abundance_counts_a_sample_without_the_type_as_zero() -> None:
-    obs = pl.DataFrame(
-        {
-            "sample": ["s1"] * 9 + ["s2"] * 8 + ["s3"] * 8,
-            "cell_type": ["B"] * 4 + ["T"] * 5 + ["T"] * 16,
-        }
-    )
-    ax = abundance_plot(obs, "cell_type", sample="sample").ax
-    _figure(ax).canvas.draw()
-    zero, b = sorted(set(_dots(ax)[0]))
-    assert b == 4 and 0 < zero < 2 and len(_dots(ax)[0]) == 3
-    at = dict(zip(ax.get_xticks(), ax.get_xticklabels(), strict=True))
-    assert at[zero].get_text() == "0"
-    (hair,) = [
-        line for line in ax.lines
-        if line.is_dashed() and len(set(line.get_xdata())) == 1
-    ]  # fmt: skip
-    assert zero < hair.get_xdata()[0] < 4
-    # the median of 0, 0 and 4 is 0
-    ticks = [
-        line.get_xdata()[0] for line in ax.lines
-        if not line.is_dashed() and len(set(line.get_xdata())) == 1
-    ]  # fmt: skip
-    assert zero in ticks
-    _nothing_touches(ax)
-
-
 def test_composition_takes_the_donor_as_sample_and_id(obs) -> None:
     with pytest.raises(ValueError, match="more than one"):
         composition_plot(
             obs.with_columns(donor=pl.lit("d1")),
             "cell_type",
             "donor",
-            condition="condition",
-            id="donor",
+            group_key="condition",
+            donor_key="donor",
         ).ax
     # one sample per donor, so the donor is both
     frame = obs.with_columns(donor=pl.col("sample"))
     ax = composition_plot(
-        frame, "cell_type", "donor", condition="condition", id="donor"
+        frame, "cell_type", "donor", group_key="condition", donor_key="donor"
     ).ax
     assert [t.get_text() for t in ax.get_xticklabels()] == ["s1", "s2", "s3"]
 
@@ -652,7 +544,7 @@ def test_composition_takes_the_donor_as_sample_and_id(obs) -> None:
 def test_composition_line_under_the_condition_clears_large_counts() -> None:
     cells = _cohort(30, name="Patient_{}")
     obs = pl.concat([cells] * 1001)
-    plot = composition_plot(obs, "cell_type", "sample", condition="condition")
+    plot = composition_plot(obs, "cell_type", "sample", group_key="condition")
     ax = plot.size(3.5, 2).ax
     figure = _figure(ax)
     figure.canvas.draw()
@@ -660,3 +552,52 @@ def test_composition_line_under_the_condition_clears_large_counts() -> None:
     assert counts and all(len(t.get_text()) >= 6 for t in counts)
     line = min(ax.transData.transform((0, x.get_ydata()[0]))[1] for x in ax.lines)
     assert max(t.get_window_extent().y1 for t in counts) < line
+
+
+def test_milo_forest_is_one_median_for_every_row(milo) -> None:
+    ax = milo_forest_plot(milo, lineages=LINEAGES).ax
+    violin = milo_violin_plot(milo, lineages=LINEAGES).ax
+    assert _names(ax) == _names(violin) and _rail(ax) == _rail(violin)
+    counts = [(t.get_text(), t.get_position()) for t in ax.texts if t.get_position()[0]]
+    assert counts == [
+        (t.get_text(), t.get_position()) for t in violin.texts if t.get_position()[0]
+    ]
+    dots = np.concatenate([np.asarray(c.get_offsets()) for c in ax.collections])
+    spans = [
+        line.get_ydata()[0] for line in ax.lines if len(set(line.get_ydata())) == 1
+    ]
+    for name, y in zip(_names(ax), sorted(ax.get_yticks()), strict=True):
+        of_type = milo.nhoods_info.filter(pl.col("majority_celltype") == name)
+        middle = np.median(of_type["logFC"].to_numpy())
+        assert dots[dots[:, 1] == y, 0] == pytest.approx([middle])
+    # no spread is drawn, and small medians are not blown up: at least two-fold shows
+    assert not any(y in spans for y in ax.get_yticks())
+    assert ax.get_xlim()[1] >= 1
+    assert [line for line in ax.lines if set(line.get_xdata()) == {0}]  # no change
+    left, right = ax.get_xlim()
+    assert left == -right  # "higher in" is said under each half
+    assert ax.get_xlabel() == r"log$_2$ fold change"
+    said = " ".join(t.get_text() for t in ax.texts)
+    assert "Median of neighbourhoods" in said
+    assert "spatial FDR \u2264 0.1" in said  # what Down and Up count
+    assert "confidence" not in said.lower()
+    _nothing_touches(ax)
+    _inside(ax)
+
+
+def test_milo_forest_checks_and_names_the_sides_as_the_violin_does(milo) -> None:
+    ax = milo_forest_plot(milo, groups=("ctrl", "stim")).size(3.5, 2.5).ax
+    assert sum("Higher in" in t.get_text() for t in ax.texts) == 2
+    _nothing_touches(ax)
+    _inside(ax)
+    info = milo.nhoods_info.with_columns(logFC=pl.lit(float("nan")))
+    with pytest.raises(ValueError, match="finite"):
+        milo_forest_plot(dataclasses.replace(milo, nhoods_info=info)).ax
+    info = milo.nhoods_info.drop("majority_celltype")
+    with pytest.raises(ValueError, match="add_nhoods_info"):
+        milo_forest_plot(dataclasses.replace(milo, nhoods_info=info)).ax
+    flat = milo.nhoods_info.with_columns(logFC=pl.lit(0.0))
+    low, high = milo_forest_plot(
+        dataclasses.replace(milo, nhoods_info=flat)
+    ).ax.get_xlim()
+    assert low < 0 < high

@@ -1,4 +1,4 @@
-"""The ATAC plots: fragment lengths, TSS profile, LSI depth and peak to gene links.
+"""The ATAC plots: fragment lengths, TSS profile and peak to gene links.
 
 The numbers come from `bixverse.atac`.
 """
@@ -12,7 +12,7 @@ import polars as pl
 from beartype import beartype
 from matplotlib.axes import Axes
 from matplotlib.text import Annotation
-from matplotlib.ticker import FuncFormatter, MaxNLocator
+from matplotlib.ticker import FuncFormatter
 
 from bixverse_plots.labels import _boxed_labels
 from bixverse_plots.look import (
@@ -226,7 +226,7 @@ def fragment_length_plot(
         ax.set_ylim(0, top * 1.3)
     edges = (0, *_NUCLEOSOMES)
     for name, left, right in zip(
-        ("free", "mono", "di"), edges, edges[1:], strict=False
+        ("Free", "Mono", "Di"), edges, edges[1:], strict=False
     ):
         if (middle := (left + right) / 2) < longest:
             if len(names) == 1:
@@ -301,26 +301,24 @@ def tss_profile_plot(
         ax.set_xticks(ticks, labels)
 
     floor = 1.0 if scored else 0.0  # enrichment counts from the background
-    xlabel = "Distance from TSS"
     ylabel = "TSS enrichment" if scored else "Insertions"
     if ax is None and len(names) > _OVERLAID:
         if scored:
-            notes = [f"peak {n}" for n in notes]
+            notes = [f"Peak {n}" for n in notes]
         axes = _multiples(names, curves, fill, notes, mark, floor)
         for one in axes:
             one.set_xticks([-half, 0, half], [f"\N{MINUS SIGN}{half / 1000:g} kb",
                            "TSS", f"+{half / 1000:g} kb"])  # fmt: skip
         axes[0].set_ylim(0)
-        axes[0].figure.supxlabel(xlabel, fontsize=7)
         axes[0].figure.supylabel(ylabel, fontsize=7)
         return axes
-    heading = "peak enrichment" if scored else None
+    heading = "Peak enrichment" if scored else None
     ax = _overlay(ax, names, curves, fill, notes, heading, floor)
     mark(ax)
     ax.set_ylim(0)
     if scored and len(names) == 1:
         ax.annotate(
-            "background", (1, 1), xycoords=("axes fraction", "data"), xytext=(3, 0),
+            "Background", (1, 1), xycoords=("axes fraction", "data"), xytext=(3, 0),
             textcoords="offset points", va="center", fontsize=5.5, color=GREY,
         )  # fmt: skip
     if scored and len(names) == 1 and len(curves[0][1]):
@@ -328,7 +326,7 @@ def tss_profile_plot(
         peak = int(np.argmax(y))
         ax.plot(offset[peak], y[peak], "o", color=INK, markersize=2.5, zorder=4)
         ax.annotate(
-            f"peak {y[peak]:.1f}",
+            f"Peak {y[peak]:.1f}",
             (offset[peak], y[peak]),
             xytext=(7, 0),
             textcoords="offset points",
@@ -336,118 +334,7 @@ def tss_profile_plot(
             fontsize=6,
             color=INK,
         )
-    ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    return ax
-
-
-@atomic
-@beartype
-def lsi_depth_plot(
-    x: pl.DataFrame, *, threshold: float = 0.75, ax: Axes | None = None
-) -> Axes:
-    """Correlation of every LSI component with the sequencing depth.
-
-    A component that tracks depth carries depth, not biology. Components beyond
-    the cutoff are red; those left out of the embedding are hollow.
-
-    Args:
-        x: `bixverse.atac.get_lsi_depth_cor` result.
-        threshold: Dashed lines at plus and minus this correlation.
-        ax: Your own axes, to draw on at once. Make and save the figure inside
-            `plt.style.context("bixverse_plots.nature")`.
-
-    Returns:
-        The plot.
-
-    Raises:
-        ValueError: If `component` or `depth_cor` is missing.
-
-    Examples:
-        >>> lsi_depth_plot(bv.atac.get_lsi_depth_cor(sc))
-    """
-    frame = _plottable(x, ("component", "depth_cor"), ("component", "depth_cor"))
-    comp = frame["component"].to_numpy()
-    cor = frame["depth_cor"].to_numpy()
-    out = (
-        frame["dropped"].to_numpy()
-        if "dropped" in frame.columns
-        else np.zeros(len(comp), dtype=bool)
-    )
-    if ax is None:
-        ax = _new_axes(min(7.2, max(3.3, 1.0 + 0.07 * len(comp))), 2.2)
-    colour = np.where(np.abs(cor) >= threshold, UP, GREY)
-    ax.axhline(0, color=INK, linewidth=0.5, zorder=1)
-    ax.vlines(comp, 0, cor, colors=colour.tolist(), linewidth=0.8, zorder=2)
-    for hollow in (False, True):
-        here = out == hollow
-        ax.scatter(
-            comp[here], cor[here], s=14, linewidths=0.9, zorder=3,
-            facecolors="white" if hollow else colour[here].tolist(),
-            edgecolors=colour[here].tolist(),
-        )  # fmt: skip
-    for at, text in ((threshold, f"cutoff {threshold:g}"), (-threshold, None)):
-        ax.axhline(at, color=GREY, linewidth=0.5, linestyle=(0, (3, 2)), zorder=0)
-        ax.annotate(
-            text or f"\N{MINUS SIGN}{threshold:g}",
-            (1, at),
-            xycoords=("axes fraction", "data"),
-            xytext=(3, 0),
-            textcoords="offset points",
-            va="center",
-            fontsize=5.5,
-            color=GREY,
-        )
-    if len(comp):
-        i = int(np.argmax(np.abs(cor)))
-        if abs(cor[i]) >= threshold or out[i]:
-            right = comp[i] < 0.7 * comp.max()
-            r = f"{cor[i]:.2f}".replace("-", "\N{MINUS SIGN}")
-            # clear of the next stems that reach as high
-            step, last = 1 if right else -1, i
-            while (
-                0 <= last + step < len(cor)
-                and cor[last + step] * cor[i] > 0.5 * cor[i] ** 2
-            ):
-                last += step
-            ax.annotate(
-                f"component {comp[i]}\nr = {r}",
-                # two lines of text have to stay inside the axes at r = 1
-                (comp[last], float(np.clip(cor[i], -0.9, 0.9))),
-                xytext=(6 if right else -6, 0),
-                textcoords="offset points",
-                ha="left" if right else "right",
-                va="center",
-                fontsize=6,
-                color=INK,
-                bbox={"fc": "white", "ec": "none", "pad": 0.5},  # off the cutoff
-            )
-    if out.any():
-        keys = [
-            ax.scatter(
-                [], [], s=14, linewidths=0.9, facecolors=face, edgecolors=GREY,
-                label=label,
-            )
-            for label, face in (("in the embedding", GREY), ("left out", "white"))
-        ]  # fmt: skip
-        ax.legend(
-            handles=keys,
-            loc="lower left",
-            bbox_to_anchor=(0, 1),
-            ncols=2,
-            handletextpad=0.2,
-            borderaxespad=0.2,
-        )
-    ax.set_ylim(-1.05, 1.05)
-    ax.set_yticks([-1, -0.5, 0, 0.5, 1])
-    last = comp.max() if len(comp) else 1
-    ax.set_xlim(0, last + 1)
-    ticks = MaxNLocator(integer=True, steps=[1, 2, 5, 10]).tick_values(0, last)
-    ax.set_xticks([t for t in ticks if 0 < t <= last])  # there is no component 0
-    ax.set_xlabel("LSI component")
-    ax.set_ylabel("Correlation with depth (r)")
-    _open(ax)
-    ax.spines["bottom"].set_visible(False)
     return ax
 
 
@@ -523,8 +410,8 @@ def peak_to_gene_plot(
     cast(Annotation, ax.texts[-1]).xyann = (0, 11)  # above the name of the gene
     low = min(1.05 * float(r.min()), -0.25)  # the lowest dot stays inside
     ax.set_ylim(low, 1)
-    ax.set_xlabel("Distance of the peak from the TSS (kb)")
-    ax.set_ylabel("Correlation with\nexpression (r)")
+    ax.set_xlabel("Distance from TSS (kb)")
+    ax.set_ylabel("Expression correlation (r)")
     ax.xaxis.set_major_formatter(
         FuncFormatter(lambda v, _: f"{v:g}".replace("-", "\N{MINUS SIGN}"))
     )

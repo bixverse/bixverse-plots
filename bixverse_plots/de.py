@@ -33,7 +33,7 @@ _COLOURS = ("#cfcfca", DOWN, UP)  # not significant, down, up
 def volcano_plot(
     frame: pl.DataFrame,
     *,
-    label: str = "feature_id",
+    label_col: str = "feature_id",
     log_fc: str = "log_fc",
     fdr: str = "fdr",
     fdr_threshold: float | int = 0.05,
@@ -53,7 +53,7 @@ def volcano_plot(
     and the note under the axes gives the total and the fdr cutoff.
 
     The defaults fit `bixverse.de.run_edger_ql`. For `find_markers` use
-    `log_fc="lfc", label="gene_id"`. Nothing is tested here.
+    `log_fc="lfc", label_col="gene_id"`. Nothing is tested here.
 
     Each side of the x axis ends just past its own most extreme gene under
     `fdr_threshold`, with room for the names where genes are labelled. Genes
@@ -62,7 +62,7 @@ def volcano_plot(
 
     Args:
         frame: One row per gene. Rows without a fold change or fdr are dropped.
-        label: Gene name column.
+        label_col: Gene name column.
         log_fc: Log fold change column.
         fdr: Adjusted p value column, drawn as `-log10`. Zeros are drawn at the
             smallest value above zero, or at `fdr_threshold` if that is smaller.
@@ -93,7 +93,7 @@ def volcano_plot(
         >>> res = bv.de.run_edger_ql(counts, design, genes, coef="stim")
         >>> ax = volcano_plot(res)
     """
-    data = _plottable(frame, (log_fc, fdr, label), (log_fc, fdr))
+    data = _plottable(frame, (log_fc, fdr, label_col), (log_fc, fdr))
     change = data[log_fc].to_numpy().astype(float)
     adjusted = data[fdr].to_numpy().astype(float)
     above = adjusted[adjusted > 0]
@@ -127,23 +127,23 @@ def volcano_plot(
     # only an edgeR result (it has log_cpm) is known to be log2
     log = r"log$_2$" if "log_cpm" in frame.columns else "log"
     genes = kind == "genes"
-    ax.set_xlabel(f"{log} fold change" if genes else "activity score")
+    ax.set_xlabel(f"{log} fold change" if genes else "Activity score")
     p_name = "FDR" if fdr == "fdr" else fdr
     ax.set_ylabel("\N{MINUS SIGN}log$_{10}$ " + p_name)
 
-    total = f"total = {len(data):,} {'genes' if genes else 'scores'}"
+    total = f"{len(data):,} {'genes' if genes else 'scores'}"
     note = f"{total}, {p_name} < {fdr_threshold:g}"
     _volcano_texts(ax, handles, classes, note)
     if groups:
         _sides(ax, groups)
 
     picked = _pick(
-        data[label], adjusted, change, significant, n_genes, highlight, label
+        data[label_col], adjusted, change, significant, n_genes, highlight, label_col
     )
     colours = [_COLOURS[i] for i in classes]
-    names = data[label].cast(pl.String).gather(picked.tolist()).to_list()
+    names = data[label_col].cast(pl.String).gather(picked.tolist()).to_list()
     shown_as = _symbols(
-        frame[label].cast(pl.String).drop_nulls().to_list(), feature_labels
+        frame[label_col].cast(pl.String).drop_nulls().to_list(), feature_labels
     )
     names = [shown_as.get(n, n) for n in names]
     _label_genes(
@@ -291,10 +291,3 @@ def _label_genes(
         min_distance=0.02,  # short connectors, each name next to its dot
         fontstyle="italic" if italic else "normal",  # italic is for genes
     )
-
-
-@beartype
-def _one_row_each(genes: list[str]) -> None:
-    """A gene picked twice would otherwise fail deep inside polars."""
-    if twice := sorted({g for g in genes if genes.count(g) > 1}):
-        raise ValueError(f"`results` needs one row per gene; repeated: {twice}")

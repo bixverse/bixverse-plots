@@ -276,20 +276,6 @@ def dot_plot():
 
 
 @drawing
-def stacked_violin_plot():
-    level = np.array([[9, 6, 1, 1], [2, 9, 2, 1], [1, 1, 9, 5], [2, 1, 3, 9]]) / 9
-    out = []
-    for (r, c), v in zip(product(range(4), range(4)), level.ravel().tolist()):
-        x, floor = 21 + 19 * c, 24 + 20.5 * r
-        at = np.linspace(-9, 9, 25)
-        up = 15 * v * bump(at, 1.5, 3.4 if v > 0.4 else 5) + 1.6
-        out.append(
-            area([(x - 9, floor), *zip(x + at, floor - up), (x + 9, floor)], MAIN[r])
-        )
-    return out
-
-
-@drawing
 def heatmap_plot():
     rows = [
         [0.9, 0.7, -0.4, -0.6],
@@ -300,25 +286,6 @@ def heatmap_plot():
     values = RNG.normal(np.repeat(np.repeat(rows, 2, 0), 2, 1), 0.16)
     bars = [rect(8 + 20.2 * i, 8, 19.4, 5, c) for i, c in enumerate(MAIN)]
     return [*bars, *tiles(signed(values.ravel()), 8, 8, 16, 80, 72)]
-
-
-@drawing
-def feature_scatter_plot():
-    grid = [
-        (22 + 5.4 * (i + j % 2 / 2), 14 + 4.7 * j)
-        for j, i in product(range(13), range(12))
-    ]
-    x, y = np.array(grid).T
-    many = np.exp(
-        -(((x - 60) / 16) ** 2 + ((y - 38) / 15) ** 2 + (x - 60) * (y - 38) / 300)
-    )
-    kept = many + RNG.uniform(-0.08, 0.08, len(x)) > 0.16
-    inside = [p for p, k in zip(grid, kept) if k]
-    edge = [(15, 80 - 5 * i) for i in range(10)] + [
-        (26 + 5.4 * i, 80.5) for i in range(10)
-    ]
-    colours = shade(1.1 * many[kept]) + shade(np.tile(np.linspace(0.9, 0.1, 10), 2))
-    return [frame(), *coloured(inside + edge, colours, 2.5)]
 
 
 # differential expression
@@ -335,22 +302,6 @@ def volcano_plot():
     ]
     cut = [line([(x, 8), (x, 86)], GREY, 1, "3 3") for x in (36.5, 59.5)]
     return [*cut, line([(8, 86), (88, 86)], GREY, 1.5), *coloured(spots, colours, 1.9)]
-
-
-@drawing
-def deg_heatmap_plot():
-    sign = np.repeat([1, 1, 1, 1, -1, -1, -1], 6).reshape(7, 6)
-    side = np.repeat([[-1, -1, -1, 1, 1, 1]], 7, 0)
-    values = (sign * side * 0.65 + RNG.normal(0, 0.17, (7, 6))).reshape(7, 6)
-    out = [rect(8, 8, 26, 5, FAINT), rect(36, 8, 26, 5, GREY)]
-    out += tiles(signed(values[:, :3].ravel()), 3, 8, 16, 26, 72)
-    out += tiles(signed(values[:, 3:].ravel()), 3, 36, 16, 26, 72)
-    for r, w in enumerate((15, 12, 9, 6, -5, -8, -10)):
-        x = 73 if w > 0 else 73 + w
-        out.append(
-            rect(x + 1, 17.5 + 72 / 7 * r, abs(w), 7.5, UP if w > 0 else "#4d86a5")
-        )
-    return out
 
 
 # transcription factors
@@ -387,17 +338,6 @@ def activity_target_plot():
 
 
 @drawing
-def abundance_plot():
-    out = [line([(18, 87), (88, 87)], GREY, 1.5)]
-    ends = zip(range(5), (80, 58, 52, 68, 34), (TEAL, TEAL, PLUM, OCHRE, BRICK))
-    for i, x, colour in ends:
-        y = 14 + 15.5 * i
-        out += [rect(9, y - 6.5, 4, 13, colour), line([(18, y), (x, y)], FAINT, 2)]
-        out.append(dots([(x, y)], colour, 5))
-    return out
-
-
-@drawing
 def composition_plot():
     shares = [
         (30, 12, 26, 12),
@@ -426,6 +366,16 @@ def milo_violin_plot():
         change = (np.array([x for x, _ in spots]) - 48) / 26
         colours = [c if abs(v) > 0.3 else FAINT for c, v in zip(signed(change), change)]
         out += coloured(spots, colours, 1.7)
+    return out
+
+
+@drawing
+def milo_forest_plot():
+    out = [line([(48, 8), (48, 88)], GREY, 1.2, "3 3")]
+    for row, middle in enumerate((68, 42, 49, 29)):
+        y = 17 + 20.5 * row
+        out.append(rect(8, y - 8, 4, 16, MAIN[row]))
+        out.append(dots([(middle, y)], SLATE, 5))
     return out
 
 
@@ -521,16 +471,6 @@ def cloud(where: np.ndarray, tilt: float, wide: tuple[float, float]) -> list[str
 
 
 @drawing
-def joint_plot():
-    x = np.linspace(12, 74, 30)
-    y = np.linspace(26, 84, 30)
-    top = area([(12, 20), *zip(x, 20 - 13 * bump(x, 42, 11)), (74, 20)], FAINT)
-    side = area([(77, 26), *zip(77 + 13 * bump(y, 55, 9), y), (77, 84)], FAINT)
-    axis = line([(10, 24), (10, 86), (74, 86)], GREY, 1.5)
-    return [axis, top, side, *cloud(np.array([42, 55]), 0.75, (19, 7.5))]
-
-
-@drawing
 def mito_plot():
     spots = [
         (26, 16),
@@ -574,17 +514,6 @@ def fragment_length_plot():
 
 
 @drawing
-def lsi_depth_plot():
-    out = [line([(8, 50), (88, 50)], GREY, 1.5)]
-    out += [line([(8, y), (88, y)], GREY, 1.2, "3 3") for y in (22, 78)]
-    ends = (12, 41, 58, 44, 63, 46, 54, 47, 52)
-    for i, y in enumerate(ends):
-        x, colour = 14 + 8.8 * i, SLATE if i else UP
-        out += [line([(x, 50), (x, y)], colour, 2), dots([(x, y)], colour, 3.2)]
-    return out
-
-
-@drawing
 def tss_profile_plot():
     x = np.linspace(8, 88, 81)
     y = 66 * np.exp(-np.abs(x - 48) / 7) + 7 * bump(x, 60, 3) + 10 * bump(x, 48, 20) + 3
@@ -618,20 +547,6 @@ def peak_to_gene_plot():
 
 
 # trajectories
-
-
-@drawing
-def flow_plot():
-    ways = [
-        (8, 8, 26, TEAL), (34, 48, 9, TEAL), (47, 34, 11, PLUM), (62, 61, 22, OCHRE),
-        (43, 87, 3, BRICK),
-    ]  # fmt: skip
-    out = []
-    for a, b, h, colour in ways:
-        d = f"M16 {a}C48 {a} 48 {b} 80 {b}v{h}C48 {b + h} 48 {a + h} 16 {a + h}z"
-        out.append(f'<path d="{d}" fill="{colour}73"/>')
-        out += [rect(9, a, 6, h, SLATE), rect(81, b, 6, h, colour)]
-    return out
 
 
 @drawing

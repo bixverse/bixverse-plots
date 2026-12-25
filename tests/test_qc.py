@@ -12,7 +12,6 @@ from matplotlib.patches import Rectangle
 from bixverse_plots.look import _SAMPLES
 from bixverse_plots.pl import (
     density_plot,
-    joint_plot,
     mito_plot,
     raincloud_plot,
 )
@@ -52,15 +51,6 @@ def test_qc_goes_by_sample_with_the_cutoffs_and_calls_of_bixverse(calls) -> None
     for column in ("lower_threshold", "upper_threshold"):
         assert {round(v, 6) for v in cuts[column]} <= drawn
     assert axes[1].get_ylabel() == "mitochondrial"
-
-
-def test_joint_plot_counts_every_cell() -> None:
-    cells = pl.DataFrame({"lib_size": np.arange(1, 501), "nnz": np.arange(1, 501)})
-    ax = joint_plot(cells).ax
-    total = np.asarray(ax.collections[0].get_array()).sum()
-    assert total == 500
-    with pytest.raises(ValueError, match="nope"):
-        joint_plot(cells, "nope").ax
 
 
 def _flagged(ax: Axes) -> list[str]:
@@ -183,25 +173,6 @@ def test_density_names_outlier_samples_and_takes_awkward_input() -> None:
     assert density_plot(_many(40)).figure.get_figheight() < 9
     obs = pl.DataFrame({"s": ["a", "b", "b"], "n": [5.0, 7.0, 7.0]})
     assert density_plot(obs, "s", "n").ax is not None
-
-
-def test_joint_plot_takes_cell_qc_and_labels() -> None:
-    genes = np.arange(1.0, 101.0)
-    qc = bv.qc.run_cell_qc(
-        {"log10_lib_size": np.log10(2 * genes), "log10_nnz": np.log10(genes)},
-        np.arange(100),
-    )
-    ax = joint_plot(qc, x_label="Fragments", y_label="TSS").ax
-    assert np.asarray(ax.collections[0].get_array()).sum() == 100
-    assert (ax.get_xlabel(), ax.get_ylabel()) == ("Fragments", "TSS")
-    assert ax.get_xlim()[1] > 150  # counts, not their log10
-
-
-def test_joint_plot_of_one_cell_and_of_an_empty_cell() -> None:
-    one = pl.DataFrame({"lib_size": [10], "nnz": [5]})
-    assert joint_plot(one).ax is not None
-    with pytest.raises(ValueError, match="positive"):
-        joint_plot(pl.DataFrame({"lib_size": [0, 3], "nnz": [0, 2]})).ax
 
 
 def _collide(texts) -> bool:
@@ -337,16 +308,6 @@ def test_violin_and_density_set_their_counts_in_the_same_type() -> None:
         assert style(raincloud_plot, header) == style(density_plot, header)
 
 
-def test_joint_marginals_can_be_seen_on_paper() -> None:
-    cells = pl.DataFrame({"lib_size": np.arange(1, 501), "nnz": np.arange(1, 501)})
-    ax = joint_plot(cells).ax
-    bars = [p for margin in ax.child_axes for p in margin.patches]
-    assert bars
-    rgb = np.array(to_rgb(bars[0].get_facecolor()))
-    linear = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
-    assert 1.05 / (linear @ [0.2126, 0.7152, 0.0722] + 0.05) > 1.9  # on white
-
-
 def test_a_sample_of_a_few_cells_is_shown_cell_by_cell() -> None:
     obs = pl.DataFrame({"s": ["a"] * 5, "nnz": [100, 120, 130, 150, 400]})
     violin = raincloud_plot(obs, "s", "nnz").ax[0]
@@ -373,46 +334,6 @@ def test_one_range_has_the_same_ticks_in_every_qc_plot() -> None:
     ticks = _marks(density_plot(obs, "s", "nnz", threshold=0.5).ax[0].xaxis)
     assert ticks == ["300", "1,000", "3,000", "10,000"]
     assert _marks(raincloud_plot(obs, "s", "nnz").ax[0].yaxis) == ticks
-    joint = joint_plot(obs).ax
-    assert _marks(joint.yaxis) == _marks(joint.xaxis) == ticks
-    assert joint.child_axes[-1].get_title(loc="left") == "cells per\nhexagon"
-
-
-def test_joint_plot_outlines_the_hexagons_that_are_mostly_flagged() -> None:
-    rng = np.random.default_rng(0)
-    genes = rng.normal(3, 0.05, 500)
-    genes[:20] = 1.5
-    counts = rng.normal(3.3, 0.05, 500)
-    counts[30:35] = 4.5
-    qc = bv.qc.run_cell_qc(
-        {"log10_lib_size": counts, "log10_nnz": genes}, np.arange(500), threshold=5.0
-    )
-    # flagged or not, a cell that cannot be drawn is not counted
-    genes = np.array(qc.metrics["log10_nnz"], dtype=float)
-    genes[0] = np.nan
-    qc.metrics["log10_nnz"] = genes
-    flag = (qc.final("log10_lib_size") | qc.final("log10_nnz")) & np.isfinite(genes)
-    ax = joint_plot(qc).ax
-    density, marked = ax.collections[:2]
-    assert len(marked.get_edgecolor()) == len(density.get_offsets())
-    red = [to_hex(c) == "#b54c58" and c[3] > 0 for c in marked.get_edgecolor()]
-    assert 0 < sum(red) <= flag.sum()
-    assert not marked.get_facecolor().size or not marked.get_facecolor()[:, 3].any()
-    low = np.asarray(marked.get_offsets())[:, 1] < 2  # log10 of the genes
-    assert low.any() and np.array(red)[low].all()
-    assert f"{flag.sum():,} of 499\ncells flagged" in _strings(ax)
-    assert ax.get_legend().get_texts()[0].get_text() == "most cells\nflagged"
-    assert "1,000" in [t.get_text() for t in ax.get_yticklabels()]
-
-
-def test_joint_plot_marks_nothing_where_nothing_is_flagged() -> None:
-    values = np.random.default_rng(0).normal(3, 0.05, 100)
-    qc = bv.qc.run_cell_qc(
-        {"log10_lib_size": values, "log10_nnz": values}, np.arange(100), threshold=50.0
-    )
-    ax = joint_plot(qc).ax
-    assert len(ax.collections) == 1
-    assert not ax.get_legend()
 
 
 @pytest.fixture

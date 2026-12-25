@@ -311,12 +311,12 @@ bp.pl.gene_trend_heatmap_plot(trends)
 
 #### How high is the gene?
 
-A z-score hides whether a gene is strong or weak. `level=True` writes its highest fitted
+A z-score hides whether a gene is strong or weak. `show_level=True` writes its highest fitted
 value beside the name.
 
 ```python
 bp.pl.gene_trend_heatmap_plot(
-    trends, level=True
+    trends, show_level=True
 )
 ```
 

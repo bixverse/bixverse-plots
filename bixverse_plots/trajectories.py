@@ -207,7 +207,7 @@ def trajectory_plot(
     most = float(np.log(len(branches))) if colour_by == "entropy" else 0.0
     scale: dict[str, Any] = {"vmin": 0.0, "vmax": most} if most else {}
     points = _cloud(ax, frame, frame[colour_by].to_numpy(), cmap=cmap, **scale)
-    bar = _bar(ax, points, colour_by, (1.02, 0.55, 0.025, 0.35))
+    bar = _bar(ax, points, colour_by.capitalize(), (1.02, 0.55, 0.025, 0.35))
     if most:
         _end_at(bar, most)
     first = row.get(fate.start_cell)
@@ -258,7 +258,7 @@ def trajectory_plot(
             ring,
             *(Line2D([], [], color=shades[b], lw=1.6, label=b) for b in branches),
         ],
-        loc="lower left", bbox_to_anchor=(1.0, 0.0), title="branch", alignment="left",
+        loc="lower left", bbox_to_anchor=(1.0, 0.0), title="Branch", alignment="left",
         ncols=columns,
     )  # fmt: skip
     _corner_axes(ax, embedding.upper(), 6)
@@ -275,7 +275,7 @@ def gene_trend_heatmap_plot(
     lineages: Lineages | None = None,
     colours: Mapping[str, str] | None = None,
     feature_labels: Mapping[str, str] | None = None,
-    level: bool = False,
+    show_level: bool = False,
 ) -> "marsilea.Heatmap":
     """Fitted expression along pseudotime, one row per gene and one block per branch.
 
@@ -293,7 +293,7 @@ def gene_trend_heatmap_plot(
             colours.
         colours: Colour per branch.
         feature_labels: Gene id to the name shown.
-        level: Write the highest fitted expression of each gene over all branches
+        show_level: Write the highest fitted expression of each gene over all branches
             beside its name, which the scaling hides.
 
     Returns:
@@ -399,7 +399,7 @@ def gene_trend_heatmap_plot(
     def build(wider: float = 0, taller: float = 0):
         board = ma.Heatmap(
             np.clip(scaled[kept], -top, top), cmap=DIVERGING, vmin=-top, vmax=top,
-            label=f"z-score{clipped}", cbar_kws=_key([-top, 0, top]),
+            label=f"Z-score{clipped}", cbar_kws=_key([-top, 0, top]),
             rasterized=True, width=max(wide + wider, 0.6),
             height=max(tall + taller, 0.3),
         )  # fmt: skip
@@ -410,7 +410,7 @@ def gene_trend_heatmap_plot(
             board.group_rows(rows, order=present, spacing=0.012)
         board.add_top(
             mp.ColorMesh(time[None], cmap="viridis", vmin=0, vmax=1,
-                         label="pseudotime", label_props={"visible": False},
+                         label="Pseudotime", label_props={"visible": False},
                          cbar_kws=_key([0, 0.5, 1])),
             size=0.07, pad=0.03,
         )  # fmt: skip
@@ -430,11 +430,11 @@ def gene_trend_heatmap_plot(
         board.add_right(
             mp.Labels(shown, align="left", fontsize=6, fontstyle="italic"), pad=0.03
         )
-        if level:
+        if show_level:
             head = {"fontsize": 6, "rotation": 0, "color": GREY}
             board.add_right(
                 mp.Labels(
-                    peaks, align="right", fontsize=5, color=GREY, label="peak",
+                    peaks, align="right", fontsize=5, color=GREY, label="Peak",
                     label_loc="top", label_props=head,
                 ),
                 pad=0.06,

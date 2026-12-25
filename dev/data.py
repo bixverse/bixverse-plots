@@ -305,15 +305,12 @@ def multiome() -> SimpleNamespace:
         sc = bv.io.load_atac_tenx(
             CACHE / "atac", files / f"{name}_filtered_feature_bc_matrix.h5", verbose=0
         )
-        bv.atac.run_tfidf(sc)
-        bv.atac.calculate_lsi(sc, n_comp=30, verbose=0)
         tss, lengths = bv.atac.fragment_profiles(
             sc,
             files / f"{name}_atac_fragments.tsv.gz",
             files / "gencode.v32.primary_assembly.annotation.gtf.gz",
         )
         out = {
-            "depth": bv.atac.get_lsi_depth_cor(sc),
             "tss": tss,
             "lengths": lengths,
         }

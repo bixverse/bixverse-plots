@@ -1,13 +1,12 @@
 # ATAC
 
-ATAC-seq cuts the DNA where it is open and reads the pieces. Three plots check whether the
-library is good, and the fourth joins open DNA to the expression of a gene.
+ATAC-seq cuts the DNA where it is open and reads the pieces. Two plots check whether the
+library is good, and the third joins open DNA to the expression of a gene.
 
 <div class="thumbs" markdown>
 
 - [![](../img/thumb/fragment_length_plot.svg) Fragment length](#fragment_length_plot)
 - [![](../img/thumb/tss_profile_plot.svg) TSS profile](#tss_profile_plot)
-- [![](../img/thumb/lsi_depth_plot.svg) LSI and depth](#lsi_depth_plot)
 - [![](../img/thumb/peak_to_gene_plot.svg) Peaks and a gene](#peak_to_gene_plot)
 
 </div>
@@ -50,11 +49,11 @@ bp.pl.fragment_length_plot(m.lengths)
 
 - To the right are longer pieces of DNA. The higher the line, the more pieces have that
   length.
-- "free" is DNA without a nucleosome, shorter than 147 bp. "mono" went around one nucleosome
-  and "di" around two.
+- "Free" is DNA without a nucleosome, shorter than 147 bp. "Mono" went around one nucleosome
+  and "Di" around two.
 - The percentage is the share of all pieces in that region: 51% are free here.
 
-A good library has its highest peak in "free" and a lower one in "mono", as this one has. If
+A good library has its highest peak in "Free" and a lower one in "Mono", as this one has. If
 the first peak is missing, the DNA was not open or was cut too little.
 
 ### Go further
@@ -113,40 +112,6 @@ this plot.
 ??? info "All arguments of `tss_profile_plot`"
 
     ::: bixverse_plots.pl.tss_profile_plot
-        options:
-          show_root_heading: false
-          show_root_toc_entry: false
-
-## LSI and depth { #lsi_depth_plot }
-
-Which components should I leave out? LSI is for ATAC what PCA is for RNA. Its first
-component often only says how many fragments a cell has.
-
-### Basic
-
-```python
-bp.pl.lsi_depth_plot(m.depth)
-```
-
-![Correlation of the LSI components with the depth, the first one high](../img/basic_lsi_depth.png){ width="460" height="307" }
-
-`m.depth` is the result of `bv.atac.get_lsi_depth_cor(sc)`.
-
-### How to read it
-
-- Each dot is a component, from the first to the last.
-- The height is its correlation with the depth, the number of fragments of each cell. 1 and
-  -1 mean that it measures nothing but depth, and 0 that it has nothing to do with it.
-- The dashed lines are the cutoffs, at 0.75 and -0.75. A component beyond them is red.
-- A hollow dot was left out when the map was made.
-
-Here the first component is red and hollow: it follows the depth, and it was left out. That
-is what you want to see. Component 5 comes close to the cutoff and stayed in. `threshold`
-moves the cutoff.
-
-??? info "All arguments of `lsi_depth_plot`"
-
-    ::: bixverse_plots.pl.lsi_depth_plot
         options:
           show_root_heading: false
           show_root_toc_entry: false

@@ -59,9 +59,7 @@ How strongly the genes of each group are expressed
 <div class="thumbs" markdown>
 
 - [![](img/thumb/dot_plot.svg) Dot plot](plots/expression.md#dot_plot)
-- [![](img/thumb/stacked_violin_plot.svg) Stacked violins](plots/expression.md#stacked_violin_plot)
 - [![](img/thumb/heatmap_plot.svg) Heatmap](plots/expression.md#heatmap_plot)
-- [![](img/thumb/feature_scatter_plot.svg) Gene against gene](plots/expression.md#feature_scatter_plot)
 
 </div>
 
@@ -93,7 +91,6 @@ Which genes change between two conditions
 <div class="thumbs" markdown>
 
 - [![](img/thumb/volcano_plot.svg) Volcano](plots/differential.md#volcano_plot)
-- [![](img/thumb/deg_heatmap_plot.svg) Heatmap of top genes](plots/differential.md#deg_heatmap_plot)
 
 </div>
 
@@ -123,11 +120,10 @@ How many cells of each type, and where that changes
 
 <div class="thumbs" markdown>
 
-- [![](img/thumb/abundance_plot.svg) Cell counts](plots/abundance.md#abundance_plot)
 - [![](img/thumb/composition_plot.svg) Composition](plots/abundance.md#composition_plot)
 - [![](img/thumb/milo_nhood_plot.svg) Milo on the map](plots/abundance.md#milo_nhood_plot)
 - [![](img/thumb/milo_violin_plot.svg) Milo by cell type](plots/abundance.md#milo_violin_plot)
-- [![](img/thumb/flow_plot.svg) Flow](plots/abundance.md#flow_plot)
+- [![](img/thumb/milo_forest_plot.svg) Milo forest plot](plots/abundance.md#milo_forest_plot)
 
 </div>
 
@@ -142,7 +138,6 @@ Which cells to keep
 <div class="thumbs" markdown>
 
 - [![](img/thumb/density_plot.svg) Density by sample](plots/qc.md#density_plot)
-- [![](img/thumb/joint_plot.svg) Counts and genes](plots/qc.md#joint_plot)
 - [![](img/thumb/mito_plot.svg) Mitochondrial share](plots/qc.md#mito_plot)
 
 </div>
@@ -173,7 +168,6 @@ Whether the chromatin data are good, and which peaks go with a gene
 
 - [![](img/thumb/fragment_length_plot.svg) Fragment length](plots/atac.md#fragment_length_plot)
 - [![](img/thumb/tss_profile_plot.svg) TSS profile](plots/atac.md#tss_profile_plot)
-- [![](img/thumb/lsi_depth_plot.svg) LSI and depth](plots/atac.md#lsi_depth_plot)
 - [![](img/thumb/peak_to_gene_plot.svg) Peaks and a gene](plots/atac.md#peak_to_gene_plot)
 
 </div>

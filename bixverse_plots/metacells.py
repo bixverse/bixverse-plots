@@ -22,6 +22,7 @@ from bixverse_plots.look import (
     _levels,
     _percent,
     _subtitle,
+    _titled,
 )
 from bixverse_plots.maps import (
     _cloud,
@@ -35,7 +36,7 @@ from bixverse_plots.maps import (
 from bixverse_plots.panels import _new_axes, atomic
 
 _LARGEST = 34  # square points of the metacell with the most cells
-_NAMES = {"no_originating_cells": "cells per metacell", "mc_purity": "purity"}
+_NAMES = {"no_originating_cells": "Cells per metacell", "mc_purity": "Purity"}
 
 
 @atomic
@@ -133,7 +134,7 @@ def metacell_embedding_plot(
         if gene:
             label = (feature_labels or {}).get(colour_by, colour_by)
         else:
-            label = _NAMES.get(colour_by, colour_by)
+            label = _NAMES.get(colour_by) or _titled(colour_by)
         title = textwrap.fill(label, 20, break_long_words=False)
         right = max(1.0, max(map(len, title.split("\n"))) * 6 * 0.57 / 72 + 0.2)
     else:
@@ -166,7 +167,7 @@ def metacell_embedding_plot(
                 .iter_rows()
             )
             said = {v: f"{n}, {_percent(stayed.get(v, 0))}" for v, n in said.items()}
-            heading = "metacells, % of cells kept"
+            heading = "Metacells, % of cells kept"
         names = [f"{v} ({said[v]})" for v in order]
         handles = [
             Line2D([], [], marker="o", ls="", ms=4.5, mfc=shades[v], mec=INK, mew=0.4,
@@ -176,7 +177,7 @@ def metacell_embedding_plot(
         # the key of the sizes stands below, so fewer to a column than elsewhere
         columns = -(-len(names) // 18)
         right = max(
-            _legend_inches(["cells per metacell"]),
+            _legend_inches(["Cells per metacell"]),
             columns * _legend_inches([max(names, key=len)]),
             _legend_inches([heading or ""]),
         )
@@ -213,7 +214,7 @@ def metacell_embedding_plot(
                    mec=INK, mew=0.4, label=f"{k:,}")
             for k in keys
         ],
-        loc="lower left", bbox_to_anchor=(1.0, 0.0), title="cells per metacell",
+        loc="lower left", bbox_to_anchor=(1.0, 0.0), title="Cells per metacell",
         alignment="left",
     )  # fmt: skip
     _corner_axes(ax, embedding.upper(), 6)

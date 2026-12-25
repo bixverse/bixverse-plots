@@ -68,7 +68,7 @@ becomes "significant".
 
 ## Test donors
 
-Name the column with the donor in `id`. The cells of each donor are averaged, and the test
+Name the column with the donor in `sample_key`. The cells of each donor are averaged, and the test
 compares those averages. The violins still show the cells.
 
 ```python
@@ -77,7 +77,7 @@ bp.pl.violin_plot(
     "condition",
     "LGALS3",
     method="t-test",
-    id="donor",
+    sample_key="donor",
     paired=True,
 )
 ```
@@ -97,7 +97,7 @@ bp.pl.box_plot(
     "condition",
     "LGALS3",
     method="t-test",
-    id="donor",
+    sample_key="donor",
     paired=True,
 )
 ```
@@ -123,14 +123,14 @@ apart = bp.pl.box_plot(
     "condition",
     "GNLY",
     method="t-test",
-    id="donor",
+    sample_key="donor",
 )
 joined = bp.pl.box_plot(
     means,
     "condition",
     "GNLY",
     method="t-test",
-    id="donor",
+    sample_key="donor",
     paired=True,
 )
 apart.title("Not paired") | joined.title(
@@ -146,7 +146,7 @@ all eight lines go up, each by a little: p = 0.00032.
 
 Pair whenever the same donor gave both samples, before you look at the result. If the groups
 are different people, such as patients and healthy controls, there is nothing to pair: keep
-`id` and leave `paired` out.
+`sample_key` and leave `paired` out.
 
 ## Which test?
 
@@ -155,7 +155,7 @@ are different people, such as patients and healthy controls, there is nothing to
 | 2 | `"t-test"` or `"wilcoxon"` | the same, with `paired=True` |
 | 3 or more | `"anova"` or `"kruskal"` | `"friedman"`, with `paired=True` |
 
-Write the name as `method=` and add `id="donor"` to all of them. In R these are `t.test`,
+Write the name as `method=` and add `sample_key="donor"` to all of them. In R these are `t.test`,
 `wilcox.test`, `aov`, `kruskal.test` and `friedman.test`.
 
 The t-test and ANOVA compare means. They expect the values to be roughly bell-shaped, which
@@ -175,7 +175,7 @@ bp.pl.box_plot(
     "condition",
     "GNLY",
     method="wilcoxon",
-    id="donor",
+    sample_key="donor",
     paired=True,
 )
 ```
@@ -235,7 +235,7 @@ bp.pl.box_plot(
     "ISG15",
     split_by="condition",
     method="wilcoxon",
-    id="donor",
+    sample_key="donor",
     paired=True,
 )
 ```
@@ -260,7 +260,7 @@ It says how the p-values were made, so copy it into your legend. For the plot ab
 - **paired by donor (n = 8)** says what one observation is, and how many there were.
 - **Holm adjusted** says that the p-values were corrected for the number of tests.
 
-If it reads "every cell counted as independent", you are testing cells: add `id`. For a
+If it reads "every cell counted as independent", you are testing cells: add `sample_key`. For a
 table it says "every value", which is right only if the table has one row per donor.
 
 ## What a p-value does not say

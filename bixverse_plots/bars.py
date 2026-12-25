@@ -18,11 +18,13 @@ from bixverse_plots.look import (
     _open,
     _pick,
     _plottable,
+    _titled,
     _width,
 )
 from bixverse_plots.panels import _new_axes, atomic
 
 _PALE = {UP: "#dfa9ab", DOWN: "#a9c3cf"}
+_SCORES = {"es": "Score", "nes": "NES"}
 
 
 def _wrapped(names: Sequence[str]) -> list[str]:
@@ -41,7 +43,7 @@ def bar_plot(
     score: str = "es",
     fdr: str | None = None,
     fdr_threshold: float | int = 0.05,
-    label: str | None = None,
+    x_label: str | None = None,
     ax: Axes | None = None,
 ) -> Axes:
     """The strongest rows of a table of numbers with a sign, as bars.
@@ -60,7 +62,7 @@ def bar_plot(
             then drawn. Of `terms`, the others are drawn pale. Rows without one are
             dropped.
         fdr_threshold: Significant terms are below this.
-        label: Title of the x axis. Defaults to the name of `score`.
+        x_label: Title of the x axis. Defaults to the name of `score` in words.
         ax: Your own axes, to draw on at once. Make and save the figure inside
             `plt.style.context("bixverse_plots.nature")`.
 
@@ -114,7 +116,7 @@ def bar_plot(
     ax.margins(x=0.05)
     _open(ax, left=False)
     ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
-    ax.set_xlabel(label or score)
+    ax.set_xlabel(x_label or _SCORES.get(score) or _titled(score))
     if not clear.all():
-        _note(ax, f"pale: FDR of {fdr_threshold:g} or more")
+        _note(ax, f"Pale: FDR \u2265 {fdr_threshold:g}")
     return ax

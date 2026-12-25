@@ -267,7 +267,7 @@ def test_a_map_of_a_number_counts_only_the_cells_it_draws() -> None:
         }
     )
     ax = embedding_plot(frame, "umap", "v").ax
-    assert "2 cells; 1 with no v are not shown" in _strings(ax)
+    assert "2 cells; 1 without v not shown" in _strings(ax)
     assert len(np.asarray(_points(ax)[0].get_offsets())) == 2
 
 
@@ -312,7 +312,7 @@ def test_paga_says_connectivity_once_and_darkens_with_it(sc) -> None:
     legend = ax.get_legend()
     assert legend is not None
     entries = [t.get_text() for t in legend.get_texts()]
-    assert entries[-4:] == ["connectivity", "0.2", "0.6", "1"]
+    assert entries[-4:] == ["Connectivity", "0.2", "0.6", "1"]
     (lines,) = [c for c in ax.collections if isinstance(c, LineCollection)]
     order = np.argsort(lines.get_linewidths())
     light = np.asarray(lines.get_colors())[order, :3].sum(axis=1)
@@ -322,10 +322,10 @@ def test_paga_says_connectivity_once_and_darkens_with_it(sc) -> None:
 def test_a_gene_with_its_own_scale_has_its_own_bar() -> None:
     frame = _frame(a=[1.0, 2.0, 3.0, 4.0] * 5, b=[2.0, 0.0] * 10, none=[0.0] * 20)
     both = feature_plot(frame, ["a", "b"]).ax
-    assert _bars(both) == [("", ["0", "4"]), ("expression", ["0", "2"])]
+    assert _bars(both) == [("", ["0", "4"]), ("Expression", ["0", "2"])]
     # the name of the scale goes to the last bar of the first row that has one
     lost = feature_plot(frame, ["a", "none", "b"], ncol=2).ax
-    assert _bars(lost) == [("expression", ["0", "4"]), ("", ["0", "2"])]
+    assert _bars(lost) == [("Expression", ["0", "4"]), ("", ["0", "2"])]
 
 
 def test_the_bar_of_a_map_stays_clear_of_the_next_map() -> None:
@@ -370,7 +370,7 @@ def _unlabelled(column: str) -> pl.DataFrame:
 
 def test_a_map_says_how_many_cells_have_no_label() -> None:
     ax = embedding_plot(_unlabelled("cell_type"), "umap", "cell_type").ax
-    assert "600 cells; 300 with no cell_type are not shown" in _strings(ax)
+    assert "600 cells; 300 without cell type not shown" in _strings(ax)
 
 
 def test_the_count_of_cells_left_out_neither_leaves_nor_shrinks_the_map() -> None:
@@ -391,7 +391,8 @@ def test_a_long_column_name_is_not_broken_inside_a_word() -> None:
         {"dim_1": [0.0, 1.0, 2.0], "dim_2": [0.0, 1.0, 0.0], column: [1.0, 2.0, 3.0]}
     )
     ax = embedding_plot(frame, "umap", column).ax
-    assert ax.child_axes[0].get_title(loc="left") == column
+    shown = ax.child_axes[0].get_title(loc="left")
+    assert shown.split() == ["Pct", *column.split("_")[1:]]  # words, none broken
     assert _inside(ax, ax.child_axes[0])
 
 
@@ -510,13 +511,13 @@ def _bars(axes) -> list[tuple[str, list[str]]]:
 def test_split_gene_maps_have_one_bar_a_row() -> None:
     frame = _split(a=[float(v) for v in range(1, 101)], b=[2.0] * 100)
     axes = feature_plot(frame, ["a", "b"], split_by="condition").ax
-    assert _bars(axes) == [("expression", ["0", "98"]), ("", ["0", "2"])]
+    assert _bars(axes) == [("Expression", ["0", "98"]), ("", ["0", "2"])]
 
 
 def test_split_gene_maps_with_one_scale_have_one_bar() -> None:
     frame = _split(a=[8.0] * 100, b=[2.0] * 100)
     axes = feature_plot(frame, ["a", "b"], split_by="condition", scale_mode="shared").ax
-    assert _bars(axes) == [("expression", ["0", "8"])]
+    assert _bars(axes) == [("Expression", ["0", "8"])]
     assert {_points(ax)[-1].get_clim() for ax in axes} == {(0, 8)}
 
 
@@ -589,7 +590,7 @@ def test_a_hexagon_of_a_number_is_the_mean() -> None:
     ax = embedding_plot(cells, "umap", "depth", geom="hex").ax
     (hexagons,) = _hexagons(ax)
     assert sorted(np.asarray(hexagons.get_array())) == [2.0, 7.0]
-    assert "mean depth" in " ".join(ax.child_axes[0].get_title(loc="left").split())
+    assert "Mean depth" in " ".join(ax.child_axes[0].get_title(loc="left").split())
 
 
 def test_a_gene_in_hexagons_is_the_mean_and_nought_is_grey() -> None:
@@ -601,7 +602,7 @@ def test_a_gene_in_hexagons_is_the_mean_and_nought_is_grey() -> None:
     faces = {to_hex(tuple(c)) for c in np.asarray(hexagons.get_facecolor())}
     assert to_hex(PALE) in faces
     assert any(t.startswith("45% of cells") for t in _strings(axes[0]))
-    assert _bars(axes) == [("mean\nexpression", ["0", "2"])]
+    assert _bars(axes) == [("Mean\nexpression", ["0", "2"])]
 
 
 def test_a_hexagon_with_a_trace_of_a_gene_is_grey_and_so_is_the_foot_of_the_bar() -> (
@@ -673,9 +674,9 @@ def test_a_map_of_any_number_says_what_it_is() -> None:
     assert not any("of cells" in t for t in _strings(first))
     assert {t.get_fontstyle() for t in first.texts} == {"normal"}
     assert len(np.asarray(_points(first)[-1].get_offsets())) == 50
-    assert _bars([first, second]) == [("", ["0", "2"]), ("score", ["0", "3"])]
+    assert _bars([first, second]) == [("", ["0", "2"]), ("Score", ["0", "3"])]
     split = feature_plot(cells, "age", value="years", split_by="side", geom="hex").ax
-    assert [name for name, _ in _bars(split)] == ["mean\nyears"]
+    assert [name for name, _ in _bars(split)] == ["Mean\nyears"]
     assert not any("of cells" in t for ax in split for t in _strings(ax))
     with pytest.raises(ValueError, match="nope"):
         feature_plot(cells, "nope").ax

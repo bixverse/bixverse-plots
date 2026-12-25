@@ -1,15 +1,13 @@
 # Abundance
 
-How many cells of each type are there, and does that change between conditions? The last
-plot compares two ways to group the same cells, such as clusters and cell types.
+How many cells of each type are there, and does that change between conditions?
 
 <div class="thumbs" markdown>
 
-- [![](../img/thumb/abundance_plot.svg) Cell counts](#abundance_plot)
 - [![](../img/thumb/composition_plot.svg) Composition](#composition_plot)
 - [![](../img/thumb/milo_nhood_plot.svg) Milo on the map](#milo_nhood_plot)
 - [![](../img/thumb/milo_violin_plot.svg) Milo by cell type](#milo_violin_plot)
-- [![](../img/thumb/flow_plot.svg) Flow](#flow_plot)
+- [![](../img/thumb/milo_forest_plot.svg) Milo forest plot](#milo_forest_plot)
 
 </div>
 
@@ -50,55 +48,6 @@ lineages = {
 
 </details>
 
-## Cell counts { #abundance_plot }
-
-How many cells of each type do I have?
-
-### Basic
-
-```python
-bp.pl.abundance_plot(sc, "cell_type")
-```
-
-![Number of cells of eight cell types](../img/basic_abundance.png){ width="450" height="368" }
-
-### How to read it
-
-- The dot is the number of cells. The column on the right gives it exactly.
-- The axis is logarithmic: from 100 to 1k to 10k is ten times as many each time. That way
-  260 megakaryocytes and 10,389 CD4 T cells fit on one plot.
-- So do not compare the lengths of the lines. One that is twice as long is not twice as many
-  cells. Read the numbers.
-
-### Go further
-
-#### Every sample
-
-Before you compare conditions, check that each sample has enough cells of the type. With
-`sample` each dot is a sample, and the black tick is their median. The numbers on the right
-are still the totals.
-
-```python
-bp.pl.abundance_plot(
-    sc,
-    "cell_type",
-    sample="sample",
-    lineages=lineages,
-)
-```
-
-![Cells of each type in 16 samples](../img/abundance_sample.png){ width="450" height="424" }
-
-Half of the samples have 14 megakaryocytes or fewer. That is too few to compare the
-conditions.
-
-??? info "All arguments of `abundance_plot`"
-
-    ::: bixverse_plots.pl.abundance_plot
-        options:
-          show_root_heading: false
-          show_root_toc_entry: false
-
 ## Composition { #composition_plot }
 
 What share of each sample does each cell type have? A stacked bar plot, like
@@ -128,15 +77,15 @@ bp.pl.composition_plot(
 
 #### Conditions side by side
 
-`condition` groups the bars, and `id` puts the two samples of a donor next to each other.
+`group_key` groups the bars, and `donor_key` puts the two samples of a donor next to each other.
 
 ```python
 bp.pl.composition_plot(
     sc,
     "cell_type",
     "sample",
-    condition="condition",
-    id="donor",
+    group_key="condition",
+    donor_key="donor",
     lineages=lineages,
 )
 ```
@@ -255,51 +204,24 @@ bp.pl.milo_violin_plot(
           show_root_heading: false
           show_root_toc_entry: false
 
-## Flow { #flow_plot }
+## Milo forest plot { #milo_forest_plot }
 
-Which clusters are which cell types? A Sankey plot, like `geom_alluvium` in ggalluvial.
-
-### Basic
+The same question in one line per cell type.
 
 ```python
-bp.pl.flow_plot(sc, "leiden", "cell_type")
+bp.pl.milo_forest_plot(k.milo)
 ```
 
-![Ribbons from clusters on the left to cell types on the right](../img/basic_flow.png){ width="500" height="466" }
+![Median Milo fold change of eight cell types](../img/basic_milo_forest.png){ width="590" height="368" }
 
-### How to read it
+- The dot is the median fold change of the neighbourhoods of a cell type.
+- It does not show how much they differ. A cell type can have a median near zero and many
+  neighbourhoods that change: read the Down and Up columns, or the violins above.
+- The columns, `lineages` and `groups` work as in the violins above.
 
-- On the left are the clusters, on the right the cell types. The grey numbers are their
-  cells.
-- Each ribbon is a group of cells that has both labels. The thicker it is, the more cells.
-- It has the colour of the cell type where it ends.
-- Clusters are not in the order of their numbers. They stand where the fewest ribbons cross.
+??? info "All arguments of `milo_forest_plot`"
 
-A cluster with one ribbon is one cell type. A cluster with several ribbons mixes types, and
-a type that gets several ribbons was cut into pieces.
-
-### Go further
-
-#### Your order and titles
-
-```python
-bp.pl.flow_plot(
-    sc,
-    "leiden",
-    "cell_type",
-    lineages=lineages,
-    titles={
-        "leiden": "Leiden cluster",
-        "cell_type": "Cell type",
-    },
-)
-```
-
-![The same ribbons, related cell types together](../img/flow.png){ width="530" height="469" }
-
-??? info "All arguments of `flow_plot`"
-
-    ::: bixverse_plots.pl.flow_plot
+    ::: bixverse_plots.pl.milo_forest_plot
         options:
           show_root_heading: false
           show_root_toc_entry: false

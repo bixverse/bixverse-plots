@@ -331,7 +331,7 @@ def _sides(ax: Axes, groups: tuple[str, str]) -> None:
     half = ax.get_window_extent().width / root.dpi / 2 - 4 / 72  # less a little air
     room = half - title / 2  # on each side of the centred title
     y, va = 0.5, "center"
-    left, right = (f"higher in {g}" for g in groups)
+    left, right = (f"Higher in {g}" for g in groups)
     texts = [f"\u2190 {left}", f"{right} \u2192"]
     if _width(texts) > room:
         texts = [left, right]
@@ -356,6 +356,17 @@ def _sides(ax: Axes, groups: tuple[str, str]) -> None:
             color=colour,
             annotation_clip=False,
         )
+
+
+def _titled(column: str, titles: Mapping[str, str] | None = None) -> str:
+    """The name the reader sees: given, or the column name in words."""
+    if titles and column in titles:
+        return titles[column]
+    words = column.replace("_", " ")
+    # mixed case is a name of its own, and log is written small
+    if not words.islower() or words.startswith("log"):
+        return words
+    return words[0].upper() + words[1:]
 
 
 def _short(value: float, _at: int | None = None) -> str:

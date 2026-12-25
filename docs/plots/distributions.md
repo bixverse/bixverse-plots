@@ -210,7 +210,7 @@ bp.pl.box_plot(
 
 #### Join the dots of a donor
 
-`paired=True` draws a line between the two dots of each donor, and `id` is the column that
+`paired=True` draws a line between the two dots of each donor, and `sample_key` is the column that
 says who is who. It shows whether the change goes the same way in everybody. The table must
 have one row per donor in each box. The violins do not need that, they average the cells
 themselves.
@@ -232,7 +232,7 @@ bp.pl.box_plot(
     "share",
     split_by="condition",
     paired=True,
-    id="donor",
+    sample_key="donor",
     metric_labels={"share": "% of cells"},
     lineages=lineages,
 )
@@ -339,7 +339,7 @@ on any distribution](qc.md#raincloud_plot).
 
 ## Add p-values { #statistical-tests }
 
-Is the difference more than chance? `method=` writes p-values over any of the four plots.
+Is the difference more than chance? `method=` writes p-values over either plot.
 The arguments and their defaults are those of ggpubr in R, the names of the tests those of
 scanpy, and SciPy does the computing. [p-values on a plot](../learn/statistics.md) explains
 which test to take and why.
@@ -349,7 +349,7 @@ which test to take and why.
 | Two | `"t-test"` or `"wilcoxon"` | the same, with `paired=True` |
 | Three or more | `"anova"` or `"kruskal"` | `"friedman"`, with `paired=True` |
 
-Always name the donor column in `id`. Otherwise each cell counts as an experiment of its
+Always name the donor column in `sample_key`. Otherwise each cell counts as an experiment of its
 own, and almost every difference becomes significant.
 
 ### Two conditions in each cell type
@@ -357,13 +357,13 @@ own, and almost every difference becomes significant.
 The violins show the cells, and the test compares the means of the eight donors.
 
 ```python
-bp.pl.violin_plot(
+bp.pl.violin_box_plot(
     cells,
     "cell_type",
     "ISG15",
     split_by="condition",
     method="t-test",
-    id="donor",
+    sample_key="donor",
     paired=True,
     lineages=lineages,
 )
@@ -380,13 +380,13 @@ adjusted by Holm's method.
 `label="p.signif"` writes stars. The line under the plot explains them.
 
 ```python
-bp.pl.violin_plot(
+bp.pl.violin_box_plot(
     cells,
     "cell_type",
     "ISG15",
     split_by="condition",
     method="t-test",
-    id="donor",
+    sample_key="donor",
     paired=True,
     label="p.signif",
     lineages=lineages,
@@ -414,7 +414,7 @@ bp.pl.violin_box_plot(
         ("CD4 T", "CD8 T"),
         ("CD4 T", "CD14 mono"),
     ],
-    id="donor",
+    sample_key="donor",
     paired=True,
     lineages=lineages,
 )
@@ -427,22 +427,19 @@ bp.pl.violin_box_plot(
 `ref_group` compares each group with the one you name, marked "ref." in the plot.
 
 ```python
-treated = donors.filter(
+treated = cells.filter(
     pl.col("condition") == "stim"
 )
-bp.pl.box_plot(
+bp.pl.violin_box_plot(
     treated,
     "cell_type",
     "ISG15",
     method="t-test",
     ref_group="CD14 mono",
-    id="donor",
+    sample_key="donor",
     paired=True,
-    metric_labels={
-        "ISG15": "ISG15, mean per donor"
-    },
     lineages=lineages,
 )
 ```
 
-![Mean ISG15 per donor, each cell type against CD14 monocytes](../img/test_reference.png){ width="470" height="302" }
+![ISG15 of stimulated cells, each cell type against CD14 monocytes](../img/test_reference.png){ width="470" height="302" }

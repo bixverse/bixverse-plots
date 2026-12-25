@@ -15,7 +15,6 @@ from matplotlib.text import Text
 from bixverse_plots.look import PALE
 from bixverse_plots.pl import (
     dot_plot,
-    feature_scatter_plot,
     heatmap_plot,
     metacell_embedding_plot,
 )
@@ -68,10 +67,10 @@ def test_a_number_of_the_metacells_has_a_scale(sc, mc) -> None:
         metacell_embedding_plot(sc, mc, "nothere", "pca").ax
 
 
-def test_key_titles_are_in_lower_case(sc, mc) -> None:
+def test_key_titles_are_in_sentence_case(sc, mc) -> None:
     ax = metacell_embedding_plot(sc, mc, "mc_purity", "pca").ax
-    assert ax.child_axes[0].get_title(loc="left") == "purity"
-    assert ax.get_legend().get_title().get_text() == "cells per metacell"
+    assert ax.child_axes[0].get_title(loc="left") == "Purity"
+    assert ax.get_legend().get_title().get_text() == "Cells per metacell"
 
 
 def _drawn(ax):
@@ -103,9 +102,10 @@ def test_a_long_name_is_not_broken_in_the_title_of_the_bar(sc, mc) -> None:
     ax = metacell_embedding_plot(sc, mc, name, "pca").ax
     renderer = _drawn(ax)
     bar = ax.child_axes[0]
-    assert bar.get_title(loc="left") == name
+    shown = bar.get_title(loc="left")
+    assert shown.split() == ["Pct", *name.split("_")[1:]]  # words, none broken
     title = next(
-        t for t in bar.findobj(Text) if t.get_text() == name
+        t for t in bar.findobj(Text) if t.get_text() == shown
     ).get_window_extent(renderer)
     assert title.x1 <= ax.figure.bbox.x1
 
@@ -147,7 +147,7 @@ def test_kept_adds_the_share_of_a_type_in_a_metacell_of_that_type(sc, mc) -> Non
     ax = drawn.ax
     assert [t for t in _entries(ax) if "(" in t] == expected
     key = next(c for c in ax.get_children() if isinstance(c, Legend))
-    assert key.get_title().get_text() == "metacells, % of cells kept"
+    assert key.get_title().get_text() == "Metacells, % of cells kept"
     box = key.get_window_extent(_drawn(ax))
     assert box.x1 <= ax.figure.bbox.x1
     plain = metacell_embedding_plot(sc, mc, "cell_type", "pca").ax
@@ -192,12 +192,9 @@ def test_metacells_are_not_called_cells(sc, mc) -> None:
     legend = dot_plot(mc, ["g0", "g20"], "parity").ax.get_legend()
     assert legend is not None
     assert legend.get_title().get_text() == "% of metacells"
-    hexagons = feature_scatter_plot(mc, "g0", "g20", geom="hex").figure
-    said = {t.get_text() for t in hexagons.findobj(Text)}
-    assert "metacells per\nhexagon" in said
     heat = heatmap_plot(mc, ["g0"], "parity", max_cells_per_group=2).figure
     said = {t.get_text() for t in heat.findobj(Text)}
-    assert any(s.startswith("2 metacells per group") for s in said)
+    assert any(s.startswith("2 random metacells per group") for s in said)
 
 
 def test_a_narrow_figure_keeps_both_legends_of_long_types_inside(sc, mc) -> None:

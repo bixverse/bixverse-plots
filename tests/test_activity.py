@@ -9,7 +9,6 @@ from bixverse_plots.look import DOWN, UP
 from bixverse_plots.pl import (
     activity_heatmap_plot,
     activity_target_plot,
-    deg_heatmap_plot,
     embedding_plot,
     volcano_plot,
 )
@@ -62,7 +61,7 @@ def test_the_highest_source_is_on_top_and_a_missing_pair_is_no_zero(scores) -> N
     assert red > blue
     marks = plot.figure.findobj(PathCollection)
     assert [np.shape(c.get_offsets())[0] for c in marks] == [1]
-    assert "activity score" in _said(plot)
+    assert "Activity score" in _said(plot)
     assert "no score" in _said(plot)
 
 
@@ -124,9 +123,9 @@ def test_a_target_counts_by_its_change_times_its_weight(targets) -> None:
     assert sorted(named) == ["ISG15", "KIT"]
     legend = [t.get_text() for t in ax.get_legend().get_texts()]
     assert legend == [
-        "fits an active factor (2)",
-        "against (2)",
-        "repressed target (2)",
+        "Supports activity (2)",
+        "Against (2)",
+        "Repressed target (2)",
     ]
     assert ax.get_ylabel() == "z \N{MULTIPLICATION SIGN} weight"
 
@@ -134,7 +133,7 @@ def test_a_target_counts_by_its_change_times_its_weight(targets) -> None:
 def test_a_target_that_did_not_change_takes_no_side(targets) -> None:
     ax = activity_target_plot(targets.with_columns(z=0.0)).ax
     legend = [t.get_text() for t in ax.get_legend().get_texts()]
-    assert legend[:2] == ["fits an active factor (0)", "against (0)"]
+    assert legend[:2] == ["Supports activity (0)", "Against (0)"]
 
 
 def test_ranks_are_whole_numbers(targets) -> None:
@@ -175,31 +174,11 @@ def test_scores_are_not_called_genes_or_fold_changes() -> None:
     res = pl.DataFrame(
         {"source": ["STAT1", "MYC"], "es": [12.0, -5.0], "fdr": [1e-9, 1e-4]}
     )
-    plot = volcano_plot(res, label="source", log_fc="es", kind="activity")
+    plot = volcano_plot(res, label_col="source", log_fc="es", kind="activity")
     said = _said(plot)
-    assert plot.ax.get_xlabel() == "activity score"
-    assert "total = 2 scores" in said
+    assert plot.ax.get_xlabel() == "Activity score"
+    assert "2 scores, FDR < 0.05" in said
     assert "Up (1)" in said
     assert "fold" not in said and "FC" not in said and "gene" not in said
     boxed = [t for t in plot.ax.texts if t.get_bbox_patch() is not None]
     assert {t.get_fontstyle() for t in boxed} == {"normal"}
-
-
-def test_the_heatmap_of_donor_scores_says_score() -> None:
-    donors = pl.DataFrame(
-        {
-            "condition": ["a", "a", "b", "b"],
-            "STAT1": [1.0, 2, 8, 9],
-            "MYC": [5.0, 4, 1, 0],
-        }
-    )
-    res = pl.DataFrame(
-        {"source": ["STAT1", "MYC"], "es": [12.0, -5.0], "fdr": [1e-9, 1e-4]}
-    )
-    plot = deg_heatmap_plot(
-        donors, res, "condition", label="source", log_fc="es", kind="activity"
-    )
-    assert "score" in [t.get_text() for t in _texts(plot)]
-    assert "FC" not in _said(plot)
-    name = next(t for t in _texts(plot) if t.get_text() == "STAT1")
-    assert name.get_fontstyle() == "normal"
