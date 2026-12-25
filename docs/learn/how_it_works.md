@@ -1,6 +1,6 @@
 # How every plot works
 
-All 31 plots follow the same few rules. Learn them here on one map and one violin, and you
+All 32 plots follow the same few rules. Learn them here on one map and one violin, and you
 can use the rest.
 
 ## The data

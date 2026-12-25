@@ -59,6 +59,7 @@ plot](statistics.md).
 | I want to see | Plot |
 | --- | --- |
 | all genes of a test | [![](../img/thumb/volcano_plot.svg) Volcano](../plots/differential.md#volcano_plot) |
+| genes of a test, and in every cell type | [![](../img/thumb/volcano_heatmap_plot.svg) Volcano and heatmap](../plots/differential.md#volcano_heatmap_plot) |
 
 It draws the result of a test that you ran before. Test samples, not single cells:
 [p-values on a plot](statistics.md#do-not-test-cells) says why.

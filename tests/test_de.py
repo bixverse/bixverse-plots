@@ -12,11 +12,12 @@ from matplotlib.axes import Axes
 from matplotlib.collections import PathCollection
 from matplotlib.colors import to_hex
 from matplotlib.figure import Figure
+from matplotlib.patches import ConnectionPatch
 from matplotlib.transforms import Bbox
 
 from bixverse_plots import labels
-from bixverse_plots.look import GREY, INK
-from bixverse_plots.pl import volcano_plot
+from bixverse_plots.look import GREY, INK, UP
+from bixverse_plots.pl import volcano_heatmap_plot, volcano_plot
 
 pytestmark = pytest.mark.usefixtures("nature")
 
@@ -465,3 +466,113 @@ def test_a_named_triangle_gets_no_ring(frame: pl.DataFrame) -> None:
     ax = volcano_plot(frame, highlight=["g1", "g2"]).ax  # g2 has an fdr of 0
     ring = next(c for c in ax.collections if c.get_gid() == "named")
     assert sorted(ring.get_sizes()) == [0, 9]
+
+
+def test_volcano_heatmap_plot_links_every_named_gene_to_its_own_row():
+    res = pl.DataFrame(
+        {
+            "feature_id": ["A", "B", "C", "D", "E"],
+            "log_fc": [3.0, -4.0, 2.0, 0.1, -2.0],
+            "fdr": [1e-9, 1e-8, 1e-7, 0.9, 1e-3],
+        }
+    )
+    by_type = pl.DataFrame(
+        {
+            "cell_type": ["T", "T", "T", "NK", "NK"],
+            "feature_id": ["A", "B", "E", "A", "D"],
+            "log_fc": [2.5, -3.0, -1.0, 5.0, 1.0],
+            "pct_exp": [50.0, 25.0, 10.0, 80.0, 5.0],
+        }
+    )
+    figure = volcano_heatmap_plot(res, by_type, pct="pct_exp", n_genes=2).figure
+    _, _, names, dots = figure.axes[:4]
+    texts = sorted(names.texts, key=lambda t: t.get_position()[1])
+    # up on top, then down; D passes no cutoff and is not named
+    assert {t.get_text() for t in texts[:2]} == {"A", "C"}
+    assert {t.get_text() for t in texts[2:]} == {"B", "E"}
+    # every line runs from the point of its gene to the row of its name
+    at = dict(
+        zip(
+            "ABCDE", zip(res["log_fc"], -np.log10(res["fdr"]), strict=True), strict=True
+        )
+    )
+    links = [a for a in figure.artists if isinstance(a, ConnectionPatch)]
+    assert len(links) == 8  # to the shoulder, then flat to the name
+    for link, flat in zip(links[::2], links[1::2], strict=True):
+        assert link.xy2 == flat.xy1
+        name = next(t for t in texts if t.get_position()[1] == flat.xy2[1])
+        np.testing.assert_allclose(link.xy1, at[name.get_text()])
+    # with `pct`, the dots of a row are those of its gene
+    row = {t.get_text(): t.get_position()[1] for t in texts}
+    drawn = dots.collections[0]
+    spot = {
+        tuple(p): v
+        for p, v in zip(
+            np.asarray(drawn.get_offsets()).tolist(),
+            np.asarray(drawn.get_array()),
+            strict=True,
+        )
+    }
+    assert spot == {
+        (0, row["A"]): 5.0, (1, row["A"]): 2.5, (1, row["B"]): -3.0, (1, row["E"]): -1.0
+    }  # fmt: skip
+    assert any("not tested" in t.get_text() for t in dots.texts)
+
+    # without it, tiles: the same values, and a hole where there is none
+    tiles = volcano_heatmap_plot(res, by_type, n_genes=2).figure.axes[3]
+    values = np.ma.filled(tiles.collections[0].get_array(), np.nan)
+    np.testing.assert_array_equal(values[int(row["A"])], [5.0, 2.5])
+    np.testing.assert_array_equal(values[int(row["B"])], [np.nan, -3.0])
+
+    # without the groups: the volcano and the names, selected genes, grey if not passing
+    figure = volcano_heatmap_plot(res, highlight=["D", "A"]).figure
+    assert len(figure.axes) == 3
+    colours = {t.get_text(): t.get_color() for t in figure.axes[2].texts}
+    assert colours == {"A": UP, "D": GREY}
+
+    with pytest.raises(ValueError, match="highlight"):
+        volcano_heatmap_plot(res, lfc_threshold=10)
+    with pytest.raises(ValueError, match="by_group"):
+        volcano_heatmap_plot(res, by_type.drop("cell_type"))
+    for wrong in (200.0, None, np.nan):
+        table = by_type.with_columns(pct_exp=pl.lit(wrong, dtype=pl.Float64))
+        with pytest.raises(ValueError, match="percent"):
+            volcano_heatmap_plot(res, table, pct="pct_exp")
+    with pytest.raises(ValueError, match="needs `by_group`"):
+        volcano_heatmap_plot(res, pct="pct_exp")
+    with pytest.raises(ValueError, match="more than one"):
+        volcano_heatmap_plot(res, pl.concat([by_type, by_type]))
+
+    # the option reaches the points, and the default still depends on their number
+    for plot in (volcano_plot, volcano_heatmap_plot):
+        points = plot(res, rasterized=True).figure.axes[0].collections
+        assert points[0].get_rasterized()
+        assert not plot(res).figure.axes[0].collections[0].get_rasterized()
+
+
+def test_volcano_heatmap_lines_of_one_colour_do_not_cross() -> None:
+    rng = np.random.default_rng(0)
+    change = rng.normal(0, 1.5, 2_000)
+    res = pl.DataFrame(
+        {
+            "feature_id": [f"g{i}" for i in range(2_000)],
+            "log_fc": change,
+            "fdr": 10 ** -(np.abs(change) * rng.uniform(0, 4, 2_000)),
+        }
+    )
+    figure = volcano_heatmap_plot(res, n_genes=30).figure
+    figure.canvas.draw()
+    links = [a for a in figure.artists if isinstance(a, ConnectionPatch)][::2]
+    ends = []
+    for link in links:
+        path = np.asarray(link.get_path().vertices)
+        ends.append((link.get_edgecolor(), path[0], path[-1]))
+
+    def side(a, b, c):
+        return np.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+
+    for (one, a, b), (other, c, d) in itertools.combinations(ends, 2):
+        if np.allclose(one, other):
+            assert not (
+                side(a, b, c) != side(a, b, d) and side(c, d, a) != side(c, d, b)
+            )

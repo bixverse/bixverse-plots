@@ -304,6 +304,27 @@ def volcano_plot():
     return [*cut, line([(8, 86), (88, 86)], GREY, 1.5), *coloured(spots, colours, 1.9)]
 
 
+@drawing
+def volcano_heatmap_plot():
+    own = np.random.default_rng(5)  # RNG would redraw every plot after this one
+    change = own.normal(0, 0.8, 90)
+    high = 55 * (np.abs(change) / 2.2).clip(0, 1) * own.uniform(0.4, 1.1, 90) + 3
+    spots = list(zip(22 + 7 * change, 84 - high))
+    colours = [FAINT if abs(c) < 0.6 else UP if c > 0 else "#4d86a5" for c in change]
+    level = np.r_[np.ones(3), -np.ones(3)][:, None] * own.uniform(0.2, 1, (6, 4))
+    named = [*np.argsort(-change)[:3], *np.argsort(change)[:3]]
+    links = [
+        line([spots[i], (56, 18 + 12 * row)], UP if row < 3 else "#4d86a5", 0.8)
+        for row, i in enumerate(named)
+    ]
+    return [
+        line([(4, 87), (42, 87)], GREY, 1.5),
+        *coloured(spots, colours, 1.6),
+        *links,
+        *tiles(signed(level.ravel()), 4, 58, 12, 34, 72, 1.5),
+    ]
+
+
 # transcription factors
 
 

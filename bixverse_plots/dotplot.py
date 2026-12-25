@@ -20,6 +20,7 @@ from matplotlib.transforms import (
     Affine2D,
     Affine2DBase,
     ScaledTranslation,
+    Transform,
     blended_transform_factory,
 )
 
@@ -195,6 +196,29 @@ def _unit(x: Source) -> str:
     return "metacells" if isinstance(x, bv.MetaCells) else "cells"
 
 
+def _colour_key(
+    ax: Axes, norm: Normalize, cmap: str | Colormap, title: str
+) -> Transform:
+    """An upright colour bar right of the axes. Returns the corner it hangs from."""
+    figure = ax.figure
+    # inches from the top right of the axes, which the layout may still resize
+    top = ScaledTranslation(1, 1, cast("Affine2DBase", ax.transAxes))
+    corner = figure.dpi_scale_trans + top
+    bar = ax.inset_axes((0.15, -0.72, 0.09, 0.5), transform=corner)
+    low, high = cast("float", norm.vmin), cast("float", norm.vmax)
+    keys = figure.colorbar(
+        ScalarMappable(norm, cmap),
+        cax=bar,
+        ticks=[low, (low + high) / 2, high],
+        format=FuncFormatter(_short),
+    )
+    keys.minorticks_off()
+    keys.outline.set_visible(False)
+    bar.tick_params(labelsize=5, length=1.5)
+    bar.set_title(title, fontsize=6, loc="left")
+    return corner
+
+
 def _dots(
     ax: Axes,
     xs: np.ndarray,
@@ -204,9 +228,13 @@ def _dots(
     cmap: str | Colormap,
     title: str,
     unit: str,
+    limits: tuple[float, float] | None = None,
 ) -> None:
     """The dots and their two keys, to the right of the axes."""
-    low, high = min(0.0, float(np.min(colour))), float(np.max(colour)) or 1.0
+    low, high = limits or (
+        min(0.0, float(np.min(colour))),
+        float(np.max(colour)) or 1.0,
+    )
     norm = Normalize(low, high)
     ax.scatter(
         xs,
@@ -219,21 +247,7 @@ def _dots(
         linewidths=0.3,
         clip_on=False,
     )
-    figure = ax.figure
-    # inches from the top right of the axes, which the layout may still resize
-    top = ScaledTranslation(1, 1, cast("Affine2DBase", ax.transAxes))
-    corner = figure.dpi_scale_trans + top
-    bar = ax.inset_axes((0.15, -0.72, 0.09, 0.5), transform=corner)
-    keys = figure.colorbar(
-        ScalarMappable(norm, cmap),
-        cax=bar,
-        ticks=[low, (low + high) / 2, high],
-        format=FuncFormatter(_short),
-    )
-    keys.minorticks_off()
-    keys.outline.set_visible(False)
-    bar.tick_params(labelsize=5, length=1.5)
-    bar.set_title(title, fontsize=6, loc="left")
+    corner = _colour_key(ax, norm, cmap, title)
     shares = (25, 50, 75, 100)
     handles = [
         Line2D(

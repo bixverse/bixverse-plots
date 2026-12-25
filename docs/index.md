@@ -91,6 +91,7 @@ Which genes change between two conditions
 <div class="thumbs" markdown>
 
 - [![](img/thumb/volcano_plot.svg) Volcano](plots/differential.md#volcano_plot)
+- [![](img/thumb/volcano_heatmap_plot.svg) Volcano and heatmap](plots/differential.md#volcano_heatmap_plot)
 
 </div>
 

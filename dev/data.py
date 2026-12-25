@@ -189,6 +189,32 @@ def kang_activity() -> SimpleNamespace:
     return SimpleNamespace(**pickle.loads(results.read_bytes()))
 
 
+def kang_by_type() -> pl.DataFrame:
+    """edgeR, stim against ctrl, in every cell type: a row per gene and cell type.
+
+    `pct_exp` is the percent of the cells of that type that express the gene.
+    """
+    results = CACHE / "kang_by_type.parquet"
+    if not results.exists():
+        sc = kang().sc
+        tables = [
+            _stim_against_ctrl(sc, t)[0].with_columns(cell_type=pl.lit(t))
+            for t in sc.obs(filtered=True)["cell_type"].unique().sort()
+        ]
+        table = pl.concat(tables)
+        genes = table["feature_id"].unique().sort().to_list()
+        share = bv.pl.extract_dot_plot_data(sc, genes, "cell_type").select(
+            pl.col("gene").cast(pl.String).alias("feature_id"),
+            pl.col("group").cast(pl.String).alias("cell_type"),
+            "pct_exp",
+        )
+        table = table.with_columns(pl.col("feature_id", "cell_type").cast(pl.String))
+        table.join(share, on=["feature_id", "cell_type"], how="left").write_parquet(
+            results
+        )
+    return pl.read_parquet(results)
+
+
 def _ulm(z: pl.DataFrame, net: pl.DataFrame, tmin: int = 5) -> pl.DataFrame:
     """The t value of z on the weights of every source, over all tested genes."""
     y = z["z"].to_numpy()

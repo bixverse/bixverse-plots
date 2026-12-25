@@ -13,7 +13,7 @@ from bixverse_plots.atac import (
     tss_profile_plot,
 )
 from bixverse_plots.bars import bar_plot
-from bixverse_plots.de import volcano_plot
+from bixverse_plots.de import volcano_heatmap_plot, volcano_plot
 from bixverse_plots.distributions import (
     box_plot,
     raincloud_plot,
@@ -68,5 +68,6 @@ __all__ = [
     "tss_profile_plot",
     "violin_box_plot",
     "violin_plot",
+    "volcano_heatmap_plot",
     "volcano_plot",
 ]

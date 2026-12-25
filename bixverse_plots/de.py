@@ -8,24 +8,32 @@ import polars as pl
 from beartype import beartype
 from matplotlib.axes import Axes
 from matplotlib.collections import PathCollection
-from matplotlib.colors import to_rgba
+from matplotlib.colors import Normalize, to_rgba
+from matplotlib.patches import ConnectionPatch
 from matplotlib.ticker import MaxNLocator
+from scipy.optimize import linear_sum_assignment
 
+from bixverse_plots.dotplot import _colour_key, _dots
 from bixverse_plots.labels import _boxed_labels
 from bixverse_plots.look import (
+    DIVERGING,
     DOWN,
     GREY,
     INK,
     UP,
     Kind,
+    _codes,
+    _levels,
     _pick,
     _plottable,
     _sides,
+    _width,
 )
-from bixverse_plots.panels import _new_axes, atomic
+from bixverse_plots.panels import Plot, _new_axes, _new_figure, atomic
 from bixverse_plots.trends import _symbols
 
 _COLOURS = ("#cfcfca", DOWN, UP)  # not significant, down, up
+_SHOULDER = 1.04  # where lines to names turn flat, in widths of the volcano
 
 
 @atomic
@@ -44,6 +52,7 @@ def volcano_plot(
     feature_labels: Mapping[str, str] | None = None,
     groups: tuple[str, str] | None = None,
     kind: Kind = "genes",
+    rasterized: bool | None = None,
     ax: Axes | None = None,
 ) -> Axes:
     """Fold change against significance, with the top genes labelled.
@@ -80,6 +89,9 @@ def volcano_plot(
         kind: `"activity"` if the rows are activity scores of transcription
             factors or pathways, not genes: the plot then says score instead of
             fold change, and names are not in italics.
+        rasterized: Draw the points as one picture inside a PDF or SVG; text and
+            lines stay sharp. `None` does so above 10,000 genes. The file gets
+            smaller only with about 15,000 genes or more.
         ax: Your own axes, to draw on at once. Make and save the figure inside
             `plt.style.context("bixverse_plots.nature")`.
 
@@ -98,9 +110,7 @@ def volcano_plot(
     data = _plottable(frame, (log_fc, fdr, label_col), (log_fc, fdr))
     change = data[log_fc].to_numpy().astype(float)
     adjusted = data[fdr].to_numpy().astype(float)
-    above = adjusted[adjusted > 0]
-    floor = min(above.min(), fdr_threshold) if len(above) else 1e-300
-    height = -np.log10(np.maximum(adjusted, floor))
+    height = _height(adjusted, fdr_threshold)
     below = adjusted < fdr_threshold
     significant = below & (np.abs(change) >= lfc_threshold)
     classes = significant * (1 + (change > 0))
@@ -119,7 +129,11 @@ def volcano_plot(
     if ax is None:
         ax = _new_axes(120 / 25.4, 105 / 25.4)
     off_scale, zero = shown != change, adjusted <= 0
-    handles = _draw_classes(ax, shown, height, change, classes, off_scale, zero)
+    if rasterized is None:
+        rasterized = len(data) > 10_000
+    handles = _draw_classes(
+        ax, shown, height, change, classes, off_scale, zero, rasterized
+    )
     if below.any():
         ax.set_xlim(low, high)
     # the fdr line stays in view even when no gene reaches it
@@ -166,9 +180,252 @@ def volcano_plot(
     names = [shown_as.get(n, n) for n in names]
     _label_genes(
         ax, names, shown, height, colours, picked, label_size,
-        italic=genes, triangles=off_scale | zero,
+        italic=genes, triangles=off_scale | zero, rasterized=rasterized,
     )  # fmt: skip
     return ax
+
+
+@beartype
+def volcano_heatmap_plot(
+    frame: pl.DataFrame,
+    by_group: pl.DataFrame | None = None,
+    *,
+    contrast: str = "cell_type",
+    pct: str | None = None,
+    label_col: str = "feature_id",
+    log_fc: str = "log_fc",
+    fdr: str = "fdr",
+    fdr_threshold: float | int = 0.05,
+    lfc_threshold: float | int = 1.0,
+    n_genes: int = 10,
+    highlight: str | Sequence[str] | None = None,
+    feature_labels: Mapping[str, str] | None = None,
+    groups: tuple[str, str] | None = None,
+    rasterized: bool | None = None,
+) -> Plot:
+    """A volcano plot with a line from each named gene to its row of a heatmap.
+
+    The names stand in one column beside the volcano, up genes above down genes,
+    red and blue like their points; a gene under the cutoffs is grey. With
+    `by_group`, each name starts a row: the fold change of the gene in every
+    group, for instance every cell type, red up and blue down on a scale as long
+    on both sides. With `pct` the tiles become dots, sized by the percent of
+    cells expressing the gene. A cross is a gene without a value in that group,
+    mostly because too few cells expressed it to be tested. No p-value is shown
+    beside the names: colour says how large a change is, not how certain.
+    Nothing is tested here.
+
+    Args:
+        frame: The comparison of the volcano plot, one row per gene.
+        by_group: The same comparison done in every group, one row per gene and
+            group, with the columns `label_col`, `log_fc` and `contrast`.
+        contrast: Column of `by_group` with the group. An Enum sets the order.
+        pct: Column of `by_group` with the percent of cells expressing the gene,
+            0 to 100, to draw dots of that size instead of tiles.
+        label_col: Gene name column, in both tables.
+        log_fc: Log fold change column, in both tables.
+        fdr: Adjusted p value column of `frame`.
+        fdr_threshold: Significant genes are below this.
+        lfc_threshold: Significant genes change at least this much either way.
+        n_genes: How many significant genes to name each way, up and down, most
+            significant first.
+        highlight: Name exactly these genes instead.
+        feature_labels: Gene name to the name to print.
+        groups: The two groups compared, to say under the volcano which is
+            higher on each side, for instance `("ctrl", "stim")`. The first
+            is the group higher where the fold change is negative.
+        rasterized: Draw the points of the volcano as one picture inside a PDF
+            or SVG, as in `volcano_plot`.
+
+    Returns:
+        The plot.
+
+    Raises:
+        ValueError: If a column or a highlighted gene is missing, there is no
+            gene to name, `by_group` has none of the genes, a gene has more than
+            one row in a group, or `pct` is outside 0 to 100.
+
+    Examples:
+        >>> volcano_heatmap_plot(res, by_cell_type, contrast="cell_type")
+        >>> volcano_heatmap_plot(res, highlight=["ISG15", "CD14"])
+    """
+    data = _plottable(frame, (log_fc, fdr, label_col), (log_fc, fdr))
+    change = data[log_fc].to_numpy().astype(float)
+    adjusted = data[fdr].to_numpy().astype(float)
+    significant = (adjusted < fdr_threshold) & (np.abs(change) >= lfc_threshold)
+    text = data[label_col].cast(pl.String)
+    picked = _pick(text, adjusted, change, significant, n_genes, highlight, label_col)
+    # a name that stands twice is named once, by its most significant row
+    best = picked[np.argsort(adjusted[picked], kind="stable")]
+    picked = best[text.gather(best.tolist()).is_first_distinct().to_numpy()]
+    if not len(picked):
+        raise ValueError(
+            "No gene to show: lower the cutoffs or name some with `highlight`"
+        )
+    genes = text.gather(picked.tolist()).to_list()
+
+    if pct and by_group is None:
+        raise ValueError("`pct` needs `by_group`")
+    columns: list[str] = []
+    table = size = np.empty((0, 0))
+    if by_group is not None:
+        needed = (label_col, contrast, log_fc, *([pct] if pct else []))
+        if missing := [c for c in needed if c not in by_group.columns]:
+            raise ValueError(f"Columns not in by_group: {missing}")
+        values = _plottable(by_group, needed, (log_fc,))
+        values = values.drop_nulls([label_col, contrast])
+        values = values.filter(pl.col(label_col).cast(pl.String).is_in(genes))
+        if not values.height:
+            raise ValueError("`by_group` has none of the genes named in the volcano")
+        if values.select(label_col, contrast).is_duplicated().any():
+            raise ValueError(f"A gene has more than one row in one `{contrast}`")
+        columns = _levels(by_group[contrast])  # also those that tested none
+        table = np.full((len(genes), len(columns)), np.nan)
+        rows = _codes(values[label_col].cast(pl.String), genes)
+        at = rows, _codes(values[contrast], columns)
+        table[at] = values[log_fc]
+        if pct:
+            size = np.zeros(table.shape)
+            share = values[pct].cast(pl.Float64).to_numpy()  # null is nan
+            if not ((share >= 0) & (share <= 100)).all():
+                raise ValueError(f"`{pct}` must be a percent, 0 to 100, in every row")
+            size[at] = share
+
+    shown_as = _symbols(
+        frame[label_col].cast(pl.String).drop_nulls().to_list(), feature_labels
+    )
+    named = [shown_as.get(g, g) for g in genes]
+    x, y = change[picked], _height(adjusted, fdr_threshold)[picked]
+    colours = [
+        (UP if c > 0 else DOWN) if passes else GREY
+        for c, passes in zip(x, significant[picked], strict=True)
+    ]
+    # only an edgeR result (it has log_cpm) is known to be log2
+    log = r"log$_2$" if "log_cpm" in frame.columns else "log"
+
+    def draw() -> Axes:
+        # inches: volcano, room for the lines, names, dots
+        widths = [3.2, 0.5, _width(named) + 0.08]
+        if columns:
+            widths.append(0.17 * len(columns))
+        # taller for long names under the columns, so that the rows keep their room
+        below = max(0.0, _width(columns) - 0.7) if columns else 0.0
+        height = max(3.5, 0.16 * len(genes) + 1.2) + below
+        figure = _new_figure(sum(widths) + (1.3 if columns else 0.5), height)
+        axes = figure.subplots(1, len(widths), width_ratios=widths)
+        volcano, gap, names, *matrix = axes
+        volcano_plot(
+            frame, label_col=label_col, log_fc=log_fc, fdr=fdr,
+            fdr_threshold=fdr_threshold, lfc_threshold=lfc_threshold, n_genes=0,
+            groups=groups, rasterized=rasterized, ax=volcano,
+        )  # fmt: skip
+        gap.set_axis_off()
+        names.set_axis_off()
+
+        low, high = volcano.get_xlim()
+        start = np.clip(x, low, high)
+        # no ring on a triangle, which says that the gene is further out
+        ringed = (start == x) & (adjusted[picked] > 0)
+        volcano.scatter(
+            start, y, s=np.where(ringed, 12, 0), c=colours, edgecolors=INK,
+            linewidths=0.5,
+        )  # fmt: skip
+        # up above down, and inside each the order whose lines are shortest, which
+        # then do not cross: exactly so, as they end on one line in the volcano's axes
+        bottom, top = volcano.get_ylim()
+        spots = np.column_stack(
+            [(start - low) / (high - low), (y - bottom) / (top - bottom)]
+        )
+        slots = 1 - (np.arange(len(genes)) + 0.5) / len(genes)
+        order = np.empty(len(genes), dtype=int)
+        first = 0
+        for rising in (True, False):
+            own = np.flatnonzero((x > 0) == rising)
+            here = slots[first : first + len(own)]
+            ends = np.column_stack([np.full(len(own), _SHOULDER), here])
+            length = np.linalg.norm(spots[own, None] - ends[None], axis=2)
+            gene, row = linear_sum_assignment(length)
+            order[first + row] = own[gene]
+            first += len(own)
+
+        names.set_xlim(0, 1)
+        names.set_ylim(len(genes) - 0.5, -0.5)
+        for row, i in enumerate(order):
+            names.text(
+                0.04, row, named[i], va="center", fontsize=6, fontstyle="italic",
+                color=colours[i],
+            )  # fmt: skip
+            shoulder = (_SHOULDER, slots[row])
+            for a, b, from_, to in (
+                ((start[i], y[i]), shoulder, volcano.transData, volcano.transAxes),
+                (shoulder, (0, row), volcano.transAxes, names.transData),
+            ):
+                link = ConnectionPatch(
+                    a, b, from_, to, color=colours[i], linewidth=0.4, alpha=0.6
+                )
+                link.set_in_layout(False)
+                figure.add_artist(link)
+
+        if matrix:
+            shares = size[order] if pct else None
+            _gene_rows(matrix[0], table[order], shares, columns, log)
+        return volcano
+
+    return Plot(draw)
+
+
+def _gene_rows(
+    ax: Axes,
+    table: np.ndarray,
+    size: np.ndarray | None,
+    columns: list[str],
+    log: str,
+) -> None:
+    """A row per gene and a column per group, a cross where there is no value.
+
+    Tiles, or with `size` dots. Plain matplotlib, so that lines can meet the rows.
+    """
+    ax.set_xlim(-0.6, len(columns) - 0.4)
+    ax.set_ylim(len(table) - 0.5, -0.5)
+    ax.set_xticks(range(len(columns)), columns, rotation=90)
+    ax.set_yticks([])
+    ax.tick_params(length=0, labelsize=6)
+    ax.minorticks_off()
+    ax.grid(False)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    there = ~np.isnan(table)
+    top = float(np.abs(table[there]).max()) or 1.0
+    title = f"{log} fold change"
+    if size is None:
+        norm = Normalize(-top, top)
+        ax.pcolormesh(
+            np.arange(len(columns) + 1) - 0.5, np.arange(len(table) + 1) - 0.5,
+            np.ma.masked_invalid(table), cmap=DIVERGING, norm=norm,
+            edgecolors="white", linewidth=0.5,
+        )  # fmt: skip
+        _colour_key(ax, norm, DIVERGING, title)
+    else:
+        ys, xs = np.nonzero(there)
+        _dots(
+            ax, xs, ys, size[there], table[there], DIVERGING, title, "cells",
+            limits=(-top, top),
+        )  # fmt: skip
+    if not there.all():
+        ys, xs = np.nonzero(~there)
+        ax.scatter(xs, ys, marker="x", s=6, color=GREY, linewidths=0.5)
+        ax.annotate(
+            "\N{MULTIPLICATION SIGN}: not tested", (1, 1), xycoords="axes fraction",
+            xytext=(0, 3), textcoords="offset points", ha="right", va="bottom",
+            fontsize=5.5, color=GREY,
+        )  # fmt: skip
+
+
+def _height(adjusted: np.ndarray, fdr_threshold: float) -> np.ndarray:
+    """`-log10`; zeros at the smallest value above zero, or at the threshold."""
+    above = adjusted[adjusted > 0]
+    floor = min(above.min(), fdr_threshold) if len(above) else 1e-300
+    return -np.log10(np.maximum(adjusted, floor))
 
 
 @beartype
@@ -180,6 +437,7 @@ def _draw_classes(
     classes: np.ndarray,
     off_scale: np.ndarray,
     at_top: np.ndarray,
+    rasterized: bool,
 ) -> list[PathCollection]:
     """One scatter per class, returned in the order of `_COLOURS`.
 
@@ -198,7 +456,7 @@ def _draw_classes(
                 facecolors=to_rgba(colour, 0.6),
                 edgecolors=colour,
                 linewidths=0.2,
-                rasterized=len(xs) > 10_000,
+                rasterized=rasterized,
             )
         )
     edges = (off_scale & (change < 0), off_scale & (change > 0), at_top & ~off_scale)
@@ -228,6 +486,7 @@ def _label_genes(
     *,
     italic: bool = True,
     triangles: np.ndarray | None = None,
+    rasterized: bool | None = None,
 ) -> None:
     """Boxed gene names off the points, outlined in the colour of their point."""
     if not len(picked):
@@ -237,8 +496,8 @@ def _label_genes(
     size_of = 9 if triangles is None else np.where(triangles[picked], 0, 9)
     ax.scatter(
         xs[picked], ys[picked], s=size_of, facecolors=[colours[i] for i in picked],
-        edgecolors=INK, linewidths=0.6, zorder=3, rasterized=len(xs) > 10_000,
-        gid="named",
+        edgecolors=INK, linewidths=0.6, zorder=3, gid="named",
+        rasterized=len(xs) > 10_000 if rasterized is None else rasterized,
     )  # fmt: skip
     ax.margins(0.15)  # room for the boxes where no limit is set
     _boxed_labels(
