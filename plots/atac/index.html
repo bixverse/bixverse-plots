@@ -1311,7 +1311,7 @@ has a fragment.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">tss</span><span class="p">,</span> <span class="n">lengths</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">fragment_profiles</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">fragments</span><span class="p">,</span> <span class="n">gtf</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">tss</span><span class="p">,</span> <span class="n">lengths</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">fragment_profiles</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">fragments</span><span class="o">=</span><span class="n">fragments</span><span class="p">,</span> <span class="n">gtf</span><span class="o">=</span><span class="n">gtf</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">fragment_length_plot</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span>
 </code></pre></div>
 
@@ -1429,7 +1429,7 @@ cutoffs from it. Up to eight groups share the axes; more get a panel each.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">tss</span><span class="p">,</span> <span class="n">lengths</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">fragment_profiles</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">fragments</span><span class="p">,</span> <span class="n">gtf</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">tss</span><span class="p">,</span> <span class="n">lengths</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">fragment_profiles</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">fragments</span><span class="o">=</span><span class="n">fragments</span><span class="p">,</span> <span class="n">gtf</span><span class="o">=</span><span class="n">gtf</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">tss_profile_plot</span><span class="p">(</span><span class="n">tss</span><span class="p">)</span>
 </code></pre></div>
 
@@ -1440,7 +1440,7 @@ cutoffs from it. Up to eight groups share the axes; more get a panel each.</p>
 <h2 id="peak_to_gene_plot">Peaks and a gene<a class="headerlink" href="#peak_to_gene_plot" title="Permanent link">&para;</a></h2>
 <p>Which open places near a gene go with its expression? They may be its switches.</p>
 <h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">peak_to_gene_plot</span><span class="p">(</span><span class="n">links</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">peak_to_gene_plot</span><span class="p">(</span><span class="n">links</span><span class="p">,</span> <span class="n">gene</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_peak_to_gene.png"><img alt="Peaks around LYZ, each a stem with its correlation" height="285" src="../../img/basic_peak_to_gene.png" width="640" /></a></p>
 <p><code>links</code> is the result of <code>bv.atac.peak_to_gene</code>. Run it with <code>fdr=None</code>, or the peaks that
@@ -1460,7 +1460,7 @@ are not linked are missing.</p>
 <p><code>n_labels</code> writes the position of the peaks with the lowest FDR, which you can paste into a
 genome browser.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">peak_to_gene_plot</span><span class="p">(</span>
-    <span class="n">links</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">,</span> <span class="n">n_labels</span><span class="o">=</span><span class="mi">3</span>
+    <span class="n">links</span><span class="p">,</span> <span class="n">gene</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">,</span> <span class="n">n_labels</span><span class="o">=</span><span class="mi">3</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/peak_to_gene_labels.png"><img alt="The three strongest peaks of LYZ with their positions" height="285" src="../../img/peak_to_gene_labels.png" width="640" /></a></p>
@@ -1571,8 +1571,8 @@ gene is not in the table, or its name stands for several gene ids.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">links</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">peak_to_gene</span><span class="p">(</span><span class="n">mm</span><span class="p">,</span> <span class="n">gtf</span><span class="p">,</span> <span class="s2">"leiden"</span><span class="p">,</span> <span class="n">fdr</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">peak_to_gene_plot</span><span class="p">(</span><span class="n">links</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">links</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">atac</span><span class="o">.</span><span class="n">peak_to_gene</span><span class="p">(</span><span class="n">mm</span><span class="p">,</span> <span class="n">gtf</span><span class="o">=</span><span class="n">gtf</span><span class="p">,</span> <span class="n">group_by</span><span class="o">=</span><span class="s2">"leiden"</span><span class="p">,</span> <span class="n">fdr</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">peak_to_gene_plot</span><span class="p">(</span><span class="n">links</span><span class="p">,</span> <span class="n">gene</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 </code></pre></div>
 
 

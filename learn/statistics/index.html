@@ -1317,7 +1317,7 @@ other half got interferon beta (<code>stim</code>).</p>
 
 <span class="c1"># 218 MB, the first time only</span>
 <span class="n">file</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">download_kang_pbmc</span><span class="p">()</span>
-<span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span><span class="s2">"kang"</span><span class="p">,</span> <span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="s2">"kang"</span><span class="p">,</span> <span class="n">h5_path</span><span class="o">=</span><span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
 <span class="c1"># one row per cell</span>
 <span class="n">names</span> <span class="o">=</span> <span class="p">{</span>
@@ -1327,7 +1327,7 @@ other half got interferon beta (<code>stim</code>).</p>
 <span class="p">}</span>
 <span class="n">cells</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">extract_gene_expression</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="p">[</span><span class="s2">"LGALS3"</span><span class="p">,</span> <span class="s2">"GNLY"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">],</span>
+    <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"LGALS3"</span><span class="p">,</span> <span class="s2">"GNLY"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">],</span>
     <span class="n">obs_cols</span><span class="o">=</span><span class="p">[</span><span class="o">*</span><span class="n">names</span><span class="p">,</span> <span class="s2">"multiplets"</span><span class="p">],</span>
 <span class="p">)</span>
 <span class="n">cells</span> <span class="o">=</span> <span class="n">cells</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
@@ -1345,8 +1345,8 @@ other half got interferon beta (<code>stim</code>).</p>
 <p>Does interferon change <em>LGALS3</em> in monocytes?</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
     <span class="n">monocytes</span><span class="p">,</span>
-    <span class="s2">"condition"</span><span class="p">,</span>
-    <span class="s2">"LGALS3"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"LGALS3"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1363,8 +1363,8 @@ becomes "significant".</p>
 compares those averages. The violins still show the cells.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
     <span class="n">monocytes</span><span class="p">,</span>
-    <span class="s2">"condition"</span><span class="p">,</span>
-    <span class="s2">"LGALS3"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"LGALS3"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -1377,9 +1377,9 @@ compares those averages. The violins still show the cells.</p>
     <span class="s2">"donor"</span><span class="p">,</span> <span class="s2">"condition"</span>
 <span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"LGALS3"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
-    <span class="n">means</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"donor"</span><span class="p">),</span>
-    <span class="s2">"condition"</span><span class="p">,</span>
-    <span class="s2">"LGALS3"</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="n">means</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"donor"</span><span class="p">),</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"LGALS3"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -1398,21 +1398,21 @@ inside each donor. Here is <em>GNLY</em> in NK cells, first without pairing:</p>
 <span class="p">)</span>
 <span class="n">apart</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
     <span class="n">means</span><span class="p">,</span>
-    <span class="s2">"condition"</span><span class="p">,</span>
-    <span class="s2">"GNLY"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"GNLY"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">joined</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
     <span class="n">means</span><span class="p">,</span>
-    <span class="s2">"condition"</span><span class="p">,</span>
-    <span class="s2">"GNLY"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"GNLY"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">apart</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Not paired"</span><span class="p">)</span> <span class="o">|</span> <span class="n">joined</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
-    <span class="s2">"Paired"</span>
+<span class="n">apart</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Not paired"</span><span class="p">)</span> <span class="o">|</span> <span class="n">joined</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"Paired"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/stats_paired.png"><img alt="GNLY of eight donors, not paired with p = 0.32 and paired with p = 0.00032" height="350" src="../../img/stats_paired.png" width="550" /></a></p>
@@ -1456,8 +1456,8 @@ pairs you care about in <code>comparisons=</code>.</p>
 <h2 id="eight-donors-have-a-limit">Eight donors have a limit<a class="headerlink" href="#eight-donors-have-a-limit" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
     <span class="n">means</span><span class="p">,</span>
-    <span class="s2">"condition"</span><span class="p">,</span>
-    <span class="s2">"GNLY"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"GNLY"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"wilcoxon"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -1529,8 +1529,8 @@ in R's <code>p.adjust</code>:</p>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
     <span class="n">means</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"wilcoxon"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>

@@ -1281,7 +1281,7 @@ can write <a href="#statistical-tests">p-values</a>.</p>
 <span class="p">]</span>
 <span class="n">cells</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">extract_gene_expression</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="p">[</span><span class="s2">"CD74"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">],</span>
+    <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD74"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">],</span>
     <span class="n">obs_cols</span><span class="o">=</span><span class="p">[</span>
         <span class="s2">"cell_type"</span><span class="p">,</span>
         <span class="s2">"condition"</span><span class="p">,</span>
@@ -1301,13 +1301,13 @@ can write <a href="#statistical-tests">p-values</a>.</p>
 <span class="p">}</span>
 </code></pre></div>
 </details>
-<p>The first argument can also be the object itself: <code>bp.pl.violin_plot(sc, "cell_type",
-"CD74")</code> draws all eight cell types. The table is there to show five.</p>
+<p>The first argument can also be the object itself: <code>bp.pl.violin_plot(sc, groupby="cell_type",
+variable="CD74")</code> draws all eight cell types. The table is there to show five.</p>
 <h2 id="violin_plot">Violin<a class="headerlink" href="#violin_plot" title="Permanent link">&para;</a></h2>
 <p>How high is a gene in each group, and is it so in all cells or only in some? Like <code>VlnPlot</code>
 in Seurat or <code>geom_violin</code> in ggplot2.</p>
 <h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"CD74"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_violin.png"><img alt="Violins of CD74 in five cell types" height="267" src="../../img/basic_violin.png" width="470" /></a></p>
 <p>The arguments are the data, the column with the groups and the column with the numbers.</p>
@@ -1329,8 +1329,8 @@ small foot.</p>
 numbers on top count the cells of each half.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
     <span class="n">cells</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1341,8 +1341,8 @@ numbers on top count the cells of each half.</p>
 <code>detected=True</code> writes that share under the plot.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
     <span class="n">cells</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">detected</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
@@ -1577,8 +1577,8 @@ or a log scale, or the <code>method</code> cannot be run.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">violin_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">violin_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">violin_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">violin_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1589,7 +1589,7 @@ or a log scale, or the <code>method</code> cannot be run.</p>
 <p>Where is the middle of each group, and how far do the values spread? Like <code>geom_boxplot</code> in
 ggplot2.</p>
 <h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"CD74"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_box.png"><img alt="Box plots of CD74 in five cell types" height="267" src="../../img/basic_box.png" width="470" /></a></p>
 <h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
@@ -1607,7 +1607,7 @@ For a gene in single cells, take the violin.</p>
 <h4 id="many-groups">Many groups<a class="headerlink" href="#many-groups" title="Permanent link">&para;</a></h4>
 <p>This is where a box plot is at its best. Here are the counts per cell in all 16 samples.
 <code>lib_size</code> gets a log axis without asking.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"lib_size"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"lib_size"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/box_samples.png"><img alt="Box plots of the counts per cell in 16 samples" height="227" src="../../img/box_samples.png" width="700" /></a></p>
 <h4 id="one-value-per-donor">One value per donor<a class="headerlink" href="#one-value-per-donor" title="Permanent link">&para;</a></h4>
@@ -1622,8 +1622,8 @@ all of them as dots.</p>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
     <span class="n">donors</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span>
         <span class="s2">"ISG15"</span><span class="p">:</span> <span class="s2">"ISG15, mean per donor"</span>
@@ -1649,8 +1649,8 @@ themselves.</p>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
     <span class="n">shares</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"share"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"share"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
@@ -1878,8 +1878,10 @@ value per donor in a box, or the <code>method</code> cannot be run.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">box_plot</span><span class="p">(</span><span class="n">per_donor</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">box_plot</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">per_donor</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1890,7 +1892,7 @@ value per donor in a box, or the <code>method</code> cannot be run.</p>
 <p>What is the shape, and where exactly are the quartiles?</p>
 <h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
-    <span class="n">cells</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"CD74"</span>
+    <span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_violin_box.png"><img alt="Violins with a white box inside, CD74 in five cell types" height="267" src="../../img/basic_violin_box.png" width="470" /></a></p>
@@ -1905,8 +1907,8 @@ value per donor in a box, or the <code>method</code> cannot be run.</p>
 <h4 id="two-conditions-side-by-side_1">Two conditions side by side<a class="headerlink" href="#two-conditions-side-by-side_1" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">cells</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
@@ -2140,8 +2142,10 @@ or a log scale, or the <code>method</code> cannot be run.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">violin_box_plot</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -2151,7 +2155,7 @@ or a log scale, or the <code>method</code> cannot be run.</p>
 <h2 id="raincloud_plot">Raincloud<a class="headerlink" href="#raincloud_plot" title="Permanent link">&para;</a></h2>
 <p>What do the cells themselves look like?</p>
 <h3 id="basic_3">Basic<a class="headerlink" href="#basic_3" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"CD74"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_raincloud.png"><img alt="Rainclouds of CD74 in five cell types" height="267" src="../../img/basic_raincloud.png" width="470" /></a></p>
 <h3 id="how-to-read-it_3">How to read it<a class="headerlink" href="#how-to-read-it_3" title="Permanent link">&para;</a></h3>
@@ -2166,8 +2170,8 @@ or a log scale, or the <code>method</code> cannot be run.</p>
 <h4 id="two-conditions-side-by-side_2">Two conditions side by side<a class="headerlink" href="#two-conditions-side-by-side_2" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">raincloud_plot</span><span class="p">(</span>
     <span class="n">cells</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
@@ -2389,8 +2393,10 @@ a group, there is nothing to draw, or the <code>method</code> cannot be run.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">raincloud_plot</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -2429,8 +2435,8 @@ own, and almost every difference becomes significant.</p>
 <p>The violins show the cells, and the test compares the means of the eight donors.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">cells</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
@@ -2446,8 +2452,8 @@ adjusted by Holm's method.</p>
 <p><code>label="p.signif"</code> writes stars. The line under the plot explains them.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">cells</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
@@ -2463,11 +2469,11 @@ also get one p-value over all groups, the top line. These cell types come from t
 donors, so the test is paired.</p>
 <div class="highlight"><pre><span></span><code><span class="n">obs</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
-    <span class="n">obs</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+    <span class="n">x</span><span class="o">=</span><span class="n">obs</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
         <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cell_type"</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">types</span><span class="p">)</span>
     <span class="p">),</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"nnz"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"friedman"</span><span class="p">,</span>
     <span class="n">comparisons</span><span class="o">=</span><span class="p">[</span>
         <span class="p">(</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"CD8 T"</span><span class="p">),</span>
@@ -2486,8 +2492,8 @@ donors, so the test is paired.</p>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">treated</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
     <span class="n">ref_group</span><span class="o">=</span><span class="s2">"CD14 mono"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>

@@ -1206,7 +1206,7 @@ is the usual one, and every plot here takes any other that the object holds.</p>
 <h2 id="embedding_plot">Map of cells<a class="headerlink" href="#embedding_plot" title="Permanent link">&para;</a></h2>
 <p>Which groups of cells are there, and where do they lie? Like <code>DimPlot</code> in Seurat.</p>
 <h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_embedding.png"><img alt="UMAP of 24,673 cells, one colour per cell type" height="448" src="../../img/basic_embedding.png" width="520" /></a></p>
 <p>The arguments are the object, the name of the embedding, and the column of <code>obs</code> that
@@ -1225,8 +1225,8 @@ colours the cells.</p>
 of one colour, and puts them together in the legend.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"umap"</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">labels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1236,8 +1236,8 @@ of one colour, and puts them together in the legend.</p>
 <p>Name a colour for every value. This works for any text column.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"umap"</span><span class="p">,</span>
-    <span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">colours</span><span class="o">=</span><span class="p">{</span>
         <span class="s2">"ctrl"</span><span class="p">:</span> <span class="s2">"#9aa5ab"</span><span class="p">,</span>
         <span class="s2">"stim"</span><span class="p">:</span> <span class="s2">"#a8323e"</span><span class="p">,</span>
@@ -1250,15 +1250,15 @@ of one colour, and puts them together in the legend.</p>
 whole numbers. To colour by something new, take the table out, add a column and draw the
 table.</p>
 <div class="highlight"><pre><span></span><code><span class="n">table</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">extract_embedding_data</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="n">obs_cols</span><span class="o">=</span><span class="p">[</span><span class="s2">"lib_size"</span><span class="p">]</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">obs_cols</span><span class="o">=</span><span class="p">[</span><span class="s2">"lib_size"</span><span class="p">]</span>
 <span class="p">)</span>
 <span class="n">table</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span>
     <span class="n">log10_counts</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"lib_size"</span><span class="p">)</span><span class="o">.</span><span class="n">log10</span><span class="p">()</span>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
     <span class="n">table</span><span class="p">,</span>
-    <span class="s2">"umap"</span><span class="p">,</span>
-    <span class="s2">"log10_counts"</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"log10_counts"</span><span class="p">,</span>
     <span class="n">cmap</span><span class="o">=</span><span class="s2">"cividis"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1292,7 +1292,7 @@ table.</p>
 </tbody>
 </table>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/embedding_hex.png"><img alt="The UMAP in hexagons, each in the colour of its most common cell type" height="448" src="../../img/embedding_hex.png" width="520" /></a></p>
@@ -1453,8 +1453,8 @@ below one, or <code>lineages</code> or <code>colours</code> misses a value.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1464,7 +1464,7 @@ below one, or <code>lineages</code> or <code>colours</code> misses a value.</p>
 <h2 id="feature_plot">Gene on the map<a class="headerlink" href="#feature_plot" title="Permanent link">&para;</a></h2>
 <p>Which cells express a gene? Like <code>FeaturePlot</code> in Seurat.</p>
 <h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_feature.png"><img alt="UMAP coloured by the expression of LYZ" height="290" src="../../img/basic_feature.png" width="290" /></a></p>
 <h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
@@ -1482,7 +1482,7 @@ below one, or <code>lineages</code> or <code>colours</code> misses a value.</p>
 <h4 id="several-genes">Several genes<a class="headerlink" href="#several-genes" title="Permanent link">&para;</a></h4>
 <p>Give a list. Every gene gets its own colour scale, with the numbers beside the map. So
 compare cells within a map, not one map with the next.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">])</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">])</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/feature.png"><img alt="CD3D, MS4A1 and LYZ, each on its own map" height="253" src="../../img/feature.png" width="700" /></a></p>
 <h4 id="one-scale-for-all-genes">One scale for all genes<a class="headerlink" href="#one-scale-for-all-genes" title="Permanent link">&para;</a></h4>
@@ -1490,7 +1490,7 @@ compare cells within a map, not one map with the next.</p>
 <code>ncol</code> is the number of maps in a row, and <code>feature_labels</code> renames a gene.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="p">[</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="s2">"IFIT1"</span><span class="p">,</span> <span class="s2">"CXCL10"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span>
+    <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="s2">"IFIT1"</span><span class="p">,</span> <span class="s2">"CXCL10"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span>
     <span class="n">scale_mode</span><span class="o">=</span><span class="s2">"shared"</span><span class="p">,</span>
     <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
     <span class="n">feature_labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"CXCL10"</span><span class="p">:</span> <span class="s2">"CXCL10 (IP-10)"</span><span class="p">},</span>
@@ -1503,7 +1503,7 @@ two conditions can be compared. The maps mix the cells of all donors. To test a 
 use a <a href="../distributions/#statistical-tests">violin plot with donors</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="p">[</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="s2">"CXCL10"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span>
+    <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="s2">"CXCL10"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1513,7 +1513,7 @@ use a <a href="../distributions/#statistical-tests">violin plot with donors</a>.
 a hexagon has the mean of all its cells, with and without the gene. A few cells with a
 stray count no longer stand out, and the islands that really use the gene do.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/feature_hex.png"><img alt="CD3D, MS4A1 and LYZ in hexagons coloured by the mean" height="253" src="../../img/feature_hex.png" width="700" /></a></p>
@@ -1698,7 +1698,7 @@ or <code>bins</code> is below one, or a frame lacks the <code>split_by</code> co
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">])</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">])</span>
 </code></pre></div>
 
 
@@ -1709,10 +1709,10 @@ or <code>bins</code> is below one, or a frame lacks the <code>split_by</code> co
 <p>Which cell types are connected? PAGA counts how often the cells of two groups are
 neighbours, compared with what chance would give.</p>
 <h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">paga_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">paga</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">paga_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">paga_res</span><span class="o">=</span><span class="n">k</span><span class="o">.</span><span class="n">paga</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_paga.png"><img alt="PAGA graph of eight cell types over the UMAP" height="448" src="../../img/basic_paga.png" width="520" /></a></p>
-<p><code>k.paga</code> is the result of <code>bv.traj.run_paga(sc, "cell_type")</code>.</p>
+<p><code>k.paga</code> is the result of <code>bv.traj.run_paga(sc, cluster_col="cell_type")</code>.</p>
 <h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A circle is a cell type, and the key names it by its colour. It stands in the middle of
@@ -1727,7 +1727,7 @@ these are blood cells that finished developing, and most types are still joined.
 <h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
 <h4 id="only-the-strong-connections">Only the strong connections<a class="headerlink" href="#only-the-strong-connections" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">paga_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">k</span><span class="o">.</span><span class="n">paga</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">paga_res</span><span class="o">=</span><span class="n">k</span><span class="o">.</span><span class="n">paga</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/paga_strong.png"><img alt="PAGA graph with connections of 0.5 and more" height="448" src="../../img/paga_strong.png" width="520" /></a></p>
@@ -1856,7 +1856,7 @@ which joins almost everything.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">paga_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">bv</span><span class="o">.</span><span class="n">traj</span><span class="o">.</span><span class="n">run_paga</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">))</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">paga_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">paga_res</span><span class="o">=</span><span class="n">bv</span><span class="o">.</span><span class="n">traj</span><span class="o">.</span><span class="n">run_paga</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">cluster_col</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">))</span>
 </code></pre></div>
 
 

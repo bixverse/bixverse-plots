@@ -1302,12 +1302,12 @@ compare. Two lines in matplotlib show the result.</p>
 
 
 <span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span>
-    <span class="n">curve</span><span class="p">(</span><span class="s2">"stability"</span><span class="p">,</span> <span class="s2">"Stability"</span><span class="p">),</span>
-    <span class="n">curve</span><span class="p">(</span><span class="s2">"best_error"</span><span class="p">,</span> <span class="s2">"Relative error"</span><span class="p">),</span>
+    <span class="n">curve</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"stability"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Stability"</span><span class="p">),</span>
+    <span class="n">curve</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"best_error"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Relative error"</span><span class="p">),</span>
     <span class="n">ncol</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">share</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span>
     <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-<span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mf">2.4</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mf">2.4</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_nmf_k_sweep.png"><img alt="Stability and error for 4 to 12 programmes" height="354" src="../../img/basic_nmf_k_sweep.png" width="340" /></a></p>
 <ul>
@@ -1455,7 +1455,7 @@ cluster, shown under the title. 1 where the runs agree.</p>
 
 <p><span class="doc-section-title">Examples:</span></p>
     <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">nmf</span><span class="o">.</span><span class="n">consensus_nmf</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">program_plot</span><span class="p">(</span><span class="n">bv</span><span class="o">.</span><span class="n">nmf</span><span class="o">.</span><span class="n">get_w</span><span class="p">(</span><span class="n">res</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">program_plot</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="n">bv</span><span class="o">.</span><span class="n">nmf</span><span class="o">.</span><span class="n">get_w</span><span class="p">(</span><span class="n">res</span><span class="p">))</span>
 </code></pre></div>
 
 
@@ -1466,13 +1466,13 @@ cluster, shown under the title. 1 where the runs agree.</p>
 <p>Where are the programmes used? The <a href="../embeddings/#feature_plot">gene map</a> draws any number
 from zero up. Give it a table with the place of every cell and a column per programme.</p>
 <div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">extract_embedding_data</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="n">obs_cols</span><span class="o">=</span><span class="p">[</span><span class="s2">"cell_idx"</span><span class="p">]</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">obs_cols</span><span class="o">=</span><span class="p">[</span><span class="s2">"cell_idx"</span><span class="p">]</span>
 <span class="p">)</span>
 <span class="n">cells</span> <span class="o">=</span> <span class="n">umap</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
     <span class="n">bv</span><span class="o">.</span><span class="n">nmf</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span><span class="n">res</span><span class="p">),</span> <span class="n">on</span><span class="o">=</span><span class="s2">"cell_idx"</span>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span>
-    <span class="n">cells</span><span class="p">,</span> <span class="n">weights</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">value</span><span class="o">=</span><span class="s2">"score"</span>
+    <span class="n">cells</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">weights</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">value</span><span class="o">=</span><span class="s2">"score"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_nmf_embedding.png"><img alt="Score of six programmes on the UMAP" height="507" src="../../img/basic_nmf_embedding.png" width="700" /></a></p>
@@ -1484,7 +1484,7 @@ from zero up. Give it a table with the place of every cell and a column per prog
 <h2 id="nmf_usage_plot">Score by cell<a class="headerlink" href="#nmf_usage_plot" title="Permanent link">&para;</a></h2>
 <p>Which programmes make up the cells of each type?</p>
 <h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">nmf_usage_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">nmf_usage_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">usage</span><span class="o">=</span><span class="n">res</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_nmf_usage.png"><img alt="Stacked scores of six programmes in cells of every type" height="256" src="../../img/basic_nmf_usage.png" width="700" /></a></p>
 <h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
@@ -1516,9 +1516,9 @@ and treated ones programme 6.</p>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
 <span class="p">}</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span>
-    <span class="n">scores</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"cell_idx"</span><span class="p">),</span>
-    <span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">),</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="n">scores</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"cell_idx"</span><span class="p">),</span>
+    <span class="n">features</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">names</span><span class="p">),</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">feature_labels</span><span class="o">=</span><span class="n">names</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
     <span class="n">annotation_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
@@ -1563,7 +1563,7 @@ can be seen.</p>
           <div class="doc-md-description">
             <p><code>bixverse.nmf.consensus_nmf</code> result, whose programmes all have the
 same length, so that their scores compare. Or a table with <code>cell_idx</code>
-and one column per programme.</p>
+(<code>meta_cell_idx</code> for meta cells) and one column per programme.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1665,7 +1665,7 @@ and one column per programme.</p>
 
 <p><span class="doc-section-title">Examples:</span></p>
     <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">nmf</span><span class="o">.</span><span class="n">consensus_nmf</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">nmf_usage_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">nmf_usage_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">usage</span><span class="o">=</span><span class="n">res</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1797,7 +1797,7 @@ not finite, <code>n_genes</code> is below 1, or <code>colours</code> misses a pr
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">program_heatmap_plot</span><span class="p">(</span><span class="n">bv</span><span class="o">.</span><span class="n">nmf</span><span class="o">.</span><span class="n">get_w</span><span class="p">(</span><span class="n">res</span><span class="p">))</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">program_heatmap_plot</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="n">bv</span><span class="o">.</span><span class="n">nmf</span><span class="o">.</span><span class="n">get_w</span><span class="p">(</span><span class="n">res</span><span class="p">))</span>
 </code></pre></div>
 
 
@@ -1810,9 +1810,9 @@ itself, with six programmes each. That gives 96. It needs the <code>heatmap</cod
 <h3 id="basic_3">Basic<a class="headerlink" href="#basic_3" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># one column per programme: "101 ctrl_01", ...</span>
 <span class="n">every</span> <span class="o">=</span> <span class="n">kang_programmes</span><span class="p">()</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">program_similarity_plot</span><span class="p">(</span><span class="n">every</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">program_similarity_plot</span><span class="p">(</span><span class="n">every</span><span class="p">,</span> <span class="n">grouping</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_program_similarity.png"><img alt="Similarity of 96 programmes from 16 samples in eight blocks" height="431" src="../../img/basic_program_similarity.png" width="700" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/basic_program_similarity.png"><img alt="Similarity of 96 programmes from 16 samples in eight blocks" height="436" src="../../img/basic_program_similarity.png" width="700" /></a></p>
 <h3 id="how-to-read-it_3">How to read it<a class="headerlink" href="#how-to-read-it_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Rows and columns are the same 96 programmes.</li>
@@ -1836,7 +1836,7 @@ strip with the condition.</p>
 <span class="p">}</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">program_similarity_plot</span><span class="p">(</span>
     <span class="n">every</span><span class="p">,</span>
-    <span class="mi">8</span><span class="p">,</span>
+    <span class="n">grouping</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
     <span class="n">annotation</span><span class="o">=</span><span class="n">condition</span><span class="p">,</span>
     <span class="n">annotation_title</span><span class="o">=</span><span class="s2">"Condition"</span><span class="p">,</span>
     <span class="n">samples</span><span class="o">=</span><span class="n">sample_of</span><span class="p">,</span>
@@ -1998,8 +1998,8 @@ miss one.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">program_similarity_plot</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">program_similarity_plot</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">meta_programme_of</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">program_similarity_plot</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">grouping</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">program_similarity_plot</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">grouping</span><span class="o">=</span><span class="n">meta_programme_of</span><span class="p">)</span>
 </code></pre></div>
 
 

@@ -1294,9 +1294,9 @@ minute.</p>
 
 <span class="c1"># 218 MB, the first time only</span>
 <span class="n">file</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">download_kang_pbmc</span><span class="p">()</span>
-<span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span><span class="s2">"kang"</span><span class="p">,</span> <span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="s2">"kang"</span><span class="p">,</span> <span class="n">h5_path</span><span class="o">=</span><span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">bv</span><span class="o">.</span><span class="n">pp</span><span class="o">.</span><span class="n">find_hvg</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">bv</span><span class="o">.</span><span class="n">pp</span><span class="o">.</span><span class="n">calculate_pca</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">bv</span><span class="o">.</span><span class="n">pp</span><span class="o">.</span><span class="n">calculate_pca</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">no_pcs</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">bv</span><span class="o">.</span><span class="n">graph</span><span class="o">.</span><span class="n">find_neighbours</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">bv</span><span class="o">.</span><span class="n">embed</span><span class="o">.</span><span class="n">umap</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
 </code></pre></div>
@@ -1304,7 +1304,7 @@ minute.</p>
 <p>Every plot is a function in <code>bp.pl</code>, and its name ends in <code>_plot</code>. bixverse has 10 of them
 too, in <code>bixverse.pl</code>. They have the same names here and take the same first arguments.</p>
 <p>First say what to draw from, then what to draw:</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/works_feature.png"><img alt="UMAP coloured by the expression of LYZ" height="297" src="../../img/works_feature.png" width="390" /></a></p>
 <p>Everything after that has a default. You write such an argument with its name, as in
@@ -1321,7 +1321,7 @@ whole list. In a notebook, <code>help(bp.pl.feature_plot)</code> shows the same.
 cells you filtered, or data from elsewhere. <code>sc.obs(filtered=True)</code> gives you the table of
 the cells, and <code>bv.pl.extract_gene_expression</code> adds genes to it, like <code>FetchData</code> in Seurat.</p>
 <div class="highlight"><pre><span></span><code><span class="n">cells</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">extract_gene_expression</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="p">[</span><span class="s2">"LYZ"</span><span class="p">],</span> <span class="n">obs_cols</span><span class="o">=</span><span class="p">[</span><span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"stim"</span><span class="p">]</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"LYZ"</span><span class="p">],</span> <span class="n">obs_cols</span><span class="o">=</span><span class="p">[</span><span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"stim"</span><span class="p">]</span>
 <span class="p">)</span>
 <span class="n">three</span> <span class="o">=</span> <span class="p">[</span>
     <span class="s2">"B cells"</span><span class="p">,</span>
@@ -1329,7 +1329,7 @@ the cells, and <code>bv.pl.extract_gene_expression</code> adds genes to it, like
     <span class="s2">"CD14+ Monocytes"</span><span class="p">,</span>
 <span class="p">]</span>
 <span class="n">some</span> <span class="o">=</span> <span class="n">cells</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">three</span><span class="p">))</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">some</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">some</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/works_table.png"><img alt="LYZ in three cell types" height="289" src="../../img/works_table.png" width="360" /></a></p>
 <p>A pandas table works after <code>pl.from_pandas(table)</code>. If your filter leaves no cells, the plot
@@ -1364,7 +1364,7 @@ expression test for <code>volcano_plot</code>. Their pages say which bixverse fu
 as in the examples.</p>
 <p><code>split_by</code> cuts each group in two or more, most often by condition:</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
-    <span class="n">some</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"stim"</span>
+    <span class="n">some</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">,</span> <span class="n">split_by</span><span class="o">=</span><span class="s2">"stim"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/works_split.png"><img alt="LYZ in three cell types, control on the left and stimulated on the right" height="289" src="../../img/works_split.png" width="360" /></a></p>
@@ -1387,7 +1387,7 @@ all plots, write once which cell types belong together:</p>
     <span class="s2">"Megakaryocyte"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Megakaryocytes"</span><span class="p">],</span>
 <span class="p">}</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/works_lineages.png"><img alt="UMAP with related cell types in shades of one colour" height="448" src="../../img/works_lineages.png" width="650" /></a></p>
@@ -1416,13 +1416,13 @@ a column of your own table upright, since it may not be a gene.</p>
 <h2 id="change-a-plot">Change a plot<a class="headerlink" href="#change-a-plot" title="Permanent link">&para;</a></h2>
 <p>The function returns a plot object. In a notebook it shows itself when it is the last line
 of a cell. Before that nothing is drawn, so you can still change it:</p>
-<div class="highlight"><pre><span></span><code><span class="n">plot</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">some</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">plot</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span><span class="n">some</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 <span class="n">plot</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
-    <span class="s2">"Monocytes make lysozyme"</span><span class="p">,</span> <span class="s2">"8 donors"</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"Monocytes make lysozyme"</span><span class="p">,</span> <span class="n">subtitle</span><span class="o">=</span><span class="s2">"8 donors"</span>
 <span class="p">)</span>
-<span class="n">plot</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="s2">"column"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">plot</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"column"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="n">plot</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">each</span><span class="p">(</span>
-    <span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span>
+    <span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span>
         <span class="s2">"LYZ, log expression"</span>
     <span class="p">)</span>
 <span class="p">)</span>
@@ -1454,7 +1454,7 @@ of a cell. Before that nothing is drawn, so you can still change it:</p>
 <td>The same, but your function gets all axes at once</td>
 </tr>
 <tr>
-<td><code>.save("plot.pdf")</code></td>
+<td><code>.save(path="plot.pdf")</code></td>
 <td>Writes a file</td>
 </tr>
 </tbody>
@@ -1468,9 +1468,9 @@ and <code>.each</code> leaves them alone.</p>
 <h2 id="put-plots-together">Put plots together<a class="headerlink" href="#put-plots-together" title="Permanent link">&para;</a></h2>
 <p><code>a | b</code> puts two plots side by side and <code>a / b</code> one above the other, as in patchwork:</p>
 <div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
 <span class="p">)</span>
-<span class="n">gene</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<span class="n">gene</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 <span class="n">umap</span> <span class="o">|</span> <span class="n">gene</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/works_panel.png"><img alt="The map of cell types beside the map of LYZ" height="320" src="../../img/works_panel.png" width="700" /></a></p>

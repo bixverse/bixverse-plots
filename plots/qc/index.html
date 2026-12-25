@@ -1213,7 +1213,7 @@ bixverse writes both while loading.</p>
 <h2 id="density_plot">Density by sample<a class="headerlink" href="#density_plot" title="Permanent link">&para;</a></h2>
 <p>Do the samples look alike, and which cells lie far from the rest?</p>
 <h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">density_plot</span><span class="p">(</span><span class="n">four</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">density_plot</span><span class="p">(</span><span class="n">four</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_density.png"><img alt="Genes per cell in four samples, with cutoffs" height="320" src="../../img/basic_density.png" width="490" /></a></p>
 <h3 id="how-to-read-it">How to read it<a class="headerlink" href="#how-to-read-it" title="Permanent link">&para;</a></h3>
@@ -1237,8 +1237,8 @@ T cells.</p>
 genes.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">density_plot</span><span class="p">(</span>
     <span class="n">four</span><span class="p">,</span>
-    <span class="s2">"sample"</span><span class="p">,</span>
-    <span class="s2">"nnz"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">,</span>
     <span class="n">threshold</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
     <span class="n">direction</span><span class="o">=</span><span class="s2">"below"</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1386,7 +1386,12 @@ a negative value or a sample that is half zeros.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">density_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="s2">"nnz"</span><span class="p">,</span> <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"nnz"</span><span class="p">:</span> <span class="s2">"Genes per cell"</span><span class="p">})</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">density_plot</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">sc</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"nnz"</span><span class="p">:</span> <span class="s2">"Genes per cell"</span><span class="p">},</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1402,10 +1407,10 @@ any quality filter.</p>
 <div class="highlight"><pre><span></span><code><span class="n">two</span> <span class="o">=</span> <span class="n">pbmc</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
     <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"Multiome 3k"</span>
 <span class="p">)</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span><span class="n">two</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span><span class="n">two</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_mito.png"><img alt="Mitochondrial share against genes per cell in two samples" height="274" src="../../img/basic_mito.png" width="520" /></a></p>
-<p>The share is in the column <code>mito</code>, where <code>bv.qc.gene_set_proportions(sc, {"mito":
+<p>The share is in the column <code>mito</code>, where <code>bv.qc.gene_set_proportions(sc, gene_set_list={"mito":
 mito_genes})</code> writes it.</p>
 <h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
 <ul>
@@ -1424,12 +1429,12 @@ mito_genes})</code> writes it.</p>
 <p>Each sample gets its own cutoff. The third one holds nuclei, prepared in another way, and
 here it has a much larger share than the other two. Their cutoff would throw most of it
 away.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span><span class="n">pbmc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span><span class="n">pbmc</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/mito.png"><img alt="Three samples, each with its own cutoff" height="246" src="../../img/mito.png" width="700" /></a></p>
 <h4 id="one-cutoff-for-all">One cutoff for all<a class="headerlink" href="#one-cutoff-for-all" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span>
-    <span class="n">two</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="n">hard_threshold</span><span class="o">=</span><span class="mf">0.05</span>
+    <span class="n">two</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">hard_threshold</span><span class="o">=</span><span class="mf">0.05</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/mito_hard.png"><img alt="Two samples with the same cutoff at 5%" height="274" src="../../img/mito_hard.png" width="520" /></a></p>
@@ -1564,9 +1569,9 @@ MADs, on the scale of <code>variable</code>.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">bv</span><span class="o">.</span><span class="n">qc</span><span class="o">.</span><span class="n">gene_set_proportions</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="p">{</span><span class="s2">"mito"</span><span class="p">:</span> <span class="n">mito_genes</span><span class="p">})</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">mito_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">mito_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="n">hard_threshold</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">bv</span><span class="o">.</span><span class="n">qc</span><span class="o">.</span><span class="n">gene_set_proportions</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">gene_set_list</span><span class="o">=</span><span class="p">{</span><span class="s2">"mito"</span><span class="p">:</span> <span class="n">mito_genes</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mito_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">mito_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">hard_threshold</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1583,7 +1588,7 @@ cells in red.</p>
 <span class="p">}</span>
 <span class="n">qc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">qc</span><span class="o">.</span><span class="n">run_cell_qc</span><span class="p">(</span>
     <span class="n">numbers</span><span class="p">,</span>
-    <span class="n">four</span><span class="p">[</span><span class="s2">"cell_idx"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+    <span class="n">cells_to_keep</span><span class="o">=</span><span class="n">four</span><span class="p">[</span><span class="s2">"cell_idx"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
     <span class="n">groups</span><span class="o">=</span><span class="n">four</span><span class="p">[</span><span class="s2">"sample"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">(),</span>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">qc</span><span class="p">)</span>

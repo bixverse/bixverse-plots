@@ -1303,9 +1303,9 @@ journal.</p>
 <h2 id="side-by-side">Side by side<a class="headerlink" href="#side-by-side" title="Permanent link">&para;</a></h2>
 <p>Give each plot a name, then join them. <code>|</code> puts them side by side, <code>/</code> one above the other.</p>
 <div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
 <span class="p">)</span>
-<span class="n">gene</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">)</span>
+<span class="n">gene</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 <span class="n">umap</span> <span class="o">|</span> <span class="n">gene</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../img/panel_basic.png"><img alt="A map of the cells beside a map of LYZ" height="408" src="../img/panel_basic.png" width="700" /></a></p>
@@ -1316,24 +1316,24 @@ gene) / dots</code> has two plots above and one below.</p>
 letter for each plot, and <code>\n</code> starts a new row.</p>
 <div class="highlight"><pre><span></span><code><span class="n">genes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">]</span>
 <span class="n">dots</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
 <span class="p">)</span>
 <span class="n">bars</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"sample"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
     <span class="n">group_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">donor_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">figure</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span>
-    <span class="n">umap</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Cell types"</span><span class="p">),</span>
-    <span class="n">dots</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Markers"</span><span class="p">),</span>
-    <span class="n">bars</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Composition per donor"</span><span class="p">),</span>
+    <span class="n">umap</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Cell types"</span><span class="p">),</span>
+    <span class="n">dots</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Markers"</span><span class="p">),</span>
+    <span class="n">bars</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Composition per donor"</span><span class="p">),</span>
     <span class="n">design</span><span class="o">=</span><span class="s2">"AB</span><span class="se">\n</span><span class="s2">CC"</span><span class="p">,</span>  <span class="c1"># A and B on top, C across</span>
     <span class="n">legend</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">,</span>  <span class="c1"># one legend for all</span>
 <span class="p">)</span>
-<span class="n">figure</span> <span class="o">=</span> <span class="n">figure</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="s2">"page"</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">)</span>
+<span class="n">figure</span> <span class="o">=</span> <span class="n">figure</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">6.5</span><span class="p">)</span>
 <span class="n">figure</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../img/panel.png"><img alt="A figure of three plots with letters and titles" height="632" src="../img/panel.png" width="700" /></a></p>
@@ -1374,14 +1374,14 @@ letter for each plot, and <code>\n</code> starts a new row.</p>
 <p>A shared legend needs the same colours in every plot. So pass the same <code>lineages</code> to all of
 them, as here.</p>
 <h2 id="the-right-size">The right size<a class="headerlink" href="#the-right-size" title="Permanent link">&para;</a></h2>
-<p>A journal column is 3.5 inches wide and a page 7.2. <code>.size("column")</code> and <code>.size("page")</code>
+<p>A journal column is 3.5 inches wide and a page 7.2. <code>.size(width="column")</code> and <code>.size(width="page")</code>
 set the width, and a second number the height in inches.</p>
 <p>The plots shrink, but the text keeps its size, so it can still be read. If a plot has no
 room left, an error names the plot and a size that works. Without <code>.size</code>, a figure is as
 large as its plots ask for, often more than a page.</p>
 <h2 id="save-it">Save it<a class="headerlink" href="#save-it" title="Permanent link">&para;</a></h2>
 <p>The ending of the file name sets the format:</p>
-<div class="highlight"><pre><span></span><code><span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
 </code></pre></div>
 <table>
 <thead>
@@ -1422,7 +1422,7 @@ matplotlib or seaborn fits in.</p>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Cells"</span><span class="p">)</span>
 
 
-<span class="p">(</span><span class="n">umap</span> <span class="o">|</span> <span class="n">genes_per_cell</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="s2">"page"</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">)</span>
+<span class="p">(</span><span class="n">umap</span> <span class="o">|</span> <span class="n">genes_per_cell</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">3.2</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../img/panel_own.png"><img alt="A map of the cells beside a histogram" height="311" src="../img/panel_own.png" width="700" /></a></p>
 <p>To give your own drawing the colours of the cell types, take them from
@@ -1441,9 +1441,9 @@ the figure the look of this package, so make, draw and save inside it.</p>
 those use a panel.</p>
 <h2 id="small-changes">Small changes<a class="headerlink" href="#small-changes" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>.title("Cell types", "24,673 cells")</code> writes a title and a grey line under it.</li>
-<li><code>.each(lambda ax: ax.set_xlim(0, 5))</code> makes the same change to every plot of a panel.</li>
-<li><code>.edit(lambda ax: ...)</code> changes one plot, also inside a panel.</li>
+<li><code>.title(title="Cell types", subtitle="24,673 cells")</code> writes a title and a grey line under it.</li>
+<li><code>.each(change=lambda ax: ax.set_xlim(0, 5))</code> makes the same change to every plot of a panel.</li>
+<li><code>.edit(change=lambda ax: ...)</code> changes one plot, also inside a panel.</li>
 <li><code>.ax</code> and <code>.figure</code> give you the objects of matplotlib.</li>
 </ul>
 <p>Frames in one row or column line up. Maps and other plots of a fixed shape are the
@@ -1603,12 +1603,12 @@ two colours in a shared legend, or shared axes differ in scale or names.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dots</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dots</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">umap</span> <span class="o">|</span> <span class="n">dots</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">umap</span><span class="p">,</span> <span class="n">composition</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="s2">"page"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">umap</span><span class="p">,</span> <span class="n">composition</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">umap</span> <span class="o">|</span> <span class="p">(</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">seaborn</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">umap</span><span class="p">,</span> <span class="n">dots</span><span class="p">,</span> <span class="n">widths</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">letters</span><span class="o">=</span><span class="s2">"A"</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">umap</span><span class="p">,</span> <span class="n">dots</span><span class="p">,</span> <span class="n">widths</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">letters</span><span class="o">=</span><span class="s2">"A"</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1732,7 +1732,7 @@ and editable PDF text, only inside
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">volcano_1</span> <span class="o">|</span> <span class="n">volcano_2</span><span class="p">)</span><span class="o">.</span><span class="n">each</span><span class="p">(</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">volcano_1</span> <span class="o">|</span> <span class="n">volcano_2</span><span class="p">)</span><span class="o">.</span><span class="n">each</span><span class="p">(</span><span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
 </code></pre></div>
 
 
@@ -1770,7 +1770,7 @@ and editable PDF text, only inside
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">edit</span><span class="p">(</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"log2 FC, stim over ctrl"</span><span class="p">))</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">edit</span><span class="p">(</span><span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"log2 FC, stim over ctrl"</span><span class="p">))</span>
 </code></pre></div>
 
 
@@ -1965,7 +1965,7 @@ yet; it needs <code>pip install imagecodecs</code>.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">volcano_1</span> <span class="o">|</span> <span class="n">volcano_2</span><span class="p">)</span><span class="o">.</span><span class="n">each</span><span class="p">(</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">volcano_1</span> <span class="o">|</span> <span class="n">volcano_2</span><span class="p">)</span><span class="o">.</span><span class="n">each</span><span class="p">(</span><span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
 </code></pre></div>
 
 
@@ -2038,7 +2038,7 @@ six lineages.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">lineage_colours</span><span class="p">({</span><span class="s2">"T and NK"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"NK"</span><span class="p">],</span> <span class="s2">"Myeloid"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"DC"</span><span class="p">]})</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">lineage_colours</span><span class="p">(</span><span class="n">lineages</span><span class="o">=</span><span class="p">{</span><span class="s2">"T and NK"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"NK"</span><span class="p">],</span> <span class="s2">"Myeloid"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"DC"</span><span class="p">]})</span>
 <span class="go">{'CD4 T': '#579cb5', 'NK': '#34677f', 'DC': '#d78a32'}</span>
 </code></pre></div>
 
@@ -2093,7 +2093,7 @@ order, text is sorted with s2 before s10.</p>
 
 <p><span class="doc-section-title">Examples:</span></p>
     <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">colours</span> <span class="o">=</span> <span class="n">sample_colours</span><span class="p">(</span><span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"sample"</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span> <span class="n">colours</span><span class="o">=</span><span class="n">colours</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">colours</span><span class="o">=</span><span class="n">colours</span><span class="p">)</span>
 </code></pre></div>
 
 

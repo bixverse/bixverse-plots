@@ -1254,7 +1254,7 @@ fits the same model on the z values.</p>
     <span class="n">scores</span><span class="p">,</span> <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">score</span><span class="o">=</span><span class="s2">"score"</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_activity_heatmap.png"><img alt="Heatmap of 20 transcription factors in eight cell types" height="498" src="../../img/basic_activity_heatmap.png" width="350" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/basic_activity_heatmap.png"><img alt="Heatmap of 20 transcription factors in eight cell types" height="496" src="../../img/basic_activity_heatmap.png" width="350" /></a></p>
 <h3 id="how-to-read-it">How to read it<a class="headerlink" href="#how-to-read-it" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Each row is a transcription factor and each column a contrast: here one cell type, treated
@@ -1273,12 +1273,12 @@ before you compare columns. The colour is not a p-value.</p>
 <p>They are drawn in the order you give.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">activity_heatmap_plot</span><span class="p">(</span>
     <span class="n">scores</span><span class="p">,</span>
-    <span class="p">[</span><span class="s2">"STAT1"</span><span class="p">,</span> <span class="s2">"STAT2"</span><span class="p">,</span> <span class="s2">"IRF9"</span><span class="p">,</span> <span class="s2">"NFKB1"</span><span class="p">,</span> <span class="s2">"MYC"</span><span class="p">],</span>
+    <span class="n">sources</span><span class="o">=</span><span class="p">[</span><span class="s2">"STAT1"</span><span class="p">,</span> <span class="s2">"STAT2"</span><span class="p">,</span> <span class="s2">"IRF9"</span><span class="p">,</span> <span class="s2">"NFKB1"</span><span class="p">,</span> <span class="s2">"MYC"</span><span class="p">],</span>
     <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">score</span><span class="o">=</span><span class="s2">"score"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/activity_chosen.png"><img alt="The heatmap with five chosen factors" height="180" src="../../img/activity_chosen.png" width="350" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/activity_chosen.png"><img alt="The heatmap with five chosen factors" height="179" src="../../img/activity_chosen.png" width="350" /></a></p>
 <details class="info">
 <summary>All arguments of <code>activity_heatmap_plot</code></summary>
 
@@ -1550,7 +1550,7 @@ below 1.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">bar_plot</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">cell_type</span><span class="o">=</span><span class="s2">"B cell"</span><span class="p">))</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">bar_plot</span><span class="p">(</span><span class="n">frame</span><span class="o">=</span><span class="n">scores</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">cell_type</span><span class="o">=</span><span class="s2">"B cell"</span><span class="p">))</span>
 </code></pre></div>
 
 
@@ -1579,7 +1579,7 @@ factor.</p>
 <h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
 <h4 id="a-score-that-rests-on-few-genes">A score that rests on few genes<a class="headerlink" href="#a-score-that-rests-on-few-genes" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">sin3a</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="s2">"SIN3A"</span><span class="p">)</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">activity_target_plot</span><span class="p">(</span><span class="n">sin3a</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"SIN3A"</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">activity_target_plot</span><span class="p">(</span><span class="n">sin3a</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"SIN3A"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/target_few.png"><img alt="The six targets of SIN3A" height="356" src="../../img/target_few.png" width="440" /></a></p>
 <p>SIN3A has a score above zero in all five cell types that have one. But only six targets were
@@ -1719,7 +1719,9 @@ targets, or a gene has two rows.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">activity_target_plot</span><span class="p">(</span><span class="n">targets</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="s2">"STAT1"</span><span class="p">))</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"STAT1"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">activity_target_plot</span><span class="p">(</span><span class="n">frame</span><span class="o">=</span><span class="n">targets</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="s2">"STAT1"</span><span class="p">))</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">title</span><span class="o">=</span><span class="s2">"STAT1"</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1731,7 +1733,7 @@ targets, or a gene has two rows.</p>
 <a href="../embeddings/#embedding_plot"><code>embedding_plot</code></a> draws it. <code>cmap="diverging"</code> puts grey at
 zero.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">cells</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"STAT1 activity"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"diverging"</span>
+    <span class="n">cells</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"STAT1 activity"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"diverging"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/activity_map.png"><img alt="The activity of STAT1 in every cell" height="597" src="../../img/activity_map.png" width="620" /></a></p>

@@ -1207,7 +1207,7 @@ most of its genes, and a sum of 70 does not. SEACells makes them.</p>
 <p>Do the metacells cover all cells, the rare ones too?</p>
 <h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">metacell_embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="s2">"cell_type"</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="o">=</span><span class="n">mc</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_metacell_embedding.png"><img alt="330 metacells as circles over the UMAP" height="445" src="../../img/basic_metacell_embedding.png" width="510" /></a></p>
@@ -1225,8 +1225,8 @@ most of its genes, and a sum of 70 does not. SEACells makes them.</p>
 that is mostly of that type. The others were swallowed by a neighbour.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">metacell_embedding_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="n">mc</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">mc</span><span class="o">=</span><span class="n">mc</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
     <span class="n">kept</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1237,12 +1237,12 @@ that is mostly of that type. The others were swallowed by a neighbour.</p>
 <p>Any column of <code>mc.obs()</code> works. <code>mc_purity</code> is the share of the cells of a metacell that
 have its most common type.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">metacell_embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="s2">"mc_purity"</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="o">=</span><span class="n">mc</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"mc_purity"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/metacell_purity.png"><img alt="Metacells coloured by purity" height="444" src="../../img/metacell_purity.png" width="480" /></a></p>
 <h4 id="coloured-by-a-gene">Coloured by a gene<a class="headerlink" href="#coloured-by-a-gene" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">metacell_embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">metacell_embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="o">=</span><span class="n">mc</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/metacell_gene.png"><img alt="ISG15 in every metacell" height="444" src="../../img/metacell_gene.png" width="480" /></a></p>
 <details class="info">
@@ -1385,9 +1385,9 @@ the cells (decimal, or over 100 different values), <code>lineages</code> or
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">metacell_embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metacell_embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="s2">"mc_purity"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">metacell_embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="p">,</span> <span class="s2">"ISG15"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">metacell_embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="o">=</span><span class="n">mc</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">metacell_embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="o">=</span><span class="n">mc</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"mc_purity"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">metacell_embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">mc</span><span class="o">=</span><span class="n">mc</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"ISG15"</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1412,8 +1412,8 @@ plot that takes a table can draw it.</p>
 <span class="k">def</span><span class="w"> </span><span class="nf">box</span><span class="p">(</span><span class="n">column</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
         <span class="n">quality</span><span class="p">,</span>
-        <span class="s2">"mc_top_label"</span><span class="p">,</span>
-        <span class="n">column</span><span class="p">,</span>
+        <span class="n">groupby</span><span class="o">=</span><span class="s2">"mc_top_label"</span><span class="p">,</span>
+        <span class="n">variable</span><span class="o">=</span><span class="n">column</span><span class="p">,</span>
         <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
         <span class="n">log_scale</span><span class="o">=</span><span class="n">log</span><span class="p">,</span>
         <span class="n">metric_labels</span><span class="o">=</span><span class="p">{</span><span class="n">column</span><span class="p">:</span> <span class="n">name</span><span class="p">},</span>
@@ -1421,10 +1421,10 @@ plot that takes a table can draw it.</p>
 
 
 <span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span>
-    <span class="n">box</span><span class="p">(</span><span class="s2">"no_originating_cells"</span><span class="p">,</span> <span class="s2">"Cells"</span><span class="p">),</span>
-    <span class="n">box</span><span class="p">(</span><span class="s2">"mc_purity"</span><span class="p">,</span> <span class="s2">"Purity"</span><span class="p">),</span>
-    <span class="n">box</span><span class="p">(</span><span class="s2">"compactness"</span><span class="p">,</span> <span class="s2">"Compactness"</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-    <span class="n">box</span><span class="p">(</span><span class="s2">"separation"</span><span class="p">,</span> <span class="s2">"Separation"</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">box</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"no_originating_cells"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Cells"</span><span class="p">),</span>
+    <span class="n">box</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"mc_purity"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Purity"</span><span class="p">),</span>
+    <span class="n">box</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"compactness"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Compactness"</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">box</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"separation"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Separation"</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
     <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
     <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span>

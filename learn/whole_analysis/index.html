@@ -1341,7 +1341,7 @@ blood, and half of the cells of each were treated for six hours.</p>
 
 <span class="n">file</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">download_kang_pbmc</span><span class="p">()</span>
 <span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span>
-    <span class="s2">"kang_analysis"</span><span class="p">,</span> <span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
+    <span class="n">directory</span><span class="o">=</span><span class="s2">"kang_analysis"</span><span class="p">,</span> <span class="n">h5_path</span><span class="o">=</span><span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
 <span class="p">)</span>
 
 <span class="c1"># shorter names for the cell types</span>
@@ -1359,7 +1359,7 @@ blood, and half of the cells of each were treated for six hours.</p>
 <span class="n">condition</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"stim"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">String</span><span class="p">)</span>
 <span class="n">cell_type</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">String</span><span class="p">)</span>
 <span class="n">sc</span><span class="o">.</span><span class="n">add_obs</span><span class="p">(</span>
-    <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">()</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
+    <span class="n">frame</span><span class="o">=</span><span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">()</span><span class="o">.</span><span class="n">select</span><span class="p">(</span>
         <span class="s2">"cell_idx"</span><span class="p">,</span>
         <span class="n">cell_type</span><span class="o">=</span><span class="n">cell_type</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">short</span><span class="p">),</span>
         <span class="n">donor</span><span class="o">=</span><span class="n">donor</span><span class="p">,</span>
@@ -1382,8 +1382,8 @@ look for cells that are far from the rest of their own sample.</p>
 <span class="c1"># each sample gets its own cutoffs</span>
 <span class="n">samples</span> <span class="o">=</span> <span class="n">cells</span><span class="p">[</span><span class="s2">"sample"</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>
 <span class="n">qc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">qc</span><span class="o">.</span><span class="n">run_cell_qc</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">"log10_nnz"</span><span class="p">:</span> <span class="n">genes</span><span class="p">},</span>
-    <span class="n">cells</span><span class="p">[</span><span class="s2">"cell_idx"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
+    <span class="n">metrics</span><span class="o">=</span><span class="p">{</span><span class="s2">"log10_nnz"</span><span class="p">:</span> <span class="n">genes</span><span class="p">},</span>
+    <span class="n">cells_to_keep</span><span class="o">=</span><span class="n">cells</span><span class="p">[</span><span class="s2">"cell_idx"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span>
     <span class="n">groups</span><span class="o">=</span><span class="n">samples</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">density_plot</span><span class="p">(</span><span class="n">qc</span><span class="p">)</span>
@@ -1395,7 +1395,7 @@ from the middle (MAD, a standard deviation that ignores outliers), and every sho
 is a cell beyond them. The red column on the right counts those cells.</p>
 <p>The hills lie above each other, so no sample failed. The check flags 534 of 24,576 cells. We
 keep the other 24,042.</p>
-<div class="highlight"><pre><span></span><code><span class="n">sc</span><span class="o">.</span><span class="n">set_cells_to_keep</span><span class="p">(</span><span class="n">qc</span><span class="o">.</span><span class="n">cell_idx</span><span class="p">[</span><span class="o">~</span><span class="n">qc</span><span class="o">.</span><span class="n">combined</span><span class="p">])</span>
+<div class="highlight"><pre><span></span><code><span class="n">sc</span><span class="o">.</span><span class="n">set_cells_to_keep</span><span class="p">(</span><span class="n">cells</span><span class="o">=</span><span class="n">qc</span><span class="o">.</span><span class="n">cell_idx</span><span class="p">[</span><span class="o">~</span><span class="n">qc</span><span class="o">.</span><span class="n">combined</span><span class="p">])</span>
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Judge cells within a sample, not within a cell type</p>
@@ -1412,7 +1412,7 @@ real cells of the types that vary most.</p>
 of that level usually do. The coloured ones were selected. At the top is haemoglobin (<em>HBB</em>)
 from a few red blood cells, and below it are chemokines such as <em>CCL7</em> and <em>CCL8</em>, with
 which immune cells call others.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bv</span><span class="o">.</span><span class="n">pp</span><span class="o">.</span><span class="n">calculate_pca</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bv</span><span class="o">.</span><span class="n">pp</span><span class="o">.</span><span class="n">calculate_pca</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">no_pcs</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">elbow</span><span class="p">(</span><span class="n">ax</span><span class="p">):</span>
@@ -1429,7 +1429,7 @@ which immune cells call others.</p>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Standard deviation"</span><span class="p">)</span>
 
 
-<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">elbow</span><span class="p">,</span> <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="mf">2.4</span><span class="p">,</span> <span class="mf">1.8</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">elbow</span><span class="p">,</span> <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mf">2.4</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_elbow.png"><img alt="Standard deviation of 30 principal components, falling and then flat" height="255" src="../../img/analysis_elbow.png" width="340" /></a></p>
 <p>This one is plain matplotlib: <code>bp.panel</code> takes any function that draws on an axes.</p>
@@ -1441,7 +1441,7 @@ while too few can hide a rare cell type.</p>
 appeared twice. Harmony shifts the components until the samples overlap.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bv</span><span class="o">.</span><span class="n">integrate</span><span class="o">.</span><span class="n">harmony</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"condition"</span><span class="p">,</span>
+    <span class="n">batch_column</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">additional_batch_columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"donor"</span><span class="p">],</span>
     <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1449,7 +1449,7 @@ appeared twice. Harmony shifts the components until the samples overlap.</p>
     <span class="n">sc</span><span class="p">,</span> <span class="n">embd_to_use</span><span class="o">=</span><span class="s2">"harmony"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
 <span class="p">)</span>
 <span class="n">bv</span><span class="o">.</span><span class="n">embed</span><span class="o">.</span><span class="n">umap</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"condition"</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_condition.png"><img alt="UMAP after Harmony, control and stimulated cells mixed" height="446" src="../../img/analysis_condition.png" width="500" /></a></p>
 <p>Both colours are now in every island, so an island is a cell type and no longer a condition.
@@ -1461,7 +1461,7 @@ counts.</p>
     <span class="n">sc</span><span class="p">,</span> <span class="n">res</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"clusters"</span>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"clusters"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">True</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"clusters"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">True</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_clusters.png"><img alt="UMAP with 14 numbered clusters" height="452" src="../../img/analysis_clusters.png" width="480" /></a></p>
@@ -1470,7 +1470,7 @@ little. Known marker genes tell us what the clusters are:</p>
 <div class="highlight"><pre><span></span><code><span class="n">genes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"IL7R"</span><span class="p">,</span> <span class="s2">"CD8A"</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">]</span>
 <span class="n">genes</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"GNLY"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">,</span> <span class="s2">"CD14"</span><span class="p">]</span>
 <span class="n">genes</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"FCGR3A"</span><span class="p">,</span> <span class="s2">"FCER1A"</span><span class="p">,</span> <span class="s2">"PPBP"</span><span class="p">]</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"clusters"</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"clusters"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_markers.png"><img alt="Dot plot of eleven marker genes in 14 clusters" height="540" src="../../img/analysis_markers.png" width="580" /></a></p>
 <p>A large dot means that most cells of the cluster have the gene. Yellow marks the cluster
@@ -1480,7 +1480,7 @@ Cluster 3 has <em>NKG7</em> and <em>GNLY</em> but little <em>CD3D</em>: NK cells
 and <em>NKG7</em>: CD8 T cells. Cluster 7 has <em>PPBP</em>, the megakaryocytes.</p>
 <p>The authors of the data named the cells as well. Do we agree?</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="s2">"clusters"</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"clusters"</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_names.png"><img alt="Share of each cell type in 14 clusters" height="367" src="../../img/analysis_names.png" width="700" /></a></p>
@@ -1500,8 +1500,8 @@ and every plot that gets it uses the same order and colours.</p>
 <span class="p">}</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"umap"</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
     <span class="n">labels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1510,8 +1510,8 @@ and every plot that gets it uses the same order and colours.</p>
 <h2 id="does-interferon-change-the-mix-of-cells">Does interferon change the mix of cells?<a class="headerlink" href="#does-interferon-change-the-mix-of-cells" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"sample"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
     <span class="n">group_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">donor_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
@@ -1524,9 +1524,9 @@ with many CD8 T cells.</p>
 <p>A stacked bar cannot say whether a small change is real. edgeR's test for proportions can:</p>
 <div class="highlight"><pre><span></span><code><span class="n">shares</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">de</span><span class="o">.</span><span class="n">test_proportions</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"sample"</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"~ donor + condition"</span><span class="p">,</span>
+    <span class="n">sample_col</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
+    <span class="n">group_col</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">design</span><span class="o">=</span><span class="s2">"~ donor + condition"</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">table</span> <span class="o">=</span> <span class="n">shares</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"group"</span><span class="p">,</span> <span class="s2">"log_or"</span><span class="p">,</span> <span class="s2">"fdr"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"fdr"</span><span class="p">))</span>
@@ -1555,8 +1555,8 @@ certain. <code>log_or</code> is on a log2 scale: 0.25 for the NK cells is about 
 <p><em>CXCL10</em> calls other immune cells to a virus. Which cells make it?</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"CXCL10"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">variable</span><span class="o">=</span><span class="s2">"CXCL10"</span><span class="p">,</span>
     <span class="n">split_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
     <span class="n">method</span><span class="o">=</span><span class="s2">"t-test"</span><span class="p">,</span>
@@ -1603,7 +1603,7 @@ pseudobulk) and compare the 16 sums with edgeR, donor by donor.</p>
     <span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"stim"</span><span class="p">),</span>
 <span class="p">)</span>
 <span class="n">results</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">de</span><span class="o">.</span><span class="n">pseudobulk_dge</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">cells_of</span><span class="p">,</span> <span class="n">design</span><span class="p">,</span> <span class="n">coef</span><span class="o">=</span><span class="s2">"stim"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">cell_list</span><span class="o">=</span><span class="n">cells_of</span><span class="p">,</span> <span class="n">design</span><span class="o">=</span><span class="n">design</span><span class="p">,</span> <span class="n">coef</span><span class="o">=</span><span class="s2">"stim"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span>
     <span class="n">results</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="p">(</span><span class="s2">"ctrl"</span><span class="p">,</span> <span class="s2">"stim"</span><span class="p">)</span>
@@ -1622,8 +1622,8 @@ up:</p>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="n">top</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">features</span><span class="o">=</span><span class="n">top</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>  <span class="c1"># one column per sample</span>
     <span class="n">annotation_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
@@ -1638,12 +1638,12 @@ white column is a sample with fewer than ten cells of that type.</p>
 <p>Plots are put together with <code>|</code>, <code>/</code> or <code>bp.panel</code>. Each keeps its own code, and <code>design</code> is
 a sketch of the layout: A and B side by side, C below them.</p>
 <div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="s2">"umap"</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
 <span class="p">)</span>
 <span class="n">bars</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="s2">"cell_type"</span><span class="p">,</span>
-    <span class="s2">"sample"</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
     <span class="n">group_key</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">,</span>
     <span class="n">donor_key</span><span class="o">=</span><span class="s2">"donor"</span><span class="p">,</span>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
@@ -1653,13 +1653,13 @@ a sketch of the layout: A and B side by side, C below them.</p>
 <span class="p">)</span>
 
 <span class="n">figure</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span>
-    <span class="n">umap</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Cell types"</span><span class="p">),</span>
-    <span class="n">volcano</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Response of CD14 monocytes"</span><span class="p">),</span>
-    <span class="n">bars</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Cell types in every sample"</span><span class="p">),</span>
+    <span class="n">umap</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Cell types"</span><span class="p">),</span>
+    <span class="n">volcano</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Response of CD14 monocytes"</span><span class="p">),</span>
+    <span class="n">bars</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Cell types in every sample"</span><span class="p">),</span>
     <span class="n">design</span><span class="o">=</span><span class="s2">"AB</span><span class="se">\n</span><span class="s2">CC"</span><span class="p">,</span>
     <span class="n">legend</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">,</span>
-<span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="s2">"page"</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span>
-<span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
 <span class="n">figure</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_figure.png"><img alt="A figure of three plots lettered a, b and c" height="681" src="../../img/analysis_figure.png" width="700" /></a></p>

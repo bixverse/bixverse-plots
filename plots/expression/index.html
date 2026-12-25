@@ -1221,7 +1221,7 @@ to every single cell.</p>
 <h2 id="dot_plot">Dot plot<a class="headerlink" href="#dot_plot" title="Permanent link">&para;</a></h2>
 <p>Which cell types express which genes? Like <code>DotPlot</code> in Seurat.</p>
 <h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_dot.png"><img alt="Dot plot of four marker genes in eight cell types" height="361" src="../../img/basic_dot.png" width="420" /></a></p>
 <h3 id="how-to-read-it">How to read it<a class="headerlink" href="#how-to-read-it" title="Permanent link">&para;</a></h3>
@@ -1413,7 +1413,7 @@ or <code>colours</code> miss a cell type.</p>
 <p>Do the single cells of a type agree? Like <code>DoHeatmap</code> in Seurat. It needs the <code>heatmap</code>
 extra, see <a href="../../learn/first_plot/#install">Install</a>.</p>
 <h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_heatmap.png"><img alt="Heatmap of four genes across single cells of eight types" height="163" src="../../img/basic_heatmap.png" width="700" /></a></p>
 <h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
@@ -1427,7 +1427,7 @@ extra, see <a href="../../learn/first_plot/#install">Install</a>.</p>
 <li>Inside a type the cells are sorted by the genes that are high there, so a red block fades
   from left to right. That is the sorting, not a time course.</li>
 <li>In a narrow figure the names of the groups stand upright and need room, so give a height
-  too, for example <code>.size(3.5, 2)</code>.</li>
+  too, for example <code>.size(width=3.5, height=2)</code>.</li>
 </ul>
 <h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
 <h4 id="genes-in-blocks_1">Genes in blocks<a class="headerlink" href="#genes-in-blocks_1" title="Permanent link">&para;</a></h4>
@@ -1704,8 +1704,8 @@ a gene has no block, or <code>group_order</code> or <code>colours</code> miss a 
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span> <span class="s2">"cell_type"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">genes</span><span class="p">,</span> <span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">heatmap_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">)</span>
 </code></pre></div>
 
 
