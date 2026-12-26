@@ -203,13 +203,18 @@ def _drawn(
     return _binned(cells, "expression", limits, bins)
 
 
+def _nought(cmap: str | Colormap) -> str:
+    """The grey of nought: darker where the scale starts pale, so that they differ."""
+    return "#bfc4c8" if cmap == "magma_r" else PALE
+
+
 def _grey_foot(cmap: str) -> Colormap:
     """The scale with its lowest 5% in grey, for hexagons with a trace of a gene.
 
-    They would have the darkest colour, which is the loudest one next to grey.
+    On viridis they would have the darkest colour, the loudest one next to grey.
     """
     shades = mpl.colormaps[cmap](np.linspace(0, 1, 256))
-    shades[:13] = to_rgba(PALE)
+    shades[:13] = to_rgba(_nought(cmap))
     return ListedColormap(shades)
 
 
@@ -230,7 +235,7 @@ def _gene_map(
         points.set_clim(0, top or 1)
         return points if has.any() else None
     raster = geom == "raster"
-    _cloud(ax, drawn, PALE, of, 1.8, raster)
+    _cloud(ax, drawn, _nought(cmap), of, 1.8, raster)
     if not has.any():
         return None
     return _cloud(
@@ -382,7 +387,7 @@ def feature_plot(
     feature_labels: Mapping[str, str] | None = None,
     scale_mode: Literal["free", "shared"] = "free",
     ncol: int | None = None,
-    cmap: Scale = "viridis",
+    cmap: Scale | Literal["magma_r"] = "viridis",
     split_by: str | None = None,
     geom: Geom = "raster",
     bins: int = 40,
@@ -410,7 +415,8 @@ def feature_plot(
             one for all, so that genes compare.
         ncol: Panels per row. By default three, and two for four genes, which
             then stand two by two.
-        cmap: Colour scale.
+        cmap: Colour scale. `"magma_r"` runs pale to dark, for numbers where the
+            high ones should stand out, such as a score.
         split_by: An obs column, such as the condition, with a map per level.
             `ncol` is then ignored, and cells without a level are not drawn. A
             frame has to have the column.

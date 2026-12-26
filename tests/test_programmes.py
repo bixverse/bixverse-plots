@@ -93,6 +93,21 @@ def test_every_top_gene_stands_once_under_the_programme_that_weighs_it_most() ->
     assert "none" not in shown
 
 
+def test_a_strip_beside_the_names_says_which_colour_is_which_programme(
+    weights,
+) -> None:
+    colours = {"s0_a": "#ff0000", "s0_b": "#0000ff"}
+    two = weights.select("gene_id", "s0_a", "s0_b")
+    plot = program_heatmap_plot(two, n_genes=3, colours=colours)
+    strips = [m for m in plot.figure.findobj(QuadMesh) if not m.get_rasterized()]
+    (beside,) = (m for m in strips if np.shape(m.get_array())[:2] == (2, 1))
+    beside.update_scalarmappable()
+    assert [to_hex(c) for c in np.asarray(beside.get_facecolor())] == [
+        "#ff0000",
+        "#0000ff",
+    ]
+
+
 def test_weights_that_cannot_be_drawn(weights) -> None:
     for plot in (program_heatmap_plot, lambda w: program_similarity_plot(w, 2)):
         with pytest.raises(ValueError, match="gene_id"):

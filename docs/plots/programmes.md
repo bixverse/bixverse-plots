@@ -70,6 +70,7 @@ def curve(column, name):
             "o-",
             color="#33383b",
         )
+        ax.set_xticks(table["k"])
         ax.set_xlabel("Programmes (k)")
         ax.set_ylabel(name)
 
@@ -169,13 +170,14 @@ bp.pl.feature_plot(
     cells,
     features=weights.columns[1:],
     value="score",
+    cmap="magma_r",
 )
 ```
 
 ![Score of six programmes on the UMAP](../img/basic_nmf_embedding.png){ width="700" height="507" }
 
 - There is one map per programme.
-- Dark cells score low, yellow ones high. Grey ones do not use the programme at all.
+- Pale cells score low, dark ones high. Grey ones do not use the programme at all.
 - Every map has its own scale. For one scale over all maps add `scale_mode="shared"`.
 
 ## Score by cell { #nmf_usage_plot }
@@ -267,7 +269,7 @@ Does a gene belong to one programme or to several? It needs the `heatmap` extra,
 bp.pl.program_heatmap_plot(weights)
 ```
 
-![Weight of the top genes in every programme](../img/basic_program_heatmap.png){ width="700" height="197" }
+![Weight of the top genes in every programme](../img/basic_program_heatmap.png){ width="700" height="193" }
 
 ### How to read it
 

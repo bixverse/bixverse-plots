@@ -312,10 +312,11 @@ def program_heatmap_plot(
         board.set_margin(0.03)
         if len(present) > 1:
             board.group_cols(blocks, order=present, spacing=0.006)
-        strip = mp.Colors(
-            blocks[None], palette=dict(zip(programmes, fill, strict=True))
-        )
+        palette = dict(zip(programmes, fill, strict=True))
+        strip = mp.Colors(blocks[None], palette=palette)
         board.add_top(strip, size=0.07, pad=0.03, legend=False)
+        beside = mp.Colors(programmes, palette=palette)
+        board.add_left(beside, size=0.07, pad=0.03, legend=False)
         board.add_left(mp.Labels(shown, align="right", fontsize=6), pad=0.03)
         names = [short[genes[g]] for g in columns]
         board.add_bottom(

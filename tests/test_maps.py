@@ -774,3 +774,11 @@ def test_a_cell_with_no_place_is_named(gap) -> None:
     frame = pl.DataFrame({"dim_1": [0.0, gap], "dim_2": [0.0, 1.0], "kind": ["a", "b"]})
     with pytest.raises(ValueError, match="no place"):
         embedding_plot(frame, "umap", "kind").ax
+
+
+def test_a_score_can_run_pale_to_dark_with_nought_still_grey() -> None:
+    axes = feature_plot(_frame(g=[0.0, 1.0, 4.0]), "g", cmap="magma_r").ax
+    nought, has = _points(axes[0])
+    # darker than on the other scales: this one starts pale
+    assert {to_hex(c) for c in np.asarray(nought.get_facecolor())} == {"#bfc4c8"}
+    assert has.get_cmap().name == "magma_r"
