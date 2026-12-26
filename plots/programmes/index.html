@@ -1298,6 +1298,7 @@ compare. Two lines in matplotlib show the result.</p>
             <span class="s2">"o-"</span><span class="p">,</span>
             <span class="n">color</span><span class="o">=</span><span class="s2">"#33383b"</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">table</span><span class="p">[</span><span class="s2">"k"</span><span class="p">])</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Programmes (k)"</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 
@@ -1480,12 +1481,13 @@ from zero up. Give it a table with the place of every cell and a column per prog
     <span class="n">cells</span><span class="p">,</span>
     <span class="n">features</span><span class="o">=</span><span class="n">weights</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span>
     <span class="n">value</span><span class="o">=</span><span class="s2">"score"</span><span class="p">,</span>
+    <span class="n">cmap</span><span class="o">=</span><span class="s2">"magma_r"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_nmf_embedding.png"><img alt="Score of six programmes on the UMAP" height="507" src="../../img/basic_nmf_embedding.png" width="700" /></a></p>
 <ul>
 <li>There is one map per programme.</li>
-<li>Dark cells score low, yellow ones high. Grey ones do not use the programme at all.</li>
+<li>Pale cells score low, dark ones high. Grey ones do not use the programme at all.</li>
 <li>Every map has its own scale. For one scale over all maps add <code>scale_mode="shared"</code>.</li>
 </ul>
 <h2 id="nmf_usage_plot">Score by cell<a class="headerlink" href="#nmf_usage_plot" title="Permanent link">&para;</a></h2>
@@ -1694,7 +1696,7 @@ same length, so that their scores compare. Or a table with <code>cell_idx</code>
 <a href="../../learn/first_plot/#install">Install</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">program_heatmap_plot</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_program_heatmap.png"><img alt="Weight of the top genes in every programme" height="197" src="../../img/basic_program_heatmap.png" width="700" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/basic_program_heatmap.png"><img alt="Weight of the top genes in every programme" height="193" src="../../img/basic_program_heatmap.png" width="700" /></a></p>
 <h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Each row is a programme and each column a gene.</li>
