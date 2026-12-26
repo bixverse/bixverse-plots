@@ -1,0 +1,44 @@
+# Nature-style defaults. Use with plt.style.context("bixverse_plots.nature").
+
+# Editable text in PDF, PS and SVG
+pdf.fonttype: 42
+ps.fonttype: 42
+svg.fonttype: none
+# one file, with its images inside
+svg.image_inline: True
+
+font.family: sans-serif
+font.sans-serif: Helvetica, Arial, Nimbus Sans, Liberation Sans, DejaVu Sans
+font.size: 7
+mathtext.default: regular
+# maths in the text font, not in DejaVu
+mathtext.fontset: custom
+mathtext.cal: sans:italic
+axes.titlesize: 7
+axes.labelsize: 7
+xtick.labelsize: 6
+ytick.labelsize: 6
+legend.fontsize: 6
+legend.title_fontsize: 6
+figure.titlesize: 7
+
+axes.linewidth: 0.5
+xtick.major.width: 0.5
+ytick.major.width: 0.5
+xtick.minor.width: 0.5
+ytick.minor.width: 0.5
+lines.linewidth: 1
+patch.linewidth: 0.5
+axes.grid: False
+axes.spines.top: False
+axes.spines.right: False
+lines.markersize: 3
+legend.frameon: False
+
+figure.constrained_layout.use: True
+savefig.dpi: 450
+# "standard" keeps the figure at the size asked for
+savefig.bbox: standard
+
+# Okabe-Ito. No "#": it starts a comment in a style file.
+axes.prop_cycle: cycler("color", ["E69F00", "56B4E9", "009E73", "F0E442", "0072B2", "D55E00", "CC79A7", "000000"])
