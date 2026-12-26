@@ -96,7 +96,12 @@ def bar_plot(
     rows = _pick(data[term], -np.abs(values), values, drawn, n_terms, asked, term)
     rows = rows[np.argsort(-values[rows], kind="stable")]
     names = [  # long names of pathways on several lines
-        textwrap.fill(name, 38, break_long_words=False)
+        # joined by _, as in MSigDB, and too long for one line: then also break there
+        textwrap.fill(
+            name.replace("_", "_ ") if len(name) > 60 else name,
+            38,
+            break_long_words=False,
+        ).replace("_ ", "_")
         for name in data[term].cast(pl.String).gather(rows.tolist())
     ]
     values, clear = values[rows], clear[rows]

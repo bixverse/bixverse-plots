@@ -18,7 +18,7 @@ from bixverse_plots.pl import (
     violin_box_plot,
     violin_plot,
 )
-from bixverse_plots.significance import _adjusted, _p_text, _p_value
+from bixverse_plots.significance import _adjusted, _folded, _p_text, _p_value
 
 EVERY = [violin_plot, box_plot, violin_box_plot, raincloud_plot]
 
@@ -274,6 +274,8 @@ def test_names_that_are_not_there_or_mixed_are_refused(cells) -> None:
             cells, "type", "v", split_by="condition", method="wilcoxon", **extra
         ).ax[0]
 
+    with pytest.raises(ValueError, match="`p_adjust_method`: choose a `method`"):
+        violin_plot(cells, "type", "v", p_adjust_method="BH").ax
     for pairs in ([("T", "nope")], [("T", "stim")], [("T", "T")], []):
         with pytest.raises(ValueError, match="`comparisons`"):
             draw(comparisons=pairs)
@@ -532,3 +534,9 @@ def test_equal_changes_are_tied_whatever_the_unit() -> None:
     a, b = np.array([5, 1, 6, 4, 7, 2, 4.0]), np.array([10, 10, 8, 10, 8, 9, 2.0])
     tenths = _p_value("wilcoxon", True, [a / 10, b / 10])
     assert tenths == pytest.approx(_p_value("wilcoxon", True, [a, b]))
+
+
+def test_a_folded_note_keeps_the_method_of_adjustment_whole() -> None:
+    note = "Friedman over all, paired by donor (n = 8 per group), Holm adjusted"
+    for room in (1.5, 2.0, 2.5, 3.0, 3.5):
+        assert "Holm\N{NO-BREAK SPACE}adjusted" in _folded(note, room)

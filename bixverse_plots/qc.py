@@ -30,6 +30,7 @@ from bixverse_plots.look import (
     _rail,
     _subtitle,
     _titled,
+    _width,
 )
 from bixverse_plots.panels import _facets, atomic
 
@@ -74,6 +75,7 @@ def _calls(
     direction: Direction,
     threshold: float,
     log_scale: bool | None,
+    hard_threshold: float | None,
 ) -> tuple[bv.qc.CellQc, list[str], bool, list[str]]:
     """The calls, the metrics, whether to take log10 and an Enum's order.
 
@@ -85,6 +87,13 @@ def _calls(
                 "`sample_key` is for a table; a CellQc has its groups. "
                 "Choose a metric with `variable=`."
             )
+        if direction != "twosided" or threshold != 3.0 or hard_threshold is not None:
+            raise ValueError(
+                "`direction`, `threshold` and `hard_threshold` are for a table; a "
+                "CellQc has its "
+                "cutoffs: pass them to `bixverse.qc.run_cell_qc` (a hard cutoff "
+                "alone needs `mad=False`)"
+            )
         if variable is not None and variable not in x.metrics:
             raise ValueError(f"Not a metric: {variable}. There is {list(x.metrics)}")
         shown = list(x.metrics) if variable is None else [variable]
@@ -95,7 +104,9 @@ def _calls(
     groups = obs[sample_key]
     order = _levels(groups) if isinstance(groups.dtype, pl.Enum) else []
     metric, values = variable, obs[variable].to_numpy()
-    if not variable.startswith("log10") if log_scale is None else log_scale:
+    if log_scale is None:  # a mitochondrial share is linear everywhere, zeros and all
+        log_scale = variable != "mito" and not variable.startswith("log10")
+    if log_scale:
         metric, values = f"log10_{variable}", _scaled(values, True)
         by_sample = pl.DataFrame({"sample": groups, "value": values})
         middles = by_sample.group_by("sample").agg(pl.col("value").median())
@@ -104,12 +115,18 @@ def _calls(
                 f"{variable} is negative, or zero in half of a sample, so it has "
                 "no cutoffs on a log scale: pass log_scale=False"
             )
+    hard = None
+    if hard_threshold is not None:  # in place of the MADs, so it alone flags
+        side = "lower" if direction == "below" else "upper"
+        hard = {metric: {side: float(_scaled([hard_threshold], log_scale)[0])}}
     qc = bv.qc.run_cell_qc(
         {metric: values},
         np.arange(obs.height),
         groups=groups.cast(str).to_list(),
         directions={metric: direction},
         threshold=float(threshold),
+        hard_thresholds=hard,
+        mad=hard is None,
     )
     return qc, [metric], False, order
 
@@ -161,11 +178,15 @@ def _long(samples: list[str]) -> float:
 def _cutoffs(
     qc: bv.qc.CellQc, metric: str, log: bool
 ) -> tuple[dict[str, list[float]], list[float]]:
-    """The cutoffs of every sample, and the hard ones for all, as drawn."""
+    """The cutoffs of every sample, and the hard ones for all, as drawn.
+
+    A cutoff below zero of values that never are is none: it is left out.
+    """
+    lowest = np.nanmin(_scaled(qc.metrics[metric], log))
 
     def drawn(values: list) -> list[float]:
         out = _scaled([v for v in values if v is not None], log)
-        return out[np.isfinite(out)].tolist()
+        return out[np.isfinite(out) & ((out >= 0) | (lowest < 0))].tolist()
 
     own: dict[str, list[float]] = {}
     if qc.thresholds is not None:
@@ -178,13 +199,8 @@ def _cutoffs(
 
 
 def _limits(seen: np.ndarray, cuts: list[float]) -> tuple[float, float]:
-    """From the lowest to the highest of the values and the cutoffs.
-
-    A lower cutoff below zero of values that never are is no cutoff: it is left out.
-    """
-    low = float(seen.min())
-    real = [c for c in cuts if c >= 0 or low < 0]
-    return min([low, *real]), max([float(seen.max()), *real])
+    """From the lowest to the highest of the values and the cutoffs."""
+    return min([float(seen.min()), *cuts]), max([float(seen.max()), *cuts])
 
 
 def _above(
@@ -213,6 +229,7 @@ def density_plot(
     *,
     direction: Direction = "twosided",
     threshold: float | int = 3.0,
+    hard_threshold: float | int | None = None,
     log_scale: bool | None = None,
     metric_labels: Mapping[str, str] | None = None,
     colours: Mapping[str, str] | None = None,
@@ -239,9 +256,14 @@ def density_plot(
         variable: The metric to draw. A CellQc defaults to all, side by side.
         direction: Table only: which tail(s) are flagged.
         threshold: Table only: MADs from the median.
+        hard_threshold: Table only: one cutoff for all samples, in the units of
+            the column, in place of the MADs. Cells above it are flagged, or
+            below it with `direction="below"`. No sample is marked as an
+            outlier then.
         log_scale: Draw log10 of the values; a table is then called on it too, so
-            a zero is below every cutoff. `None` does for a table, unless the
-            column name starts with `log10`, and not for a CellQc.
+            a zero is below every cutoff. `None` does for a table, except for
+            `mito`, which is a share, and a column name that starts with `log10`,
+            and not for a CellQc.
         metric_labels: Metric name to axis label.
         colours: Colour per sample. Left out, all are one grey.
 
@@ -250,9 +272,11 @@ def density_plot(
 
     Raises:
         ValueError: If `variable` is not a metric, a table comes without
-            `sample_key` and `variable`, `colours` misses a sample, the
-            metric has no value that can be drawn, or a table on a log scale has
-            a negative value or a sample that is half zeros.
+            `sample_key` and `variable`, a CellQc with `direction`, `threshold`
+            or `hard_threshold`,
+            `colours` misses a sample, the metric has no value that can be drawn,
+            or a table on a log scale has a negative value or a sample that is
+            half zeros.
 
     Examples:
         >>> density_plot(
@@ -263,7 +287,7 @@ def density_plot(
         ... )
     """
     qc, metrics, log, order = _calls(
-        x, sample_key, variable, direction, threshold, log_scale
+        x, sample_key, variable, direction, threshold, log_scale, hard_threshold
     )
     names = pl.Series([str(g) for g in qc.groups])
     samples = order or _levels(names)
@@ -406,7 +430,8 @@ def mito_plot(
         The plot.
 
     Raises:
-        ValueError: If a column or metric is missing, or no cell has genes.
+        ValueError: If a column or metric is missing, a CellQc comes with
+            `threshold` or `hard_threshold`, or no cell has genes.
 
     Examples:
         >>> bv.qc.gene_set_proportions(sc, gene_set_list={"mito": mito_genes})
@@ -417,6 +442,12 @@ def mito_plot(
         across = nb_features or "log10_nnz"
         if missing := [c for c in (variable, across) if c not in x.metrics]:
             raise ValueError(f"Not a metric: {missing}. There is {list(x.metrics)}")
+        if hard_threshold is not None or threshold != 3.0:
+            raise ValueError(
+                "`threshold` and `hard_threshold` are for a table; a CellQc has its "
+                "cutoffs: pass them to `bixverse.qc.run_cell_qc` (a hard cutoff "
+                "alone needs `mad=False`)"
+            )
         qc, order = x, []
         genes = np.asarray(x.metrics[across], dtype=float)
     else:
@@ -470,6 +501,9 @@ def mito_plot(
     reds = LinearSegmentedColormap.from_list("above", ["#e9bcc0", UP, "#6f1f29"])
     columns = min(len(samples), 3)
     axes = _facets(len(samples), 1.85, 1.95, columns)
+    given = axes[0].figure  # `.size` may give less than asked for
+    longest = f"{len(of):,} of {len(of):,} cells above 10%"  # under a panel's name
+    folded = _width([longest]) > given.bbox.width / given.figure.dpi / columns - 0.1
     layers = []
     for ax, sample in zip(axes, samples, strict=True):
         here = seen & (of == sample)
@@ -483,7 +517,8 @@ def mito_plot(
         if np.isfinite(cut):
             ax.axhline(np.sqrt(cut), **_CUT)
             at = f"{cut:.2g}" if cut < 10 else f"{cut:.0f}"
-            _subtitle(ax, f"{above.sum():,} of {here.sum():,} cells above {at}%")
+            said = f"{above.sum():,} of {here.sum():,} cells above {at}%"
+            _subtitle(ax, said.replace(" cells", "\ncells") if folded else said)
         ax.set_xlim(left - side, right + side)
         ax.set_ylim(-0.03 * top, top)
         _open(ax)
@@ -509,9 +544,11 @@ def mito_plot(
                 share[here][part], edges, orientation="horizontal", color=colour
             )
         margin.axis("off")
-        ax.set_title(textwrap.fill(sample, 22), loc="left", fontweight="bold", pad=12)
+        over = 19 if folded else 12  # points, for the count under the name
+        ax.set_title(textwrap.fill(sample, 22), loc="left", fontweight="bold", pad=over)
     most = max(float(np.max(bins.get_array())) for bins, _ in layers)
-    norm = LogNorm(1, max(2, most))
+    end = max(2, most)
+    norm = LogNorm(1, end)
     for bins, red in layers:
         counts = np.asarray(bins.get_array())
         bins.set_array(None)
@@ -523,6 +560,8 @@ def mito_plot(
     _bar(
         axes[columns - 1], ScalarMappable(norm, cmap), "Cells per\nhexagon",
         (1.24, 0.3, 0.05, 0.4), format=lambda n, _: f"{n:,.0f}",
+        # both ends say their number; a decade close under the top would touch it
+        ticks=[1, *(10**k for k in range(1, 7) if 3 * 10**k < end), end],
     )  # fmt: skip
     names = {variable: "Mitochondrial share"} | dict(metric_labels or {})
     figure.supxlabel(_label(across, names), fontsize=7)

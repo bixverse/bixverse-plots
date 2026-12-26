@@ -48,25 +48,6 @@ from bixverse_plots.maps import (
 from bixverse_plots.panels import _new_axes, atomic
 
 
-def _rows_axes(
-    ax: Axes | None,
-    blocks: list[list[str]],
-    shades: Mapping[str, str],
-    width: float,
-) -> tuple[Axes, dict[str, float]]:
-    """Axes with a row per cell type, the first on top."""
-    rows = _spread(blocks)
-    last = max(rows.values())
-    if ax is None:
-        longer = max(0, max(map(len, rows)) - 18)  # long names get their own room
-        ax = _new_axes(min(width + 0.055 * longer, 7.2), 0.7 + 0.24 * (last + 1))
-    ax.set_ylim(last + 0.6, -0.6)
-    _open(ax, left=False)
-    _rail(ax, rows, shades)
-    _hairlines(ax, blocks, rows)
-    return ax, rows
-
-
 def _milo_rows(
     milo: bv.de.MiloR,
     lineages: Lineages | None,
@@ -88,7 +69,15 @@ def _milo_rows(
     if not info.height:
         raise ValueError("No neighbourhood has a finite fold change and spatial FDR")
     blocks, shades = _arrange(_levels(info[kind]), lineages, colours)
-    ax, rows = _rows_axes(ax, blocks, shades, 4.2)
+    rows = _spread(blocks)  # a row per cell type, the first on top
+    last = max(rows.values())
+    if ax is None:
+        longer = max(0, max(map(len, rows)) - 18)  # long names get their own room
+        ax = _new_axes(min(4.2 + 0.055 * longer, 7.2), 0.7 + 0.24 * (last + 1))
+    ax.set_ylim(last + 0.6, -0.6)
+    _open(ax, left=False)
+    _rail(ax, rows, shades)
+    _hairlines(ax, blocks, rows)
     cells = {}
     for name in rows:
         here = info.filter(pl.col(kind).cast(pl.String) == name)
@@ -250,14 +239,12 @@ def milo_forest_plot(
         >>> milo_forest_plot(milo)
     """
     ax, rows, _, cells = _milo_rows(milo, lineages, colours, alpha, ax)
-    far = 0.0
-    for name, y in rows.items():
-        middle = float(np.median(cells[name][0]))
-        ax.scatter([middle], [y], s=22, c=INK, linewidths=0, zorder=3)
-        far = max(far, abs(middle))
+    middles = [float(np.median(cells[name][0])) for name in rows]
+    ax.scatter(middles, list(rows.values()), s=22, c=INK, linewidths=0, zorder=3)
     note = f"Median of neighbourhoods\nDown, Up: spatial FDR ≤ {alpha:g}"
     # at least two-fold each way, so that a small median does not look large
-    return _milo_frame(ax, rows, cells, max(1.0, 1.15 * far), note, groups)
+    reach = max(1.0, 1.15 * max(map(abs, middles)))
+    return _milo_frame(ax, rows, cells, reach, note, groups)
 
 
 @atomic
@@ -387,6 +374,8 @@ def composition_plot(
         # beside the bars: the y axis and the legend, two columns from 19 types on
         beside = 0.6 + (0.25 + _width(types)) * (1 + (len(types) > 18))
         beside = max(beside, 1.6)
+        # the bars are no narrower than the names of their colours
+        inches = max(inches, min(_width(types), 7.2 - beside))
         ax = _new_axes(min(inches + beside, 7.2), 2.6 + 0.045 * longer)
         # `.size` may give less than asked for
         given = ax.figure  # the whole figure, or a part of a panel
@@ -467,7 +456,7 @@ def composition_plot(
         for end in np.cumsum([len(b) for b in blocks[::-1]])[-2::-1]:
             handles.insert(end, Line2D([], [], linestyle="none"))
             entries.insert(end, "")
-    ax.legend(
+    key = ax.legend(
         handles,
         entries,
         loc="center left",
@@ -477,6 +466,7 @@ def composition_plot(
         handlelength=1,
         ncols=columns,
     )
+    key.set_gid("stacked")  # in rows it reads from the bottom of the stack up
     return ax
 
 

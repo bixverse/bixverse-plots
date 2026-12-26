@@ -83,6 +83,7 @@ def _checked(ask: _Ask, joins: bool) -> None:
             "ref_group": ask.ref_group is not None,
             "paired": ask.paired and not joins,
             "sample_key": ask.id is not None and not (joins and ask.paired),
+            "p_adjust_method": ask.p_adjust_method != "holm",
             "label": ask.label != "p.format",
         }
         if extra := [f"`{name}`" for name, there in given.items() if there]:
@@ -390,9 +391,8 @@ def _folded(text: str, room: float) -> str:
 
     def fold(line: str) -> str:
         # what stays together: `n = 8 per group` and a sign with its number
-        line = re.sub(
-            r" (?=[=≤]|per group|group\))|(?<=[=≤*]) ", "\N{NO-BREAK SPACE}", line
-        )
+        stays = r" (?=[=≤]|adjusted|per group|group\))|(?<=[=≤*]) "
+        line = re.sub(stays, "\N{NO-BREAK SPACE}", line)
         letters = len(line) * room / (_width([line]) * _SIZE / 6)
         return textwrap.fill(line, max(20, int(letters)), break_on_hyphens=False)
 

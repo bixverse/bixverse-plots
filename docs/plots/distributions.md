@@ -13,12 +13,12 @@ can write [p-values](#statistical-tests).
 
 </div>
 
-| Plot | Shows | Use it for |
-| --- | --- | --- |
-| Violin | Shape and quartiles | A gene in many cells |
-| Box plot | Quartiles, whiskers, outliers | Many groups, or one value per donor |
-| Violin and box | Shape and an exact box | When readers compare the quartiles too |
-| Raincloud | Shape, box and some cells | When readers want to see the cells |
+| Plot | Use it for |
+| --- | --- |
+| Violin | A gene in many cells |
+| Box plot | Many groups, or one value per donor |
+| Violin and box | The shape and exact quartiles |
+| Raincloud | The shape and the cells themselves |
 
 <details markdown>
 <summary>The data on this page</summary>
@@ -66,20 +66,20 @@ lineages = {
 }
 ```
 
-</details>
-
 The first argument can also be the object itself: `bp.pl.violin_plot(sc, groupby="cell_type",
 variable="CD74")` draws all eight cell types. The table is there to show five.
+
+</details>
 
 ## Violin { #violin_plot }
 
 How high is a gene in each group, and is it so in all cells or only in some? Like `VlnPlot`
 in Seurat or `geom_violin` in ggplot2.
 
-### Basic
-
 ```python
-bp.pl.violin_plot(cells, groupby="cell_type", variable="CD74")
+bp.pl.violin_plot(
+    cells, groupby="cell_type", variable="CD74"
+)
 ```
 
 ![Violins of CD74 in five cell types](../img/basic_violin.png){ width="470" height="267" }
@@ -116,7 +116,7 @@ bp.pl.violin_plot(
 )
 ```
 
-![Violins of ISG15, control on the left half and stimulated on the right](../img/violin_split.png){ width="470" height="267" }
+![Violins of ISG15, control on the left half and stimulated on the right](../img/violin_split.png){ width="560" height="266" }
 
 #### How many cells have the gene at all?
 
@@ -134,7 +134,7 @@ bp.pl.violin_plot(
 )
 ```
 
-![Violins of ISG15 with the share of cells above zero](../img/violin_detected.png){ width="470" height="267" }
+![Violins of ISG15 with the share of cells above zero](../img/violin_detected.png){ width="560" height="266" }
 
 ??? info "All arguments of `violin_plot`"
 
@@ -148,10 +148,10 @@ bp.pl.violin_plot(
 Where is the middle of each group, and how far do the values spread? Like `geom_boxplot` in
 ggplot2.
 
-### Basic
-
 ```python
-bp.pl.box_plot(cells, groupby="cell_type", variable="CD74")
+bp.pl.box_plot(
+    cells, groupby="cell_type", variable="CD74"
+)
 ```
 
 ![Box plots of CD74 in five cell types](../img/basic_box.png){ width="470" height="267" }
@@ -176,7 +176,9 @@ This is where a box plot is at its best. Here are the counts per cell in all 16 
 `lib_size` gets a log axis without asking.
 
 ```python
-bp.pl.box_plot(sc, groupby="sample", variable="lib_size")
+bp.pl.box_plot(
+    sc, groupby="sample", variable="lib_size"
+)
 ```
 
 ![Box plots of the counts per cell in 16 samples](../img/box_samples.png){ width="700" height="227" }
@@ -206,7 +208,7 @@ bp.pl.box_plot(
 )
 ```
 
-![Mean ISG15 of eight donors in five cell types](../img/box_donor.png){ width="470" height="267" }
+![Mean ISG15 of eight donors in five cell types](../img/box_donor.png){ width="550" height="266" }
 
 #### Join the dots of a donor
 
@@ -238,7 +240,7 @@ bp.pl.box_plot(
 )
 ```
 
-![Share of five cell types per donor, the two conditions joined](../img/box_pair.png){ width="470" height="267" }
+![Share of five cell types per donor, the two conditions joined](../img/box_pair.png){ width="550" height="266" }
 
 ??? info "All arguments of `box_plot`"
 
@@ -250,8 +252,6 @@ bp.pl.box_plot(
 ## Violin and box { #violin_box_plot }
 
 What is the shape, and where exactly are the quartiles?
-
-### Basic
 
 ```python
 bp.pl.violin_box_plot(
@@ -282,7 +282,7 @@ bp.pl.violin_box_plot(
 )
 ```
 
-![Split violins with a box in each half, ISG15 in control and stimulated cells](../img/violin_box_split.png){ width="470" height="267" }
+![Split violins with a box in each half, ISG15 in control and stimulated cells](../img/violin_box_split.png){ width="560" height="266" }
 
 ??? info "All arguments of `violin_box_plot`"
 
@@ -295,10 +295,10 @@ bp.pl.violin_box_plot(
 
 What do the cells themselves look like?
 
-### Basic
-
 ```python
-bp.pl.raincloud_plot(cells, groupby="cell_type", variable="CD74")
+bp.pl.raincloud_plot(
+    cells, groupby="cell_type", variable="CD74"
+)
 ```
 
 ![Rainclouds of CD74 in five cell types](../img/basic_raincloud.png){ width="470" height="267" }
@@ -325,7 +325,7 @@ bp.pl.raincloud_plot(
 )
 ```
 
-![Rainclouds of ISG15, one for control and one for stimulated cells in each type](../img/raincloud_split.png){ width="600" height="268" }
+![Rainclouds of ISG15, one for control and one for stimulated cells in each type](../img/raincloud_split.png){ width="680" height="267" }
 
 A raincloud also takes the result of a quality control and draws its cutoffs, see [Cutoffs
 on any distribution](qc.md#raincloud_plot).
@@ -339,9 +339,9 @@ on any distribution](qc.md#raincloud_plot).
 
 ## Add p-values { #statistical-tests }
 
-Is the difference more than chance? `method=` writes p-values over either plot.
-The arguments and their defaults are those of ggpubr in R, the names of the tests those of
-scanpy, and SciPy does the computing. [p-values on a plot](../learn/statistics.md) explains
+Is the difference more than chance? `method=` writes p-values over any of the four.
+The arguments are named as in ggpubr in R, and SciPy does the computing. Without `method`
+nothing is tested. [p-values on a plot](../learn/statistics.md) explains
 which test to take and why.
 
 | Groups | Different donors in each | The same donors in each |

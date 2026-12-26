@@ -28,7 +28,7 @@ from bixverse_plots.look import (
     _subtitle,
     _width,
 )
-from bixverse_plots.panels import _facets, atomic
+from bixverse_plots.panels import _facets, _folded, atomic
 
 
 def _symbols(
@@ -112,10 +112,10 @@ def gene_trend_plot(
         The plot.
 
     Raises:
-        ValueError: If a column or gene is missing, nothing is finite, or
-            `lineages` or `colours` misses a branch. With cells: if only one of
-            `x` and `fate` is given, `trends` is a frame or was fitted on imputed
-            values, or `x`, `fate` and `trends` share no cell.
+        ValueError: If a column or gene is missing, `genes` is empty, nothing is
+            finite, or `lineages` or `colours` misses a branch. With cells: if only
+            one of `x` and `fate` is given, `trends` is a frame or was fitted on
+            imputed values, or `x`, `fate` and `trends` share no cell.
 
     Examples:
         >>> res = bv.traj.run_palantir(sc, early_cell="cell_0001")
@@ -149,7 +149,9 @@ def gene_trend_plot(
     text = pl.col("branch", "gene").cast(pl.String)
     frame, drawn = frame.with_columns(text), drawn.with_columns(text)
     known = frame["gene"].unique(maintain_order=True).to_list()
-    genes = _listed(genes or known)
+    genes = known if genes is None else _listed(genes)
+    if not genes:
+        raise ValueError("`genes` is empty")
     if lost := [g for g in genes if g not in known]:
         raise ValueError(f"Not in the trends: {lost}")
     found = frame["branch"].unique(maintain_order=True).to_list()
@@ -166,6 +168,7 @@ def gene_trend_plot(
     longest = max(len(titles[g]) for g in genes)
     each = max(2.4 if across == 1 else 1.75, 0.055 * longest)
     across = min(across, max(1, int(7.2 // each)))
+    each = max(each, (_width(names) + 0.4) / across)  # or a long name is cut off
     # as many to a row of the legend as fit over the panels; each further row
     # makes the panels' row taller, not the panels smaller
     fit = int(each * across * 72 / (max(map(len, names)) * 3.4 + 28))
@@ -203,12 +206,10 @@ def gene_trend_plot(
     figure = axes[0].figure
     figure.supylabel(what, fontsize=7)
     figure.supxlabel("Pseudotime", fontsize=7)
-    figure.legend(
-        *axes[0].get_legend_handles_labels(),
-        loc="outside upper center",
-        ncols=in_row,
-        frameon=False,
-    )
+    _folded(  # a size of the user's own can be narrower than the names
+        figure, *axes[0].get_legend_handles_labels(), figure.bbox.width,
+        ncols=in_row, loc="outside upper center", frameon=False,
+    )  # fmt: skip
     return axes
 
 
@@ -313,6 +314,8 @@ def program_plot(
         >>> res = bv.nmf.consensus_nmf(sc, k=8)
         >>> program_plot(weights=bv.nmf.get_w(res))
     """
+    if "gene_id" in weights.columns:  # numbers as ids are no programme
+        weights = weights.with_columns(pl.col("gene_id").cast(pl.String))
     programmes = [c for c, d in weights.schema.items() if d.is_numeric()]
     if "gene_id" not in weights.columns or not programmes:
         raise ValueError("`weights` needs `gene_id` and one column per programme")

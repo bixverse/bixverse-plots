@@ -126,3 +126,25 @@ def test_a_single_cell_can_still_be_seen() -> None:
 def test_usage_wants_at_least_one_cell_per_type(tables) -> None:
     with pytest.raises(ValueError, match="max_cells_per_group"):
         nmf_usage_plot(*tables, "kind", max_cells_per_group=0).ax
+
+
+def test_upright_names_do_not_squeeze_the_bars() -> None:
+    usage = pl.DataFrame({"comp_01": 1.0, "cell_idx": range(800)})
+    high = []
+    for name in ("T", "Megakaryocyte"):
+        kinds = [f"{name} {i % 8}" for i in range(800)]
+        obs = pl.DataFrame({"cell_idx": range(800), "kind": kinds})
+        ax = nmf_usage_plot(obs, usage, "kind").ax
+        ax.figure.canvas.draw()
+        high.append(ax.get_window_extent().height / ax.figure.dpi)
+    assert high[1] == pytest.approx(high[0], abs=0.15)
+
+
+def test_the_key_moved_below_lists_the_first_programme_first() -> None:
+    usage = pl.DataFrame({"comp_01": 2.0, "comp_02": 1.0, "cell_idx": range(40)})
+    obs = pl.DataFrame({"cell_idx": range(40), "kind": ["a", "b"] * 20})
+    plot = nmf_usage_plot(obs, usage, "kind")
+    below = plot.legend(loc="outside lower center")
+    (key,) = below.figure.legends
+    names = [t.get_text() for t in key.get_texts()]
+    assert names == sorted(names)

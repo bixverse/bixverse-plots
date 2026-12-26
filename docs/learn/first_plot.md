@@ -25,7 +25,9 @@ import bixverse.embed  # needed for the UMAP
 import bixverse_plots as bp
 
 file = bv.io.download_kang_pbmc()
-sc = bv.io.load_h5ad(directory="kang", h5_path=file, verbose=0)
+sc = bv.io.load_h5ad(
+    directory="kang", h5_path=file, verbose=0
+)
 ```
 
 These are immune cells from the blood of eight people ([Kang et al.
@@ -64,7 +66,9 @@ bv.embed.umap(sc)
 ## Draw it
 
 ```python
-bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell")
+bp.pl.embedding_plot(
+    sc, embedding="umap", colour_by="cell"
+)
 ```
 
 ![UMAP of 28,896 cells coloured by cell type](../img/first_types.png){ width="650" height="448" }
@@ -87,7 +91,9 @@ Most cell types appear twice, once at the top and once at the bottom. Why?
 Colour the same map by treatment:
 
 ```python
-bp.pl.embedding_plot(sc, embedding="umap", colour_by="stim")
+bp.pl.embedding_plot(
+    sc, embedding="umap", colour_by="stim"
+)
 ```
 
 ![The same UMAP coloured by control and stimulated](../img/first_stim.png){ width="570" height="448" }
@@ -114,8 +120,12 @@ some dark blue.
 Give the plot a name, then add a title and save:
 
 ```python
-plot = bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell")
-plot = plot.title(title="Blood cells of eight donors")
+plot = bp.pl.embedding_plot(
+    sc, embedding="umap", colour_by="cell"
+)
+plot = plot.title(
+    title="Blood cells of eight donors"
+)
 plot.save(path="umap.pdf")  # for a paper
 plot.save(path="umap.png")  # for slides
 ```

@@ -7,7 +7,7 @@ size.
 A panel is made in this order:
 
 1. Every plot says what size it wants; the figure is as large as the largest
-   needs in every place (`_natural`).
+   needs in every place, but a map gets no more than it can fill (`_natural`).
 2. Every plot gets its place in the figure (`_place`) and is drawn there.
 3. The page is laid out and the frames are lined up (`_arrange`).
 4. A plot that places labels stopped in step 2 where it asked for its final size,
@@ -21,15 +21,14 @@ import string
 import warnings
 from base64 import b64decode, b64encode
 from collections.abc import Callable, Iterator, Sequence
-from contextlib import nullcontext, suppress
+from contextlib import suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from functools import cached_property, partial, wraps
 from inspect import signature
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any, Literal, ParamSpec, cast
-from unittest.mock import patch
+from textwrap import fill
+from typing import Any, Literal, NamedTuple, ParamSpec, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -59,9 +58,28 @@ _COUNT = r" \([\d,]+\)$"  # "NK (1,993)" is the same group as "NK"
 _NUMBER = r"^\u2007*\d+  "  # "\u20073  NK" of a map with numbers is "NK" too
 _GUTTER = 6 / 72  # inches between two plots, besides the 3 pt around each
 _LEAST = 0.15  # inches; a frame smaller than this shows nothing
+# entries in rows stand close, so that more of them fit into one
+_ROWS = {"handletextpad": 0.5, "columnspacing": 1.0, "borderpad": 0}
 # how oxipng may write a row: the others of its default never win on a plot
 _FILTERS = [oxipng.RowFilter.NoOp, oxipng.RowFilter.Bigrams]
 _canvas: ContextVar[Canvas] = ContextVar("canvas")
+
+
+class _Sizes(NamedTuple):
+    """One plot drawn on its own, to say what it needs in a panel."""
+
+    size: tuple[float, float]  # without the legend at the right
+    keys: dict[str, Any]  # name to legend handle
+    fixed: bool  # a shape of its own
+    wide: float  # of the legend at the right
+    high: float  # of it and the keys under it
+    widest: float  # of them
+    movable: bool  # `.legend()` can move one of them
+    said: frozenset[tuple[str, str]]  # name and look of every entry of its legends
+    asks: bool  # places labels, so its final legend may differ
+    moved: float  # height of the legends under or over it
+    stacked: bool  # its legend is in the order of a stack, the top first
+    beside: float  # width of what is outside a map's frame but no legend, as a bar
 
 
 # a BaseException, so that no `except Exception` of a recipe catches it
@@ -110,31 +128,6 @@ def _rounded(found: re.Match[bytes]) -> bytes:
     return re.sub(rb"\d+\.\d{4,}", lambda n: b"%a" % round(float(n[0]), 3), found[0])
 
 
-def _pdf_images() -> Any:
-    """While it is open, matplotlib packs the images of a PDF with `_pack` too.
-
-    There is no setting for it. Should matplotlib change this method, a PDF is only
-    larger again.
-    """
-    from matplotlib.backends.backend_pdf import PdfFile
-
-    write = getattr(PdfFile, "_writePng", None)
-
-    def packed(pdf: PdfFile, *images: Any) -> Any:
-        try:
-            (image,) = images
-            image.save(png := io.BytesIO(), "png", compress_level=0)
-            # the PDF says itself what kind of pixels these are
-            kinds = ("bit_depth", "color_type", "palette", "grayscale")
-            data = _pack(png.getvalue(), **{f"{k}_reduction": False for k in kinds})
-            images = (SimpleNamespace(save=lambda file, **_: file.write(data)),)
-        except (AttributeError, TypeError, ValueError):
-            pass  # what matplotlib gave is written as it is
-        return cast(Any, write)(pdf, *images)
-
-    return patch.object(PdfFile, "_writePng", packed, create=True)
-
-
 @dataclass(frozen=True, eq=False, repr=False)
 class Plot:
     """One plot. Show it, save it, or put it in a panel.
@@ -147,10 +140,14 @@ class Plot:
     texts: tuple[str | None, str | None] = (None, None)
     edits: tuple[Callable[[Any], object], ...] = ()
     inches: tuple[float, float | None] | None = None
+    quiet: bool = False  # its legend is said by another plot of the panel
 
     @beartype
     def title(self, title: str, subtitle: str | None = None) -> "Plot":
-        """The plot with a bold title, and a grey line under it."""
+        """The plot with a bold title, and a grey line under it.
+
+        Neither is wrapped: break a long one with `\\n`.
+        """
         return replace(self, texts=(title, subtitle))
 
     @beartype
@@ -163,7 +160,8 @@ class Plot:
 
         Args:
             width: Inches, or `"column"` (3.5) or `"page"` (7.2) of a journal.
-            height: Inches. Left out, the plot keeps the height it would have.
+            height: Inches. Left out, the plot keeps the height it would have, but
+                maps of a panel that get narrower get lower too.
         """
         wide = _WIDTHS[width] if isinstance(width, str) else float(width)
         if wide <= 0 or (height is not None and height <= 0):
@@ -178,7 +176,11 @@ class Plot:
             change: Gets what `.ax` gives.
 
         Examples:
-            >>> plot.edit(change=lambda ax: ax.set_xlabel("log2 FC, stim over ctrl"))
+            >>> plot.edit(
+            ...     change=lambda ax: ax.set_xlabel(
+            ...         "log2 FC, stim over ctrl"
+            ...     )
+            ... )
         """
         return replace(self, edits=(*self.edits, change))
 
@@ -189,13 +191,20 @@ class Plot:
         Heatmaps drawn by Marsilea are left alone.
 
         Examples:
-            >>> (volcano_1 | volcano_2).each(change=lambda ax: ax.set_xlim(-8, 8))
+            >>> (volcano_1 | volcano_2).each(
+            ...     change=lambda a: a.set_xlim(-8, 8)
+            ... )
         """
         return self.edit(lambda drawn: [change(ax) for ax in _axes_of(drawn)])
 
     @beartype
     def legend(self, loc: str | tuple[float, float], **kwargs: Any) -> "Plot":
         """The plot with its legend placed by the options of matplotlib's `legend`.
+
+        A legend wider than its plot folds into more rows. Below or above the plot
+        it takes as many columns as fit, and `ncols` is the most it gets. Without
+        this, a legend at the right that would take more than half of the width of
+        its plot, or be taller than a map beside it, goes below the plot.
 
         Colour bars and the keys of a heatmap stay where they are. A legend placed
         here stays with its plot in `bp.panel(legend=...)`, which places the
@@ -207,7 +216,11 @@ class Plot:
             **kwargs: Such as `ncols` and `bbox_to_anchor`.
 
         Examples:
-            >>> plot.legend(loc="outside lower center", ncols=4)
+            >>> # in as many rows as needed
+            >>> plot.legend(loc="outside lower center")
+            >>> plot.legend(
+            ...     loc="outside lower center", ncols=2
+            ... )
         """
         return self.edit(partial(_move_legends, options={"loc": loc} | kwargs))
 
@@ -242,7 +255,7 @@ class Plot:
     ) -> None:
         """Write the plot to a file; the ending sets the format.
 
-        A PNG is packed by oxipng, about 30% smaller with the same pixels. JPEG XL
+        A PNG is packed by oxipng, a third smaller or so with the same pixels. JPEG XL
         (`figure.jxl`) is lossless too, but few programs and no journals take it
         yet; it needs `pip install imagecodecs`.
 
@@ -258,7 +271,11 @@ class Plot:
         with `.edit`: those made by hand on `.ax` are not in that file.
 
         Examples:
-            >>> plot.save(path="figure.pdf", width=10, height=8)
+            >>> plot.save(
+            ...     path="figure.pdf",
+            ...     width=10,
+            ...     height=8,
+            ... )
         """
         if layout == "tight" and isinstance(self, Panel):
             raise ValueError('`layout="tight"` cuts off parts of a panel; leave it out')
@@ -277,8 +294,7 @@ class Plot:
             kind = plt.rcParams["savefig.format"]
             path = f"{str(path).rstrip('.')}.{kind}"
         # in memory first, so that a save that fails leaves an old file as it was
-        packing = _pdf_images() if kind == "pdf" else nullcontext()
-        with plt.style.context(_STYLE), packing:
+        with plt.style.context(_STYLE):
             drawn_as = {"jxl": "png", "svgz": "svg"}.get(kind, kind)
             plot.figure.savefig(file := io.BytesIO(), format=drawn_as, **kwargs)
         data = file.getvalue()
@@ -326,7 +342,7 @@ class Plot:
         pages: list[Figure] = []
 
         def page(width: float, height: float) -> Figure | SubFigure:
-            width, height = self._sized(width, height)
+            width, height = self._sized(width - self._freed, height + self._under_it())
             pages.append(_blank(width, height + head))
             pages[0].set_layout_engine(_Steady())
             pages[0].canvas.draw = partial(_measure, pages[0])
@@ -337,6 +353,10 @@ class Plot:
             for change in self.edits:
                 change(drawn)
         del pages[0].canvas.draw
+        # a legend that takes more than it leaves goes under the plot
+        *_, widest, movable = _taken(drawn)
+        if movable and 2 * widest > pages[0].get_figwidth():
+            return self.legend("outside lower center")._drawn
         return pages[0], drawn
 
     def _run(self, canvas: Canvas) -> Any:
@@ -362,17 +382,81 @@ class Plot:
         raise AssertionError("a plot must ask for a figure before it draws")
 
     @cached_property
-    def _bare(self) -> tuple[tuple[float, float], dict[str, Any]]:
-        """The size without the legend at the right, and what the legend says."""
+    def _bare(self) -> "_Sizes":
+        """What a panel needs to know before it draws."""
         place = _Place(self, _blank(1, 1))
         place.paint()
         width, height = place.figure.bbox.size / place.figure.dpi
-        return (width - _taken(place.drawn), height), _keys(place.drawn)
+        axes = list(_axes_of(place.drawn))
+        fixed = bool(axes) and all(map(_fixed_shape, axes))
+        wide, high, widest, movable = _taken(place.drawn)
+        return _Sizes(
+            (width - wide, height),
+            _keys(place.drawn),
+            fixed,
+            wide,
+            high,
+            widest,
+            movable,
+            _said(place.drawn),
+            place.asks,
+            _moved(place.drawn, place.figure),
+            any(k.get_gid() == "stacked" for ax in axes if (k := _colour_key(ax))),
+            _beside_frame(axes) if fixed else 0,
+        )
+
+    @cached_property
+    def _freed(self) -> float:
+        """Inches of width a legend gave up when an edit put it under or over."""
+        if self.inches or not (self.edits and self._bare.moved):
+            return 0
+        return max(replace(self, edits=())._bare.widest - self._bare.widest, 0)
+
+    def _under_it(self, place: float | None = None) -> float:
+        """Inches of the legends that an edit put under or over the plot.
+
+        In a `place` of another width they fold into other rows.
+        """
+        if not self.edits:
+            return 0
+        high = self._bare.moved
+        if not (high and (place or self._freed)):
+            return high
+        place = place or self._wants[0] - self._freed
+        folds = self.__dict__.setdefault("_folds", {})  # each is a draw
+        if place not in folds:
+            folds[place] = replace(self, inches=(place, None))._bare.moved
+        return folds[place]
+
+    def _crowds(self, place: float) -> bool:
+        """Whether the right legend takes more of `place` inches than it leaves."""
+        sizes = self._bare
+        # a map there is about as high as the legend leaves it wide
+        tall = sizes.fixed and sizes.high > place - sizes.widest
+        crowded = 2 * sizes.widest > place or tall
+        return sizes.movable and not self.quiet and crowded
+
+    def _fitted(self, place: float) -> "Plot":
+        """With a legend that would crowd it under the plot."""
+        return self.legend("outside lower center") if self._crowds(place) else self
+
+    @property
+    def _fixed(self) -> bool:
+        """Whether it has a shape of its own, as a map, and cannot be stretched."""
+        return self._bare.fixed
+
+    @property
+    def _tall(self) -> float:
+        """Inches of height that a map cannot go under, for the legend beside it."""
+        high = 0 if self.quiet else self._bare.high
+        return high + 0.3 if high else 0  # and its own title
 
     def _head(self, lettered: bool) -> float:
         """Inches above the plot for its letter, title and grey line."""
-        title, subtitle = self.texts
-        return (23 if subtitle else 14 if title or lettered else 0) / 72
+        title, subtitle = (text or "" for text in self.texts)
+        # a further line takes 1.2 times the size of its text
+        more = 9 * title.count("\n") + 7.2 * subtitle.count("\n")
+        return ((23 if subtitle else 14 if title or lettered else 0) + more) / 72
 
     def _top(self, lettered: bool) -> float:
         """The heading that is in line with those of the plots beside it."""
@@ -380,7 +464,9 @@ class Plot:
 
     def _natural(self, bare: bool, lettered: bool, top: float) -> tuple[float, float]:
         """The size without the heading; `bare` is without the legend."""
-        return self._bare[0] if bare else self._sized(*self._wants)
+        width, height = self._bare.size if bare or self.quiet else self._wants
+        grown = width - self._freed, height + self._under_it()
+        return grown if bare else self._sized(*grown)
 
     def _place(
         self, page: "_Page", part: Any, head: float, bare: bool, top: float
@@ -388,7 +474,7 @@ class Plot:
         """Take a place on the page; it is drawn once every plot has one."""
         letter = next(page.letters, None)
         figure = _heading(part, head, letter, *self.texts)
-        page.places.append(_Place(self, figure, bare, letter))
+        page.places.append(_Place(self, figure, bare or self.quiet, letter))
         return page.places[-1]
 
 
@@ -398,6 +484,7 @@ class Panel(Plot):
 
     plots: tuple[Plot, ...] = ()
     spots: tuple[tuple[slice, slice], ...] = ()  # rows and columns of each plot
+    shape: tuple[int, int] = (1, 1)  # rows and columns of places, empty ones too
     widths: tuple[float, ...] | None = None
     heights: tuple[float, ...] | None = None
     letters: Literal["a", "A"] | None = "a"
@@ -412,7 +499,9 @@ class Panel(Plot):
         Heatmaps drawn by Marsilea are left alone.
 
         Examples:
-            >>> (volcano_1 | volcano_2).each(change=lambda ax: ax.set_xlim(-8, 8))
+            >>> (volcano_1 | volcano_2).each(
+            ...     change=lambda a: a.set_xlim(-8, 8)
+            ... )
         """
         if self.edits:  # those came first
             return super().each(change)
@@ -425,16 +514,79 @@ class Panel(Plot):
         letters = {"a": small, "A": large, None: ""}[self.letters]
         head = self._head(False)
         with plt.style.context(_STYLE):
-            width, height = self._natural(False, bool(letters), 0)
-            page = _Page(_blank(width, height + head), iter(letters), bool(letters))
-            tree = self._place(page, page.figure, head, False, 0)
-            _draw(page)
-            drawn = self._gather(tree)
+            panel = self
+            if not (self.gathered or self.edits):
+                once = self._once()
+                wide = (self.inches or once._natural(False, bool(letters), 0))[0]
+                panel = once._under(bool(letters))._fitted(wide)
+            for _ in range(3):  # again if a shared legend turns out to need numbers
+                width, height = panel._natural(False, bool(letters), 0)
+                page = _Page(_blank(width, height + head), iter(letters), bool(letters))
+                tree = panel._place(page, page.figure, head, False, 0)
+                _draw(page)
+                if not any([p._as_drawn(places) for p, places in page.gathered]):
+                    break
+            drawn = panel._gather(tree)
             if page.edited:
                 _arrange(page)
-            for which, group in page.sharing():
+            # an outer panel comes last, and has the axes of the inner ones
+            for which, group in reversed(list(page.sharing())):
                 _link(which, group)
         return page.figure, drawn
+
+    def _leaves(self) -> Iterator[Plot]:
+        """Every plot in it whose legend may be written by another."""
+        for plot in self.plots:
+            if not isinstance(plot, Panel):
+                yield plot
+            elif not (plot.gathered or plot.edits):  # edits may want the legends
+                yield from plot._leaves()
+
+    def _once(self) -> "Panel":
+        """The panel with every legend written once."""
+        sizes = [plot._bare for plot in self._leaves()]
+        repeats = iter([_repeats(i, sizes) for i in range(len(sizes))])
+
+        def silenced(panel: Panel) -> Panel:
+            plots = tuple(
+                (plot if plot.gathered or plot.edits else silenced(plot))
+                if isinstance(plot, Panel)
+                else replace(plot, quiet=True)
+                if next(repeats)
+                else plot
+                for plot in panel.plots
+            )
+            return replace(panel, plots=plots)
+
+        return silenced(self)
+
+    def _under(self, lettered: bool) -> "Panel":
+        """With the legend under the plots, if beside a map it would leave too little.
+
+        That is a panel made narrower than it wants to be, with a single legend that
+        would crowd its map.
+        """
+        if (
+            not self.inches
+            or self.inches[0]
+            >= replace(self, inches=None)._natural(False, lettered, 0)[0]
+        ):
+            return self
+        keyed = [p for p in self._leaves() if p._bare.keys and not p.quiet]
+        if len(keyed) != 1 or not keyed[0]._fixed:
+            return self
+        crowded = keyed[0]._crowds(self.inches[0] / self.shape[1] - _GUTTER)
+        return replace(self, gathered="bottom") if crowded else self
+
+    def _fitted(self, place: float) -> "Panel":
+        if self.gathered or self.edits:
+            return self
+        widths = self.widths or (1,) * self.shape[1]
+        plots = tuple(
+            plot._fitted(place * sum(widths[across]) / sum(widths) - _GUTTER)
+            for plot, (_, across) in zip(self.plots, self.spots, strict=True)
+        )
+        return replace(self, plots=plots)
 
     def _gather(self, tree: Any) -> list:
         """What `.ax` gives: a list for every panel, with its edits made."""
@@ -453,7 +605,9 @@ class Panel(Plot):
         shades: dict[str, str] = {}
         for plot in self.plots:
             if not isinstance(plot, Panel):
-                new = plot._bare[1]
+                new = plot._bare.keys
+                if self.gathered == "bottom" and plot._bare.stacked:
+                    new = dict(reversed(new.items()))
             else:  # one with a legend of its own keeps it
                 new = {} if plot.gathered else plot._legend
             for name, handle in new.items():
@@ -464,8 +618,29 @@ class Panel(Plot):
                         f"{bare} has two colours; give the plots the same `lineages` "
                         "or `colours`"
                     )
-        numbered = {re.sub(_NUMBER, "", n) for n in keys if re.match(_NUMBER, n)}
-        return {n: handle for n, handle in keys.items() if n not in numbered}
+        return keys
+
+    def _as_drawn(self, places: list["_Place"]) -> bool:
+        """Give the legend the numbers that maps were drawn with; say if that is new.
+
+        A map decides on numbers in boxes by its final size, after the legend is made.
+        """
+        names = [name for place in places for name in place.names]
+        names.sort(key=lambda name: bool(re.match(_NUMBER, name)))  # numbers win
+        said = {re.sub(_NUMBER, "", name): name for name in names}
+        keys = self._legend
+        new = {said.get(re.sub(_NUMBER, "", n), n): key for n, key in keys.items()}
+        self.__dict__["_legend"] = new
+        return list(new) != list(keys)
+
+    @property
+    def _fixed(self) -> bool:
+        return all(plot._fixed for plot in self.plots)
+
+    @property
+    def _tall(self) -> float:
+        high = self.shape[0] * max(plot._tall for plot in self.plots)
+        return 0 if self.gathered else high
 
     def _head(self, lettered: bool) -> float:
         return super()._head(False)  # the letters are with its plots
@@ -481,9 +656,14 @@ class Panel(Plot):
         )
 
     def _grid(
-        self, bare: bool, lettered: bool, top: float
+        self,
+        bare: bool,
+        lettered: bool,
+        top: float,
+        room: tuple[float, float] | None = None,
+        fill: bool = True,
     ) -> tuple[list[tuple[float, float]], list[float], list[float]]:
-        """The headings, rows and columns, in inches.
+        """The headings, rows and columns, in inches, of its own size or of `room`.
 
         `top` is the heading of what is beside this panel, so that all plots of
         `a | b | c` start at one line. A plot has a pair of headings: above it, and
@@ -499,54 +679,163 @@ class Panel(Plot):
             else (tops[row], 0)
             for plot, row in zip(self.plots, rows, strict=True)
         ]
-        high, wide = 0.0, 0.0  # of one place
-        for plot, (down, across), (head, inner) in zip(
-            self.plots, self.spots, heads, strict=True
+        sizes = [
+            plot._natural(bare, lettered, inner)
+            for plot, (_, inner) in zip(self.plots, heads, strict=True)
+        ]
+        n_rows, n_columns = self.shape
+        if room:
+            wide, high = room[0] / n_columns, room[1] / n_rows
+        else:  # of one place
+            wide = max(
+                width / (across.stop - across.start)
+                for (width, _), (_, across) in zip(sizes, self.spots, strict=True)
+            )
+            high = max(
+                (height + head) / (down.stop - down.start)
+                for (_, height), (head, _), (down, _) in zip(
+                    sizes, heads, self.spots, strict=True
+                )
+            )
+            # where a legend left the right of a map, the bar of another needs room
+            if any(not isinstance(p, Panel) and p._freed for p in self.plots):
+                maps = [
+                    (w, p._bare.beside + w - p._bare.size[0] + p._freed)
+                    for p, (w, _), (_, x) in zip(
+                        self.plots, sizes, self.spots, strict=True
+                    )
+                    if not isinstance(p, Panel) and p._fixed and x.stop - x.start == 1
+                ]
+                frame = max((w - out for w, out in maps), default=0)
+                wide = max(wide, frame + max((out for _, out in maps), default=0))
+        # per plot: its places, whether its shape is fixed, its size, the width of
+        # its legend, which does not grow with it, its heading and its least height
+        plots = []
+        for plot, spot, (width, height), (head, _) in zip(
+            self.plots, self.spots, sizes, heads, strict=True
         ):
-            width, height = plot._natural(bare, lettered, inner)
-            wide = max(wide, width / (across.stop - across.start))
-            high = max(high, (height + head) / (down.stop - down.start))
-        n_rows = max(down.stop for down, _ in self.spots)
-        n_columns = max(across.stop for _, across in self.spots)
-        return heads, [high] * n_rows, [wide] * n_columns
+            legend = (
+                0.0
+                if bare or isinstance(plot, Panel) or plot.quiet
+                else width - plot._bare.size[0] + plot._freed
+            )
+            tall = 0.0 if bare else plot._tall
+            below = 0 if isinstance(plot, Panel) else plot._under_it()
+            plots.append((*spot, plot._fixed, width, height, legend, head, tall, below))
+
+        rows = _tracks(high, n_rows, self.heights)  # for now: as if all were free
+        columns = _tracks(
+            wide,
+            n_columns,
+            self.widths,
+            [
+                (x, w, (w - key) * most / (h - low) + key if fixed else np.inf)
+                for y, x, fixed, w, h, key, head, _, low in plots
+                for most in [sum(rows[y]) - head - low]
+            ],
+            room is not None,
+        )
+        if self.widths is None:
+            # plots of one size without their legends, as two of a kind, keep it
+            alike = len(self.plots) > 1 and not any(
+                isinstance(plot, Panel) or plot._fixed for plot in self.plots
+            )
+            alike = alike and len({p._bare.size for p in self.plots}) == 1
+            _level(
+                columns,
+                [  # a panel inside keeps its columns as they are
+                    (x, False, w, 0)
+                    if isinstance(plot, Panel)
+                    else (x, fixed or alike, w, key + plot._bare.beside)
+                    for plot, (_, x, fixed, w, _, key, *_) in zip(
+                        self.plots, plots, strict=True
+                    )
+                ],
+                alike,
+            )
+        # a legend under a plot folds to the width that its column came out with
+        for i, (plot, (down, across)) in enumerate(
+            zip(self.plots, self.spots, strict=True)
+        ):
+            *key, height, legend, head, tall, was = plots[i]
+            if was and not isinstance(plot, Panel):
+                below = plot._under_it(sum(columns[across]) - _GUTTER)
+                height += below - was
+                plots[i] = (*key, height, legend, head, tall, below)
+                if not fill:  # more rows of it make the figure higher
+                    high = max(high, (height + head) / (down.stop - down.start))
+        rows = _tracks(
+            high,
+            n_rows,
+            self.heights,
+            [
+                (
+                    y,
+                    min(h, low) + head,
+                    low + head if fixed else np.inf,
+                )
+                for y, x, fixed, w, h, key, head, tall, below in plots
+                for scale in [(sum(columns[x]) - key) / (w - key) if fixed else 1]
+                for low in [max(tall, (h - below) * scale + below)]
+            ],
+            room is not None and fill,
+        )
+        return heads, rows, columns
 
     def _natural(self, bare: bool, lettered: bool, top: float) -> tuple[float, float]:
         keys = self._legend if self.gathered else {}
         _, rows, columns = self._grid(bare or bool(keys), lettered, top)
         width, height = sum(columns), sum(rows)
         if keys and self.gathered == "right":
-            width += _strip(keys, "right", height)[1]
+            width += _strip(keys, "right", height)
         elif keys:
-            height += _strip(keys, "bottom", width)[1]
+            height += _strip(keys, "bottom", width)
+        wide, high = self.inches or (width, None)
+        if wide < width and not high:  # maps that get narrower get lower
+            side, under = width - sum(columns), height - sum(rows)
+            room = wide - side, sum(rows)
+            narrow = self._grid(bare or bool(keys), lettered, top, room, False)
+            height = under + sum(narrow[1])
         return self._sized(width, height)
 
     def _place(
         self, page: "_Page", part: Any, head: float, bare: bool, top: float
     ) -> "_Place | list":
         page.edited |= bool(self.edits)
+        page.uneven |= self.widths is not None or self.heights is not None
         figure = _heading(part, head, None, *self.texts)
         if self.gathered and self._legend:
             figure = _beside(figure, self._legend, self.gathered)
             bare = True
-        heads, rows, columns = self._grid(bare, page.lettered, top)
+        dpi = page.figure.dpi
+        room = figure.bbox.width / dpi, figure.bbox.height / dpi
+        heads, rows, columns = self._grid(bare, page.lettered, top, room)
         grid = figure.add_gridspec(
             len(rows),
             len(columns),
-            width_ratios=self.widths,
-            height_ratios=self.heights,
+            width_ratios=columns,
+            height_ratios=rows,
             # matplotlib takes a share of the page, over the rows or columns
             wspace=_GUTTER * len(columns) / page.figure.get_figwidth(),
             hspace=_GUTTER * len(rows) / page.figure.get_figheight(),
         )
         first = len(page.places)
-        tree = [
-            plot._place(page, figure.add_subfigure(grid[spot]), head, bare, inner)
-            for plot, spot, (head, inner) in zip(
-                self.plots, self.spots, heads, strict=True
-            )
-        ]
+        tree = []
+        for plot, spot, (head, inner) in zip(
+            self.plots, self.spots, heads, strict=True
+        ):
+            below = figure.add_subfigure(grid[spot])
+            tree.append(plot._place(page, below, head, bare, inner))
+            if not isinstance(plot, Panel):
+                down, across = spot
+                page.places[-1].span = (
+                    down.stop - down.start,
+                    across.stop - across.start,
+                )
         if self.share:
             page.share(self.share, page.places[first:])
+        if self.gathered:
+            page.gathered.append((self, page.places[first:]))
         return tree
 
 
@@ -561,6 +850,8 @@ class _Place:
     drawn: Any = None
     asks: bool = False  # places labels, for which it needs its final frame
     settled: list[tuple[Bbox, Any, Any]] | None = None  # that frame, and its limits
+    names: list[str] = field(default_factory=list)  # of the legend taken off it
+    span: tuple[int, int] = (1, 1)  # rows and columns of places it takes
 
     def paint(self) -> None:
         """Draw the plot, or as far as it gets without its final frame."""
@@ -600,6 +891,7 @@ class _Place:
             corner = {"C": "NW", "W": "NW", "E": "NE"}
             ax.set_anchor(corner.get(str(ax.get_anchor()), ax.get_anchor()))
         if self.bare:
+            self.names = list(_keys(self.drawn))
             for ax in _axes_of(self.drawn):
                 if legend := _colour_key(ax):
                     legend.remove()
@@ -632,9 +924,7 @@ class _Place:
             axes = np.ravel(self.drawn.get_main_ax()).tolist()  # the tiles
         else:  # a map has no frame to see, and a fixed shape would shrink both ways
             axes = [
-                ax
-                for ax in _axes_of(self.drawn)
-                if ax.axison and ax.get_aspect() == "auto" and not ax.get_box_aspect()
+                ax for ax in _axes_of(self.drawn) if ax.axison and not _fixed_shape(ax)
             ]
         return np.array([_pixels(ax).extents for ax in axes]).reshape(-1, 4)
 
@@ -653,6 +943,7 @@ class _Place:
                     for ax in self.figure.axes
                     if (box := ax.get_tightbbox(for_layout_only=True))
                 ]
+                + [legend.get_window_extent() for legend in self.figure.legends]
             )
             over = np.maximum(place.p0 - drawn.p0, drawn.p1 - place.p1)
             short = (frames.min(axis=0) < _LEAST * dpi) | (over > 0.02 * dpi)
@@ -669,6 +960,8 @@ class _Page:
     places: list[_Place] = field(default_factory=list)
     shared: list[tuple[str, list[_Place]]] = field(default_factory=list)
     edited: bool = False  # by an edit of a panel, not of a plot
+    uneven: bool = False  # by `widths` or `heights`
+    gathered: list[tuple[Panel, list[_Place]]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         # run by hand, or it would undo the lining up with every draw
@@ -701,10 +994,11 @@ class _Page:
         self.shared += [(which, line) for line in lines.values()]
 
     def sharing(self) -> Iterator[tuple[str, list[Axes]]]:
-        """The axes that share one, of the plots that have a single axes."""
+        """The axes that share one, of the plots that have a single axes to see."""
         for which, places in self.shared:
             drawn = [list(_axes_of(place.drawn)) for place in places]
-            if len(group := [axes[0] for axes in drawn if len(axes) == 1]) > 1:
+            group = [axes[0] for axes in drawn if len(axes) == 1 and axes[0].axison]
+            if len(group) > 1:
                 yield which, group
 
 
@@ -725,6 +1019,177 @@ class _Steady(ConstrainedLayoutEngine):
         for ax in fig.axes:
             _put(ax, ax.get_position())
         super().execute(fig)
+
+
+def _fixed_shape(ax: Axes) -> bool:
+    return ax.get_aspect() != "auto" or bool(ax.get_box_aspect())
+
+
+def _tracks(
+    share: float,
+    count: int,
+    given: tuple[float, ...] | None,
+    needs: Sequence[tuple[slice, float, float]] = (),
+    fill: bool = False,
+) -> list[float]:
+    """The size of every row or column: `share` inches, or less if no plot can fill it.
+
+    None gets less than the own size of its plots, where there is that much.
+
+    Args:
+        share: Inches of one of them.
+        count: How many there are.
+        given: `widths` or `heights`, which win.
+        needs: For every plot the rows or columns it is in, its size there and the
+            most that it can fill.
+        fill: Whether the others take what one does not, to keep the total.
+    """
+    if given is not None:
+        return [share * count * part / sum(given) for part in given]
+    sizes = []
+    for i in range(count):
+        here = [(x.stop - x.start, n, m) for x, n, m in needs if x.start <= i < x.stop]
+        own = max((need / span for span, need, _ in here), default=0)
+        # a map over several says what each needs; a free plot over several does not
+        alone = max(
+            (most / span for span, _, most in here if span == 1 or most < np.inf),
+            default=np.inf,
+        )
+        sizes.append(min(share, max(own, alone)))
+    if fill and (free := [i for i, size in enumerate(sizes) if size == share]):
+        extra = (share * count - sum(sizes)) / len(free)
+        for i in free:
+            sizes[i] += extra
+    return sizes
+
+
+def _level(
+    columns: list[float],
+    needs: Sequence[tuple[slice, bool, float, float]],
+    always: bool,
+) -> None:
+    """Give maps of a narrow panel the same width, whatever their legends take.
+
+    `needs` is per plot its columns, whether it is a map, its width and that of its
+    legend. Columns with anything but maps in them stay as they are. Plots of one
+    kind are levelled `always`.
+    """
+    own: dict[int, tuple[float, float]] = {}
+    other: set[int] = set()
+    for x, fixed, width, key in needs:
+        if fixed and x.stop - x.start == 1:
+            wide, most = own.get(x.start, (0, 0))
+            own[x.start] = max(wide, width), max(most, key)
+        elif x.stop - x.start == 1:  # one over several columns leaves them free
+            other.add(x.start)
+    here = [i for i in own if i not in other]
+    if not (always or any(columns[i] < own[i][0] - 0.01 for i in here)):
+        return
+    each = sum(columns[i] - own[i][1] for i in here) / len(here)
+    if each > 0:
+        for i in here:
+            columns[i] = own[i][1] + each
+
+
+def _beside_frame(axes: list[Axes]) -> float:
+    """Inches taken beside the frames by anything but the legend of their colours."""
+    most = 0.0
+    for ax in axes:
+        ax.apply_aspect()
+        colours = _colour_key(ax)
+        others = [a for a in ax.get_default_bbox_extra_artists() if a is not colours]
+        if box := ax.get_tightbbox(bbox_extra_artists=others):
+            wide = box.width - ax.get_window_extent().width
+            most = max(most, wide / cast("Figure", ax.figure).dpi)
+    return float(most)
+
+
+def _level_maps(places: list["_Place"], uneven: bool) -> None:
+    """One size for the maps on a page, of which one may have a title or legend.
+
+    A map over more places stays larger, and with places made `uneven` on purpose
+    only those of one size are alike. Maps of one row end at one line.
+    """
+    alike: dict[tuple[int, ...], dict[int, list[Axes]]] = {}
+    for place in places:
+        axes = list(_axes_of(place.drawn))
+        if len(axes) == 1 and _fixed_shape(axes[0]) and not axes[0].axison:
+            _, bottom, width, height = place.figure.bbox.bounds
+            size = (round(width), round(height)) if uneven else ()
+            rows = alike.setdefault((*place.span, *size), {})
+            rows.setdefault(round(bottom), []).append(axes[0])
+    for rows in alike.values():
+        maps = [ax for row in rows.values() for ax in row]
+        for ax in maps:
+            ax.apply_aspect()  # a map limited by its width is lower than its room
+        high = min(ax.get_window_extent().height for ax in maps)
+        for row in rows.values():
+            boxes = [_pixels(ax) for ax in row]
+            low = min(box.y1 for box in boxes) - high
+            level = low >= max(box.y0 for box in boxes) - 1  # no legend in the way
+            for ax, box in zip(row, boxes, strict=True):
+                y0 = low if level else box.y1 - high
+                inside = cast("SubFigure", ax.figure).transSubfigure.inverted()
+                box = Bbox([[box.x0, y0], [box.x1, y0 + high]])
+                _put(ax, Bbox(inside.transform(box.get_points())))
+
+
+def _repeats(i: int, sizes: list["_Sizes"]) -> bool:
+    """Whether another legend says all that legend `i` says.
+
+    Of two that are the same the later one stays, and one with counts before one
+    without. One of a plot that places labels goes only for another such plot.
+    """
+
+    def names(legend: frozenset[tuple[str, str]]) -> set[tuple[str, str]]:
+        return {(re.sub(_COUNT, "", name), look) for name, look in legend}
+
+    mine = sizes[i].said
+    return bool(mine) and any(
+        (sizes[j].asks or not sizes[i].asks)
+        and (
+            (j > i and size.said == mine)
+            or (
+                size.said != mine
+                and names(size.said) == names(mine)
+                and names(mine) == mine
+            )
+        )
+        for j, size in enumerate(sizes)
+    )
+
+
+def _said(drawn: Any) -> frozenset[tuple[str, str]]:
+    """Name, with counts, and look of every entry of the legends of a plot."""
+
+    def look(legend: Legend, handle: Any) -> str:
+        line = getattr(handle, "get_linestyle", str)()
+        mark = getattr(handle, "get_marker", str)()
+        return f"{legend.get_title().get_text()} {_colour(handle)} {line} {mark}"
+
+    return frozenset(
+        (name, look(legend, handle))
+        for ax in _axes_of(drawn)
+        if (legend := _colour_key(ax))
+        for name, handle in _entries(legend)
+    )
+
+
+def _moved(drawn: Any, figure: Any) -> float:
+    """Inches of height of the legends that were put under or over a plot."""
+    dpi = figure.figure.dpi
+    boxes = [
+        legend.get_window_extent()
+        for legend in figure.legends
+        if getattr(legend, "_outside_loc", None) in ("lower", "upper")  # no getter
+    ]
+    for ax in _axes_of(drawn):
+        legend = ax.get_legend()
+        if legend is not None and legend.get_gid() == "own":
+            box, frame = legend.get_window_extent(), ax.get_window_extent()
+            if box.y1 <= frame.y0 + 1 or box.y0 >= frame.y1 - 1:
+                boxes.append(box)
+    return float(sum(box.height for box in boxes) / dpi + 0.05) if boxes else 0
 
 
 def _blank(width: float, height: float) -> Figure:
@@ -778,6 +1243,7 @@ def _arrange(page: _Page) -> None:
             "or give the plot a larger share with `widths`, `heights` or `design`"
         )
     _line_up(page.places)
+    _level_maps(page.places, page.uneven)
 
 
 def _axes_of(drawn: Any) -> Iterator[Axes]:
@@ -787,6 +1253,32 @@ def _axes_of(drawn: Any) -> Iterator[Axes]:
     elif isinstance(drawn, list | np.ndarray):
         for part in drawn:
             yield from _axes_of(part)
+
+
+def _folded(
+    target: Any,
+    handles: list[Any],
+    names: list[str],
+    room: float,
+    **look: Any,
+) -> Legend:
+    """A legend of at most `ncols` columns, as many as `room` pixels hold.
+
+    Names wider than that alone are wrapped.
+    """
+    for columns in range(look.pop("ncols"), 0, -1):
+        legend = target.legend(handles, names, ncols=columns, **look)
+        wide = legend.get_window_extent().width
+        if wide <= room:
+            return legend
+        legend.remove()
+    letters = int(max(map(len, names)) * room / wide)
+    while True:  # letters are not equally wide, and the handle takes room too
+        legend = target.legend(handles, [fill(n, letters) for n in names], **look)
+        if legend.get_window_extent().width <= room or letters <= 8:
+            return legend
+        legend.remove()
+        letters -= 2
 
 
 def _move_legends(drawn: Any, options: dict[str, Any]) -> None:
@@ -801,24 +1293,48 @@ def _move_legends(drawn: Any, options: dict[str, Any]) -> None:
                 key.set_gid("key")
     if not found:
         raise ValueError("This plot has no matplotlib legend to move")
-    outside = str(options.get("loc", "")).startswith("outside")
+    loc = str(options.get("loc", ""))
+    outside = loc.startswith("outside")
+    flat = loc.startswith(("outside lower", "outside upper"))  # beside each other
     same = "handlelength handleheight handletextpad labelspacing columnspacing"
     for owner, old in found:
         target = owner.figure if outside and isinstance(owner, Axes) else owner
-        names = [text.get_text() for text in old.get_texts()]
+        entries = [
+            (handle, text.get_text())
+            for handle, text in zip(old.legend_handles, old.get_texts(), strict=True)
+            # rows have no gaps between lineages
+            if handle is not None and (text.get_text() or not flat)
+        ]
+        # a stack is keyed from the top down, but rows are read first to last
+        if flat and old.get_gid() == "stacked" and "reverse" not in options:
+            entries.reverse()
+        handles, names = [h for h, _ in entries], [n for _, n in entries]
         look: dict[str, Any] = {name: getattr(old, name) for name in same.split()} | {
             "title": old.get_title().get_text() or None,
             "title_fontsize": old.get_title().get_fontsize(),
             "alignment": old.get_alignment(),
             "fontsize": old.get_texts()[0].get_fontsize(),
-            "ncols": getattr(old, "_ncols", 1),  # matplotlib has no getter
+            "ncols": len(names) if flat else getattr(old, "_ncols", 1),  # no getter
             "frameon": False,
         }
+        if flat:
+            look |= _ROWS
+        look |= options
+        # matplotlib would write the legend over a label of all axes: it becomes
+        # the heading of the legend
+        label = getattr(target, "_supxlabel", None)
+        if loc.startswith("outside lower") and label and label.get_text():
+            said = [label.get_text(), look["title"]]
+            look["title"] = "\n".join(filter(None, said))
+            look["title_fontsize"] = label.get_fontsize()
+            label.set_text("")
         old.remove()
         kept = target.get_legend() if isinstance(target, Axes) else None
-        look |= options
-        handles = [h for h in old.legend_handles if h is not None]
-        target.legend(handles, names, **look).set_gid("own")  # panels leave it
+        # of the plot: `.figure` of a subfigure is the whole page
+        plot = owner.figure if isinstance(owner, Axes) else owner
+        room = plot.bbox.width - 0.02 * plot.figure.dpi
+        legend = _folded(target, handles, names, room, **look)
+        legend.set_gid("own")  # panels leave it
         if kept:  # `legend` drops the one the axes had
             target.add_artist(kept).set_clip_on(False)
 
@@ -919,10 +1435,13 @@ def _share(page: _Page) -> None:
         limits = [getattr(ax, f"get_{which}lim")() for ax in group]
         low, high = np.min(limits), np.max(limits)
         # the one that keeps its labels is the leftmost, or the lowest
+        kept = getattr(group[-1 if which == "x" else 0], f"get_{which}label")()
         for ax in group[:-1] if which == "x" else group[1:]:
             side = "labelbottom" if which == "x" else "labelleft"
             getattr(ax, f"{which}axis").set_tick_params(**{side: False})
-            getattr(ax, f"set_{which}label")("")
+            # a title that says something else, such as another gene, stays
+            if getattr(ax, f"get_{which}label")() == kept:
+                getattr(ax, f"set_{which}label")("")
         for ax in group:
             flipped = scales[0][1]
             getattr(ax, f"set_{which}lim")((high, low) if flipped else (low, high))
@@ -931,8 +1450,9 @@ def _share(page: _Page) -> None:
 def _link(which: str, group: list[Axes]) -> None:
     """Make later changes to one of the shared axes count for all."""
     keep = group[-1 if which == "x" else 0]
+    joined = getattr(keep, f"get_shared_{which}_axes")().joined
     for ax in group:
-        if ax is not keep:
+        if ax is not keep and not joined(ax, keep):
             getattr(ax, f"share{which}")(keep)
 
 
@@ -956,16 +1476,23 @@ def _colour_key(ax: Axes) -> Legend | None:
     return legend
 
 
+def _entries(legend: Legend) -> list[tuple[str, Any]]:
+    """Name and handle of a legend, without the gaps between lineages."""
+    found = zip(legend.get_texts(), legend.legend_handles, strict=True)
+    return [(text.get_text(), handle) for text, handle in found if text.get_text()]
+
+
 def _keys(drawn: Any) -> dict[str, Any]:
     """Name to legend handle over all axes of a plot."""
     keys: dict[str, Any] = {}
     for ax in _axes_of(drawn):
         if legend := _colour_key(ax):
-            full = [text.get_text() for text in legend.get_texts()]
+            entries = _entries(legend)
+            full = [name for name, _ in entries]
             bare = [re.sub(_COUNT, "", name) for name in full]
             # "T (1)" and "T (2)" are two names, not one with two counts
             names = bare if len(set(bare)) == len(bare) else full
-            keys |= dict(zip(names, legend.legend_handles, strict=True))
+            keys |= dict(zip(names, (handle for _, handle in entries), strict=True))
     return keys
 
 
@@ -976,54 +1503,74 @@ def _colour(handle: Any) -> str:
     return to_hex(to_rgba_array(shade if len(shade) else handle.get_edgecolor())[0])
 
 
-def _taken(drawn: Any) -> float:
-    """Inches that a legend to the right of a plot takes."""
-    widths = [
-        box.width / ax.figure.dpi
-        for ax in _axes_of(drawn)
-        if (legend := _colour_key(ax))
-        # not one inside the frame or above it
-        and (box := legend.get_window_extent()).x0 >= ax.get_window_extent().x1 - 1
-    ]
-    return max(widths, default=0)
+def _taken(drawn: Any) -> tuple[float, float, float, bool]:
+    """Of the legends at the right of a plot, in inches.
+
+    The width that goes if its colours are said elsewhere, the height of all of
+    them, the width of the widest and whether `.legend()` can move one of them.
+    """
+    found, movable = [(0.0, 0.0, 0.0)], False
+    for ax in _axes_of(drawn):
+        edge = ax.get_window_extent().x1 - 1  # not one inside the frame or above it
+        boxes = {
+            legend: box
+            for legend in ax.get_children()
+            if isinstance(legend, Legend) and legend.get_gid() != "own"
+            if (box := legend.get_window_extent()).x0 >= edge
+        }
+        if not boxes:
+            continue
+        colours = _colour_key(ax)
+        stays = max((b.width for k, b in boxes.items() if k is not colours), default=0)
+        goes = max(boxes[colours].width - stays, 0) if colours in boxes else 0
+        widest = max(b.width for b in boxes.values())
+        key = ax.get_legend()  # not one that a move left behind, or it moves for ever
+        movable = movable or (key in boxes and key.get_gid() != "key")
+        high = sum(b.height for b in boxes.values())
+        dpi = ax.figure.dpi
+        found.append((goes / dpi, high / dpi, widest / dpi))
+    wide, high, widest = np.max(found, axis=0)
+    return float(wide), float(high), float(widest), movable
 
 
-def _legend(figure: Figure | SubFigure, keys: dict[str, Any], **kwargs: Any) -> Any:
+def _shared(figure: Any, keys: dict[str, Any], where: str, length: float) -> Legend:
+    """The legend of a panel, along `length` inches of its plots."""
     handles, names = list(keys.values()), list(keys)
-    return figure.legend(handles, names, handlelength=0.9, handleheight=0.9, **kwargs)
+    look: dict[str, Any] = {"handlelength": 0.9, "handleheight": 0.9} | _ROWS
+    dpi = figure.figure.dpi
+    if where == "bottom":
+        look |= {"loc": "center", "ncols": len(names)}
+        return _folded(figure, handles, names, length * dpi, **look)
+    legend = figure.legend(handles, names, loc="center left", **look)
+    columns = int(np.ceil(legend.get_window_extent().height / dpi / length))
+    if columns > 1:
+        legend.remove()
+        look["ncols"] = columns
+        legend = figure.legend(handles, names, loc="center left", **look)
+    return legend
 
 
-def _strip(keys: dict[str, Any], where: str, length: float) -> tuple[int, float]:
-    """Columns and thickness in inches of a legend along `length` inches of plots."""
-
-    def extent(columns: int) -> np.ndarray:
-        figure = _blank(1, 1)
-        legend = _legend(figure, keys, ncols=columns, loc="center")
-        return legend.get_window_extent().size / figure.dpi
-
-    if where == "right":
-        columns = int(np.ceil(extent(1)[1] / length))
-        return columns, extent(columns)[0] + 0.1
-    fits = (n for n in range(len(keys), 1, -1) if extent(n)[0] <= length)
-    columns = next(fits, 1)
-    return columns, extent(columns)[1] + 0.1
+def _strip(keys: dict[str, Any], where: str, length: float) -> float:
+    """Inches that the legend of a panel takes, at the right or at the bottom."""
+    figure = _blank(1, 1)
+    box = _shared(figure, keys, where, length).get_window_extent()
+    return (box.width if where == "right" else box.height) / figure.dpi + 0.1
 
 
 def _beside(figure: Any, keys: dict[str, Any], where: str) -> SubFigure:
     """Write the legend at one side, and give the part that is left for the plots."""
     width, height = figure.bbox.size / figure.dpi
+    length = height if where == "right" else width
+    thick = _strip(keys, where, length)
     if where == "right":
-        columns, thick = _strip(keys, where, height)
         plots, strip = figure.subfigures(
             1, 2, wspace=0, width_ratios=[width - thick, thick]
         )
-        _legend(strip, keys, ncols=columns, loc="center left")
     else:
-        columns, thick = _strip(keys, where, width)
         plots, strip = figure.subfigures(
             2, 1, hspace=0, height_ratios=[height - thick, thick]
         )
-        _legend(strip, keys, ncols=columns, loc="center")
+    _shared(strip, keys, where, length)
     return plots
 
 
@@ -1060,10 +1607,13 @@ def _heading(
     if letter:
         write(letter, 3, 10, fontsize=8, **bold)
     left = 15 if letter else 3
+    # matplotlib puts a text of several lines on the baseline of its last one
+    last = 10 + 9 * (title or "").count("\n")
     if title:
-        write(title, left, 10, fontsize=7.5, **bold)
+        write(title, left, last, fontsize=7.5, **bold)
     if subtitle:
-        write(subtitle, left, 19, fontsize=6, color=GREY)
+        under = last + 9 + 7.2 * subtitle.count("\n")
+        write(subtitle, left, under, fontsize=6, color=GREY)
     return below
 
 
@@ -1100,9 +1650,13 @@ def panel(
 
     Frames of plots in one column or row line up. The places are equally large
     unless `widths`, `heights` or `design` say otherwise, and the figure is as
-    large as its largest plot needs in every place. `.size` on a plot inside says
-    what that plot needs; the panel sets the places. Text keeps its size in
-    points, so a figure can be too small for its plots: the error then names them.
+    large as its largest plot needs in every place. A plot of a fixed shape, such
+    as a map, gets no wider or taller place than it can fill or has alone;
+    `widths` and `heights` are taken as they are. Maps are drawn at one size,
+    whatever their legends take, and the figure grows for a legend. `.size` on a
+    plot inside says what that plot needs; the panel sets the places. Text keeps
+    its size in points, so a figure can be too small for its plots: the error then
+    names them.
 
     `a | b` and `a + b` are `panel(a, b)`, `a / b` has `ncol=1`, and a chain such
     as `a | b | c` is one row.
@@ -1116,12 +1670,18 @@ def panel(
             and the third a row of its own.
         widths: Relative width of each column.
         heights: Relative height of each row.
-        letters: `"a"` or `"A"` to letter the plots, `None` for no letters.
+        letters: `"a"` or `"A"` to letter the plots, `None` for no letters. The
+            outermost panel letters the plots of all panels in it.
         legend: One legend for all plots, `"right"` of them or at the `"bottom"`.
             Names that repeat show once, without counts. Dot sizes and colour
-            bars stay with their plot.
-        share: `"y"` for one y scale per row, `"x"` for one x scale per column,
-            labelled once. Plots of panels in it count too.
+            bars stay with their plot. Left out, a legend that another plot says
+            too is still written once, and in a panel made narrower than it wants,
+            a single legend that would leave a map less than half its place goes
+            to the bottom.
+        share: `"y"` for one y scale per row, `"x"` for one x scale per column.
+            The numbers or names are written once, and so is an axis title that
+            is the same. Plots of panels in it count too; maps, which have no
+            axes to see, do not.
 
     Returns:
         The panel, which is a plot too.
@@ -1132,12 +1692,31 @@ def panel(
             two colours in a shared legend, or shared axes differ in scale or names.
 
     Examples:
-        >>> umap = bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell_type")
-        >>> dots = bp.pl.dot_plot(sc, features=genes, groupby="cell_type")
+        >>> umap = bp.pl.embedding_plot(
+        ...     sc,
+        ...     embedding="umap",
+        ...     colour_by="cell_type",
+        ... )
+        >>> dots = bp.pl.dot_plot(
+        ...     sc,
+        ...     features=genes,
+        ...     groupby="cell_type",
+        ... )
         >>> umap | dots
-        >>> bp.panel(umap, composition, legend="bottom").size(width="page")
-        >>> umap | (lambda ax: seaborn.histplot(obs, x="nnz", ax=ax))
-        >>> bp.panel(umap, dots, widths=[1, 2], letters="A").save(path="figure_1.pdf")
+        >>> bp.panel(
+        ...     umap, composition, legend="bottom"
+        ... ).size(width="page")
+        >>> umap | (
+        ...     lambda ax: seaborn.histplot(
+        ...         obs, x="nnz", ax=ax
+        ...     )
+        ... )
+        >>> bp.panel(
+        ...     umap,
+        ...     dots,
+        ...     widths=[1, 2],
+        ...     letters="A",
+        ... ).save(path="figure_1.pdf")
     """
     if not plots:
         raise ValueError("A panel needs at least one plot")
@@ -1149,16 +1728,20 @@ def panel(
             (slice(i // across, i // across + 1), slice(i % across, i % across + 1))
             for i in range(len(plots))
         ]
+        shape = (spots[-1][0].stop, min(across, len(plots)))
     else:
-        spots = _places(design, len(plots))
-    for name, given, axis in (("widths", widths, 1), ("heights", heights, 0)):
-        count = max(spot[axis].stop for spot in spots)
+        spots, shape = _places(design, len(plots))
+    for name, given, count in (
+        ("widths", widths, shape[1]),
+        ("heights", heights, shape[0]),
+    ):
         if given is not None and (len(given) != count or min(given) <= 0):
             raise ValueError(f"`{name}` needs {count} numbers above 0")
     return Panel(
         recipe=lambda: None,
         plots=tuple(p if isinstance(p, Plot) else _own(p) for p in plots),
         spots=tuple(spots),
+        shape=shape,
         widths=None if widths is None else tuple(map(float, widths)),
         heights=None if heights is None else tuple(map(float, heights)),
         letters=letters,
@@ -1167,18 +1750,22 @@ def panel(
     )
 
 
-def _places(design: str, count: int) -> list[tuple[slice, slice]]:
+def _places(
+    design: str, count: int
+) -> tuple[list[tuple[slice, slice]], tuple[int, int]]:
+    """The rows and columns of every letter, and how many there are of each."""
     axes = Figure().subplot_mosaic(design)
     if len(axes) != count:
         raise ValueError(f"`design` has {len(axes)} letters for {count} plots")
-    return [
+    specs = [spec for name in sorted(axes) if (spec := axes[name].get_subplotspec())]
+    spots = [
         (
             slice(spec.rowspan.start, spec.rowspan.stop),
             slice(spec.colspan.start, spec.colspan.stop),
         )
-        for spec in (axes[name].get_subplotspec() for name in sorted(axes))
-        if spec
+        for spec in specs
     ]
+    return spots, specs[0].get_gridspec().get_geometry()
 
 
 def _join(first: "Part", second: "Part", how: Literal["|", "/"]) -> Panel:

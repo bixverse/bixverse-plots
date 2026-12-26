@@ -113,3 +113,11 @@ def test_names_of_many_lines_do_not_run_into_each_other() -> None:
     ax.figure.canvas.draw()
     boxes = [t.get_window_extent() for t in ax.get_yticklabels()]
     assert not any(a.overlaps(b) for a, b in pairwise(boxes))
+
+
+def test_a_very_long_name_joined_by_underscores_wraps_there() -> None:
+    name = "GOBP_ANTIGEN_PROCESSING_AND_PRESENTATION_OF_EXOGENOUS_PEPTIDE_ANTIGEN"
+    ax = bar_plot(pl.DataFrame({"source": [name], "es": [1.0]})).ax
+    shown = _names(ax)[0]
+    assert max(map(len, shown.split("\n"))) <= 38
+    assert shown.replace("\n", "") == name

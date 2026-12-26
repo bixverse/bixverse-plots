@@ -121,6 +121,11 @@ def test_a_gene_stands_in_the_block_where_it_is_highest() -> None:
     assert {s[1] for s in tiles if s[0] == 1} >= {101, 51}
 
 
+def test_a_gene_asked_for_twice_has_one_row_in_the_heatmap() -> None:
+    texts = gene_trend_heatmap_plot(_trends(), ["a", "a"]).figure.findobj(Text)
+    assert [t.get_text() for t in texts].count("a") == 1
+
+
 def test_trends_that_cannot_be_drawn_are_named() -> None:
     with pytest.raises(ValueError, match="gone"):
         gene_trend_heatmap_plot(_trends(), ["gone"]).ax
@@ -275,7 +280,7 @@ def test_the_entropy_colours_end_where_all_branches_are_equally_likely(
     (bar,) = ax.child_axes
     top = np.log(2)
     assert bar.get_ylim() == pytest.approx((0, top))
-    assert bar.get_yticklabels()[-1].get_text() == "0.69,\nall equal"
+    assert bar.get_yticklabels()[-1].get_text() == "0.69"
     assert bar.get_yticks()[-1] == pytest.approx(top)
     assert all(t <= 0.88 * top for t in bar.get_yticks()[:-1])
 
@@ -377,3 +382,33 @@ def test_the_legend_of_many_branches_stays_clear_of_the_colour_bar(sc, fate) -> 
     ax.figure.canvas.draw()
     bar = ax.child_axes[0].get_window_extent()
     assert not ax.get_legend().get_window_extent().overlaps(bar)
+
+
+@pytest.mark.parametrize("plot", [gene_trend_plot, gene_trend_heatmap_plot])
+def test_an_empty_list_of_genes_does_not_draw_them_all(plot) -> None:
+    with pytest.raises(ValueError, match="empty"):
+        plot(_trends(), []).ax
+
+
+def test_the_key_names_only_the_arrows_that_are_drawn(sc, fate) -> None:
+    def key(start: str, ends: dict[str, str]) -> list[str]:
+        lost = replace(fate, start_cell=start, terminal_states=ends)
+        legend = trajectory_plot(sc, lost, "pca").ax.get_legend()
+        return [t.get_text() for t in legend.get_texts()] if legend else []
+
+    assert key("gone", fate.terminal_states) == []
+    ends = {**fate.terminal_states, "B": "gone"}
+    assert key(fate.start_cell, ends) == ["Start", "A"]
+
+
+def test_a_long_name_of_a_cell_is_not_put_in_a_circle(sc, fate) -> None:
+    names = {"one": "c5", "a cell of interest": "c9"}
+    ax = trajectory_plot(sc, fate, "pca", cells=names).ax
+    ax.figure.canvas.draw()
+    boxes = [
+        t.get_bbox_patch().get_window_extent()
+        for t in ax.texts
+        if t.get_text() in names
+    ]
+    assert boxes[0].width == pytest.approx(boxes[0].height)
+    assert boxes[1].width > 2 * boxes[1].height

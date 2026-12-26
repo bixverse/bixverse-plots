@@ -79,8 +79,15 @@ def lineage_colours(lineages: Lineages) -> dict[str, str]:
             six lineages.
 
     Examples:
-        >>> lineage_colours(lineages={"T and NK": ["CD4 T", "NK"], "Myeloid": ["DC"]})
-        {'CD4 T': '#579cb5', 'NK': '#34677f', 'DC': '#d78a32'}
+        >>> lineage_colours(
+        ...     lineages={
+        ...         "T and NK": ["CD4 T", "NK"],
+        ...         "Myeloid": ["DC"],
+        ...     }
+        ... )
+        {'CD4 T': '#579cb5',
+         'NK': '#34677f',
+         'DC': '#d78a32'}
     """
     if len(lineages) > len(_FAMILIES):
         raise ValueError(f"At most {len(_FAMILIES)} lineages have their own hue")
@@ -112,8 +119,16 @@ def sample_colours(samples: pl.Series) -> dict[str, str]:
         Sample to hex colour. From the seventeenth sample on they repeat.
 
     Examples:
-        >>> colours = sample_colours(sc.obs(filtered=True)["sample"])
-        >>> embedding_plot(sc, embedding="umap", colour_by="sample", colours=colours)
+        >>> obs = sc.obs(filtered=True)
+        >>> colours = sample_colours(
+        ...     samples=obs["sample"]
+        ... )
+        >>> embedding_plot(
+        ...     sc,
+        ...     embedding="umap",
+        ...     colour_by="sample",
+        ...     colours=colours,
+        ... )
     """
     levels = _levels(samples)
     return dict(zip(levels, _fills(levels, None), strict=True))

@@ -16,7 +16,9 @@ import polars as pl
 
 # 218 MB, the first time only
 file = bv.io.download_kang_pbmc()
-sc = bv.io.load_h5ad(directory="kang", h5_path=file, verbose=0)
+sc = bv.io.load_h5ad(
+    directory="kang", h5_path=file, verbose=0
+)
 bv.pp.find_hvg(sc, verbose=0)
 bv.pp.calculate_pca(sc, no_pcs=30, verbose=0)
 bv.graph.find_neighbours(sc, verbose=0)
@@ -54,7 +56,9 @@ the cells, and `bv.pl.extract_gene_expression` adds genes to it, like `FetchData
 
 ```python
 cells = bv.pl.extract_gene_expression(
-    sc, features=["LYZ"], obs_cols=["cell", "stim"]
+    sc,
+    features=["LYZ"],
+    obs_cols=["cell", "stim"],
 )
 three = [
     "B cells",
@@ -62,7 +66,9 @@ three = [
     "CD14+ Monocytes",
 ]
 some = cells.filter(pl.col("cell").is_in(three))
-bp.pl.violin_box_plot(some, groupby="cell", variable="LYZ")
+bp.pl.violin_box_plot(
+    some, groupby="cell", variable="LYZ"
+)
 ```
 
 ![LYZ in three cell types](../img/works_table.png){ width="360" height="289" }
@@ -90,11 +96,14 @@ as in the examples.
 
 ```python
 bp.pl.violin_box_plot(
-    some, groupby="cell", variable="LYZ", split_by="stim"
+    some,
+    groupby="cell",
+    variable="LYZ",
+    split_by="stim",
 )
 ```
 
-![LYZ in three cell types, control on the left and stimulated on the right](../img/works_split.png){ width="360" height="289" }
+![LYZ in three cell types, control on the left and stimulated on the right](../img/works_split.png){ width="360" height="250" }
 
 ## Order and colours
 
@@ -118,7 +127,10 @@ lineages = {
     "Megakaryocyte": ["Megakaryocytes"],
 }
 bp.pl.embedding_plot(
-    sc, embedding="umap", colour_by="cell", lineages=lineages
+    sc,
+    embedding="umap",
+    colour_by="cell",
+    lineages=lineages,
 )
 ```
 
@@ -156,9 +168,12 @@ The function returns a plot object. In a notebook it shows itself when it is the
 of a cell. Before that nothing is drawn, so you can still change it:
 
 ```python
-plot = bp.pl.violin_box_plot(some, groupby="cell", variable="LYZ")
+plot = bp.pl.violin_box_plot(
+    some, groupby="cell", variable="LYZ"
+)
 plot = plot.title(
-    title="Monocytes make lysozyme", subtitle="8 donors"
+    title="Monocytes make lysozyme",
+    subtitle="8 donors",
 )
 plot = plot.size(width="column", height=3)
 plot = plot.each(
@@ -177,7 +192,7 @@ plot
 | `.size(width, height)` | Sets the size in inches; `"column"` is 3.5 wide, `"page"` 7.2 |
 | `.each(change)` | Changes every axes of the plot with matplotlib |
 | `.edit(change)` | The same, but your function gets all axes at once |
-| `.legend(loc="outside lower center")` | Moves the legend, with the options of matplotlib |
+| `.legend(loc="outside lower center")` | Moves the legend, here below the plot in rows |
 | `.save(path="plot.pdf", width=10, height=8)` | Writes a file, at that size in inches if you give one |
 
 All but `.save` give you a new plot and leave the old one as it was. That is why the lines
@@ -194,13 +209,16 @@ and `.each` leaves them alone.
 
 ```python
 umap = bp.pl.embedding_plot(
-    sc, embedding="umap", colour_by="cell", lineages=lineages
+    sc,
+    embedding="umap",
+    colour_by="cell",
+    lineages=lineages,
 )
 gene = bp.pl.feature_plot(sc, features="LYZ")
 umap | gene
 ```
 
-![The map of cell types beside the map of LYZ](../img/works_panel.png){ width="700" height="255" }
+![The map of cell types beside the map of LYZ](../img/works_panel.png){ width="700" height="268" }
 
-Every plot gets a place of the same size. [Panels and saving](../panels.md) shows how to
-make one smaller, share a legend and lay out more plots.
+Every plot gets a place of the same size, but a map gets no wider place than it can fill.
+[Panels and saving](../panels.md) shows how to make one smaller, share a legend and lay out more plots.

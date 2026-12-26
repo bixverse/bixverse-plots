@@ -317,6 +317,17 @@ body {
   .md-typeset :is(th, td) {
     padding: 0.5rem 0.6rem;
   }
+
+  .md-typeset td img[src$=".svg"] {
+    width: 3rem;
+  }
+}
+
+/* the logo is the way back to the gallery, so phones keep it too */
+@media screen and (max-width: 76.234375em) {
+  .md-header__button.md-logo {
+    display: inline-block;
+  }
 }
 
 @media screen and (min-width: 48em) {

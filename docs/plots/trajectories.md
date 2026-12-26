@@ -45,8 +45,6 @@ Three words come back in these plots:
 
 Where do the cells start, and where do they go?
 
-### Basic
-
 ```python
 bp.pl.trajectory_plot(m.sc, fate=fate)
 ```
@@ -57,6 +55,8 @@ bp.pl.trajectory_plot(m.sc, fate=fate)
 
 - Each dot is a cell. Its colour is the pseudotime: dark cells are young, yellow ones have
   come far.
+- With `colour_by="entropy"` the colour is how undecided a cell is. The number at the top of
+  the colour bar is the value where all branches are equally likely.
 - The ring is the start cell. You choose it: it is the second argument of
   `bv.traj.run_palantir`, and everything else depends on it.
 - Each arrow is a branch and ends at its last cell. Where branches still run together, the
@@ -112,9 +112,13 @@ map](embeddings.md#feature_plot) draws any number from zero up. Give it a table 
 place of every cell and a column per branch.
 
 ```python
-umap = bv.pl.extract_embedding_data(m.sc, embedding="umap")
+umap = bv.pl.extract_embedding_data(
+    m.sc, embedding="umap"
+)
 bp.pl.feature_plot(
-    x=umap.join(fate.branch_probs, on="cell_id"),
+    x=umap.join(
+        fate.branch_probs, on="cell_id"
+    ),
     features=fate.branches,
     value="probability",
     scale_mode="shared",
@@ -134,7 +138,10 @@ Stacked bars are three lines of matplotlib. These are the cells marked in the ma
 
 ```python
 names = pl.DataFrame(
-    {"name": list(cells), "cell_id": cells.values()}
+    {
+        "name": list(cells),
+        "cell_id": cells.values(),
+    }
 )
 some = names.join(
     fate.branch_probs,
@@ -161,10 +168,16 @@ def bars(ax):
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
     ax.set_xlabel("Fate probability")
-    ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncols=3)
+    ax.legend(
+        loc="lower left",
+        bbox_to_anchor=(0, 1),
+        ncols=3,
+    )
 
 
-bp.panel(bars, letters=None).size(width=3.1, height=1.6)
+bp.panel(bars, letters=None).size(
+    width=3.1, height=1.6
+)
 ```
 
 ![Fate probabilities of four cells as stacked bars](../img/basic_fate.png){ width="440" height="227" }
@@ -225,8 +238,6 @@ bp.panel(
 
 When does a gene go up or down, and in which branch?
 
-### Basic
-
 ```python
 bp.pl.gene_trend_plot(trends, genes="GATA1")
 ```
@@ -251,7 +262,8 @@ Each gene has its own y axis, so compare the lines within a box.
 
 ```python
 bp.pl.gene_trend_plot(
-    trends, genes=["CD34", "GATA1", "MPO", "IRF8"]
+    trends,
+    genes=["CD34", "GATA1", "MPO", "IRF8"],
 )
 ```
 
@@ -287,8 +299,6 @@ line down. That is why it runs below the other dots.
 
 Which genes mark the start and each end? It needs the `heatmap` extra, see
 [Install](../learn/first_plot.md#install).
-
-### Basic
 
 ```python
 bp.pl.gene_trend_heatmap_plot(trends)

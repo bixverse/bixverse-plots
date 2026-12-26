@@ -45,6 +45,7 @@ def obs() -> pl.DataFrame:
             "sample": np.repeat(["s10", "s2"], [300, 100]),
             "condition": np.tile(["ctrl", "stim"], 200),
             "nnz": rng.integers(200, 3000, 400),
+            "mito": np.linspace(0, 0.8, 400),
             "score": rng.normal(0, 1, 400),
         }
     )
@@ -85,6 +86,8 @@ def test_a_gene_comes_from_the_object(sc) -> None:
     assert ax.yaxis.label.get_fontstyle() == "italic"
     with pytest.raises(ValueError, match="nothere"):
         violin_plot(sc.obs(), "cell_type", "nothere").ax
+    with pytest.raises(ValueError, match="nowhere"):
+        violin_plot(sc, "nowhere", "g0").ax
 
 
 @pytest.mark.parametrize("plot", EVERY)
@@ -135,6 +138,7 @@ def test_only_the_counts_of_bixverse_are_logged_unasked(obs) -> None:
     assert top("score") > 2
     with pytest.raises(ValueError, match="log_scale=False"):
         violin_plot(obs.with_columns(nnz=0), "sample", "nnz").ax
+    assert top("mito") > 0.5  # a share is no count, and zero is a share
 
 
 @pytest.mark.parametrize("plot", EVERY)
@@ -240,7 +244,17 @@ def test_each_half_of_a_split_group_has_its_own_count_lying_flat(obs) -> None:
         box_plot(many, "sample", "nnz", split_by="condition").ax[0].texts,
     )
     assert {t.get_rotation() for t in texts} == {0}
-    assert [t.xyann[1] for t in texts[:3]] == [3, 10, 17]  # one step per half
+    # two rows, no staircase, and they go on alternating into the next group
+    assert [t.xyann[1] for t in texts[:6]] == [3, 10, 3, 10, 3, 10]
+    shares = violin_plot(many, "sample", "score", split_by="condition", detected=True)
+    said = cast("list[Annotation]", shares.ax[0].texts)
+    heights = [t.xyann[1] for t in said if "%" in t.get_text()]
+    assert heights[:6] == [3, 10, 3, 10, 3, 10]
+
+
+def test_one_column_may_be_both_groups_and_split(obs) -> None:
+    ax = violin_plot(obs, "condition", "score", split_by="condition").ax[0]
+    assert _texts(ax) == ["200", "0", "0", "200"]
 
 
 def test_every_cutoff_is_in_view_unless_no_value_could_reach_it() -> None:
@@ -444,3 +458,22 @@ def test_counts_and_shares_of_many_narrow_split_groups_stand_upright() -> None:
         boxes = [t.get_window_extent().expanded(0.8, 1) for t in texts]
         assert not any(a.overlaps(b) for a, b in combinations(boxes, 2))
     assert {t.get_rotation() for t in draw(5).texts} == {0}
+
+
+def test_a_legend_of_many_parts_flattens_and_narrows_no_plot(obs) -> None:
+    def frame(parts: int) -> Axes:
+        names = [f"a rather long name of part {i}" for i in range(parts)]
+        table = obs.with_columns(part=pl.Series(names * (400 // parts)))
+        ax = box_plot(table, "condition", "score", split_by="part").ax[0]
+        ax.figure.canvas.draw()
+        return ax
+
+    few, some, many = frame(2), frame(8), frame(16)
+    legend = many.get_legend()
+    assert legend is not None
+    box, key = many.get_window_extent(), legend.get_window_extent()
+    assert box.height > 0.8 * key.height
+    assert key.y0 >= 0 and key.y1 <= many.figure.bbox.y1
+    # 8 boxes a group at 0.2 inches each, not less the legend (16 meet the page)
+    assert some.get_window_extent().width > 2 * 8 * 0.19 * some.figure.dpi
+    assert many.figure.bbox.height > few.figure.bbox.height

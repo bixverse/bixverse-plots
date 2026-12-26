@@ -32,8 +32,6 @@ sc = kang().sc
 Which genes differ most between cells? The PCA, and with it the map and the clusters, sees
 only these. Like `VariableFeaturePlot` in Seurat.
 
-### Basic
-
 ```python
 bp.pl.hvg_plot(sc)
 ```
@@ -87,13 +85,17 @@ spread = spread / np.sqrt(cells - 1)
 
 def elbow(ax):
     number = range(1, len(spread) + 1)
-    ax.plot(number, spread, "o-", color="#33383b")
+    ax.plot(
+        number, spread, "o-", color="#33383b"
+    )
     ax.set_ylim(0)
     ax.set_xlabel("Principal component")
     ax.set_ylabel("Standard deviation")
 
 
-bp.panel(elbow, letters=None).size(width=2.4, height=1.8)
+bp.panel(elbow, letters=None).size(
+    width=2.4, height=1.8
+)
 ```
 
 ![Standard deviation of 30 principal components, falling and then flat](../img/basic_elbow.png){ width="340" height="255" }

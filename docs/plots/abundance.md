@@ -53,11 +53,11 @@ lineages = {
 What share of each sample does each cell type have? A stacked bar plot, like
 `geom_bar(position = "fill")` in ggplot2.
 
-### Basic
-
 ```python
 bp.pl.composition_plot(
-    four, groupby="cell_type", sample_key="sample"
+    four,
+    groupby="cell_type",
+    sample_key="sample",
 )
 ```
 
@@ -72,6 +72,8 @@ bp.pl.composition_plot(
 - The shares depend on each other. If one type grows, the others shrink, even if their
   number of cells stayed the same.
 - The lowest type is the easiest to compare, because it starts at zero in every bar.
+- With many types or long names, `.legend(loc="outside lower center")` folds the legend into
+  rows under the bars. `ncols` sets the most columns.
 
 ### Go further
 
@@ -108,8 +110,6 @@ Where on the map do cells become more or fewer? Milo does not need cell types. I
 few thousand small groups of similar cells, called neighbourhoods, and tests in each: are
 there more cells of one condition than of the other?
 
-### Basic
-
 ```python
 bp.pl.milo_nhood_plot(sc, milo_res=k.milo)
 ```
@@ -120,10 +120,11 @@ bp.pl.milo_nhood_plot(sc, milo_res=k.milo)
 
 ### How to read it
 
-- Each dot is a neighbourhood. Its size is its number of cells, see the key.
+- Each coloured dot is a neighbourhood. Its size grows with its number of cells, see the key.
 - Red ones have more treated cells, blue ones fewer. The darker, the larger the change. A
   log2 fold change of 1 is twice as many.
-- Grey ones show no significant change.
+- Grey neighbourhoods show no significant change and are all drawn small. The palest dots
+  behind are the cells.
 - "1,294 of 2,974 neighbourhoods at spatial FDR ≤ 0.1" is the number of coloured ones and
   the cutoff. The spatial FDR is a p-value adjusted for thousands of tests that overlap,
   since a cell can be in several neighbourhoods.
@@ -160,8 +161,6 @@ bp.pl.milo_nhood_plot(
 ## Milo by cell type { #milo_violin_plot }
 
 In which cell types does abundance change, and which way?
-
-### Basic
 
 ```python
 bp.pl.milo_violin_plot(k.milo)

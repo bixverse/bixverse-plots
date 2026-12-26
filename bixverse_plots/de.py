@@ -13,7 +13,7 @@ from matplotlib.patches import ConnectionPatch
 from matplotlib.ticker import MaxNLocator
 from scipy.optimize import linear_sum_assignment
 
-from bixverse_plots.dotplot import _colour_key, _dots
+from bixverse_plots.dotplot import _colour_key, _dots, _frame
 from bixverse_plots.labels import _boxed_labels
 from bixverse_plots.look import (
     DIVERGING,
@@ -99,7 +99,8 @@ def volcano_plot(
         The plot.
 
     Raises:
-        ValueError: If a column or a highlighted gene is missing.
+        ValueError: If a column or a highlighted gene is missing, or `n_genes` is
+            below 0.
 
     Examples:
         >>> res = bv.de.run_edger_ql(
@@ -107,6 +108,8 @@ def volcano_plot(
         ... )
         >>> ax = volcano_plot(res)
     """
+    if n_genes < 0:
+        raise ValueError("`n_genes` must be 0 or more")
     data = _plottable(frame, (log_fc, fdr, label_col), (log_fc, fdr))
     change = data[log_fc].to_numpy().astype(float)
     adjusted = data[fdr].to_numpy().astype(float)
@@ -241,14 +244,16 @@ def volcano_heatmap_plot(
         The plot.
 
     Raises:
-        ValueError: If a column or a highlighted gene is missing, there is no
-            gene to name, `by_group` has none of the genes, a gene has more than
-            one row in a group, or `pct` is outside 0 to 100.
+        ValueError: If a column or a highlighted gene is missing, `n_genes` is
+            below 0, there is no gene to name, `by_group` has none of the genes,
+            a gene has more than one row in a group, or `pct` is outside 0 to 100.
 
     Examples:
         >>> volcano_heatmap_plot(res, by_cell_type, contrast="cell_type")
         >>> volcano_heatmap_plot(res, highlight=["ISG15", "CD14"])
     """
+    if n_genes < 0:
+        raise ValueError("`n_genes` must be 0 or more")
     data = _plottable(frame, (log_fc, fdr, label_col), (log_fc, fdr))
     change = data[log_fc].to_numpy().astype(float)
     adjusted = data[fdr].to_numpy().astype(float)
@@ -336,7 +341,10 @@ def volcano_heatmap_plot(
         spots = np.column_stack(
             [(start - low) / (high - low), (y - bottom) / (top - bottom)]
         )
-        slots = 1 - (np.arange(len(genes)) + 0.5) / len(genes)
+        # a row is never taller than a sixth, or one gene is a tile as tall as the plot
+        spare = max(6 - len(genes), 0) / 2
+        rows = (len(genes) - 0.5 + spare, -0.5 - spare)
+        slots = 1 - (np.arange(len(genes)) + 0.5 + spare) / (len(genes) + 2 * spare)
         order = np.empty(len(genes), dtype=int)
         first = 0
         for rising in (True, False):
@@ -349,7 +357,7 @@ def volcano_heatmap_plot(
             first += len(own)
 
         names.set_xlim(0, 1)
-        names.set_ylim(len(genes) - 0.5, -0.5)
+        names.set_ylim(rows)
         for row, i in enumerate(order):
             names.text(
                 0.04, row, named[i], va="center", fontsize=6, fontstyle="italic",
@@ -369,6 +377,7 @@ def volcano_heatmap_plot(
         if matrix:
             shares = size[order] if pct else None
             _gene_rows(matrix[0], table[order], shares, columns, log)
+            matrix[0].set_ylim(rows)
         return volcano
 
     return Plot(draw)
@@ -385,15 +394,11 @@ def _gene_rows(
 
     Tiles, or with `size` dots. Plain matplotlib, so that lines can meet the rows.
     """
-    ax.set_xlim(-0.6, len(columns) - 0.4)
-    ax.set_ylim(len(table) - 0.5, -0.5)
-    ax.set_xticks(range(len(columns)), columns, rotation=90)
+    # the names of the columns stay under the last row, also where rows are spare;
+    # first, as moving a spine resets the ticks
+    ax.spines["bottom"].set_position(("data", len(table) - 0.5))
+    _frame(ax, columns, len(table), style="normal")
     ax.set_yticks([])
-    ax.tick_params(length=0, labelsize=6)
-    ax.minorticks_off()
-    ax.grid(False)
-    for spine in ax.spines.values():
-        spine.set_visible(False)
     there = ~np.isnan(table)
     top = float(np.abs(table[there]).max()) or 1.0
     title = f"{log} fold change"
@@ -415,7 +420,8 @@ def _gene_rows(
         ys, xs = np.nonzero(~there)
         ax.scatter(xs, ys, marker="x", s=6, color=GREY, linewidths=0.5)
         ax.annotate(
-            "\N{MULTIPLICATION SIGN}: not tested", (1, 1), xycoords="axes fraction",
+            "\N{MULTIPLICATION SIGN}: not tested", (1, -0.5),
+            xycoords=("axes fraction", "data"),
             xytext=(0, 3), textcoords="offset points", ha="right", va="bottom",
             fontsize=5.5, color=GREY,
         )  # fmt: skip

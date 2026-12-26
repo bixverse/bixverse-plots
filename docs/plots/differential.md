@@ -22,11 +22,9 @@ import bixverse_plots as bp
 from data import kang, kang_by_type
 
 k = kang()
-sc = k.sc
-
-results = k.res  # a row per gene, from edgeR
-log_cpm = k.log_cpm  # a row per sample
-by_cell_type = kang_by_type()  # the same test in every cell type
+results = k.res  # a row per gene
+# the same test in every cell type
+by_cell_type = kang_by_type()
 ```
 
 `results` has the columns `feature_id` (the gene), `log_fc` and `fdr`. [A whole
@@ -37,8 +35,6 @@ analysis](../learn/whole_analysis.md#which-genes-respond) shows how to get there
 ## Volcano { #volcano_plot }
 
 Which genes change, by how much, and how certain is it?
-
-### Basic
 
 ```python
 bp.pl.volcano_plot(results)
@@ -132,16 +128,18 @@ log_fc="lfc"`, and for DESeq2 usually `label_col="gene", log_fc="log2FoldChange"
 
 Which genes change the most surely, and do they change in every cell type?
 
-### Basic
-
 `by_group` has the same test done in every cell type, one row per gene and cell type, with a
 `cell_type` column.
 
 ```python
-bp.pl.volcano_heatmap_plot(results, by_group=by_cell_type, contrast="cell_type")
+bp.pl.volcano_heatmap_plot(
+    results,
+    by_group=by_cell_type,
+    contrast="cell_type",
+).title(title="CD14 monocytes")
 ```
 
-![A volcano plot with a line from each of twenty genes to its row of a heatmap over eight cell types](../img/volcano_heatmap.png){ width="900" height="576" }
+![A volcano plot with a line from each of twenty genes to its row of a heatmap over eight cell types](../img/volcano_heatmap.png){ width="900" height="600" }
 
 ### How to read it
 
@@ -161,13 +159,23 @@ bp.pl.volcano_heatmap_plot(results, by_group=by_cell_type, contrast="cell_type")
 `highlight` names exactly the genes you give. A gene that does not pass the cutoffs is grey.
 
 ```python
-genes = ["ISG15", "CXCL10", "CCL8", "ACTB", "CD14", "IL1B"]
+genes = [
+    "ISG15",
+    "CXCL10",
+    "CCL8",
+    "ACTB",
+    "CD14",
+    "IL1B",
+]
 bp.pl.volcano_heatmap_plot(
-    results, by_group=by_cell_type, contrast="cell_type", highlight=genes
-)
+    results,
+    by_group=by_cell_type,
+    contrast="cell_type",
+    highlight=genes,
+).title(title="CD14 monocytes")
 ```
 
-![The same plot for six chosen genes](../img/volcano_heatmap_genes.png){ width="900" height="467" }
+![The same plot for six chosen genes](../img/volcano_heatmap_genes.png){ width="900" height="492" }
 
 #### Dots for the percent of cells
 
@@ -176,16 +184,22 @@ The tiles become dots of that size.
 
 ```python
 bp.pl.volcano_heatmap_plot(
-    results, by_group=by_cell_type, contrast="cell_type", pct="pct_exp", n_genes=5
-)
+    results,
+    by_group=by_cell_type,
+    contrast="cell_type",
+    pct="pct_exp",
+    n_genes=5,
+).title(title="CD14 monocytes")
 ```
 
-![Dots sized by the percent of cells that express each gene](../img/volcano_heatmap_dots.png){ width="900" height="465" }
+![Dots sized by the percent of cells that express each gene](../img/volcano_heatmap_dots.png){ width="900" height="490" }
 
 #### Names without the heatmap
 
 ```python
-bp.pl.volcano_heatmap_plot(results, groups=("ctrl", "stim"))
+bp.pl.volcano_heatmap_plot(
+    results, groups=("ctrl", "stim")
+)
 ```
 
 ![A volcano plot with its genes named in a column beside it](../img/volcano_names.png){ width="660" height="615" }

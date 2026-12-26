@@ -81,9 +81,10 @@ def metacell_embedding_plot(
         The plot.
 
     Raises:
-        ValueError: If `colour_by` is no column and no gene, or a number of
-            the cells (decimal, or over 100 different values), `lineages` or
-            `colours` miss a cell type, or `kept` is asked for a number or a gene.
+        ValueError: If `colour_by` is no number of the metacells, column of the
+            cells or gene, or is a number of the cells (decimal, or over 100
+            different values), if `lineages` or `colours` miss a cell type, or
+            `kept` is asked for a number or a gene.
 
     Examples:
         >>> metacell_embedding_plot(sc, mc=mc, colour_by="cell_type")
@@ -100,7 +101,7 @@ def metacell_embedding_plot(
         )
     elif not number and not column:
         raise ValueError(
-            f"No such column of the cells or metacells, or gene: {colour_by}"
+            f"Not a number of the metacells, a column of the cells or gene: {colour_by}"
         )
     if kept and not column:
         raise ValueError(f"`kept` needs a column of the cells, not: {colour_by}")
@@ -169,9 +170,9 @@ def metacell_embedding_plot(
             said = {v: f"{n}, {_percent(stayed.get(v, 0))}" for v, n in said.items()}
             heading = "Metacells, % of cells kept"
         names = [f"{v} ({said[v]})" for v in order]
-        handles = [
-            Line2D([], [], marker="o", ls="", ms=4.5, mfc=shades[v], mec=INK, mew=0.4,
-                   label=n)
+        handles = [  # `color` is what a panel compares between plots
+            Line2D([], [], marker="o", ls="", ms=4.5, color=shades[v], mec=INK,
+                   mew=0.4, label=n)
             for v, n in zip(order, names, strict=True)
         ]  # fmt: skip
         # the key of the sizes stands below, so fewer to a column than elsewhere
@@ -196,19 +197,15 @@ def metacell_embedding_plot(
             bar.set_title(title, fontsize=6, loc="left", pad=8, fontstyle="italic")
     else:
         tints = {v: _tint(shades[v]) for v in order}
-        _cloud(ax, cells, [tints[str(v)] for v in cells[colour_by]])
+        # polars writes a Boolean "true", Python "True"
+        _cloud(ax, cells, [tints[v] for v in cells[colour_by].cast(pl.String)])
         ax.scatter(
             *_xy(middle).T, s=sizes * area, edgecolors=INK, linewidths=0.4, zorder=3,
             c=[shades.get(v, PALE) for v in middle["_value"]],
         )  # fmt: skip
-        first = ax.legend(
-            handles=handles, loc="upper left", bbox_to_anchor=(1.0, 1.0),
-            ncols=columns, title=heading, alignment="left",
-        )  # fmt: skip
-        ax.add_artist(first).set_clip_on(False)  # or the layout leaves it out
     keys = np.unique(MaxNLocator(3, integer=True).tick_values(0, sizes.max()))
     keys = [int(k) for k in keys if 0 < k <= sizes.max()]
-    ax.legend(
+    key = ax.legend(
         handles=[
             Line2D([], [], marker="o", ls="", ms=np.sqrt(k * area), mfc="white",
                    mec=INK, mew=0.4, label=f"{k:,}")
@@ -217,6 +214,13 @@ def metacell_embedding_plot(
         loc="lower left", bbox_to_anchor=(1.0, 0.0), title="Cells per metacell",
         alignment="left",
     )  # fmt: skip
+    if column:  # the colours last: a panel reads the axes' own legend
+        key.set_gid("key")  # `.legend()` moves the colours, not this
+        ax.add_artist(key).set_clip_on(False)  # or the layout leaves it out
+        ax.legend(
+            handles=handles, loc="upper left", bbox_to_anchor=(1.0, 1.0),
+            ncols=columns, title=heading, alignment="left",
+        )  # fmt: skip
     _corner_axes(ax, embedding.upper(), 6)
     return _subtitle(ax, f"{middle.height:,} metacells of {member.height:,} cells")
 

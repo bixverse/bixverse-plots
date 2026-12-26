@@ -136,6 +136,19 @@ def test_a_metric_that_has_no_log_says_what_to_do(low) -> None:
     assert density_plot(obs, "s", "mt", log_scale=False).ax is not None
 
 
+def test_mito_of_a_table_is_linear_and_called_so() -> None:
+    share = np.random.default_rng(0).gamma(2, 0.02, 400)
+    share[:5] = 0.0  # a share can be none, and is no outlier for it
+    ax = density_plot(pl.DataFrame({"s": ["a"] * 400, "mito": share}), "s", "mito").ax
+    (ax,) = ax
+    calls = bv.qc.per_cell_qc_outlier(share)
+    assert str(int(calls.outlier.sum())) in _strings(ax)
+    low, high = calls.lower_threshold, calls.upper_threshold
+    assert low is not None and low < 0 and high is not None
+    assert _cuts(ax) == {round(high, 6)}  # no line at a share below zero
+    assert ax.get_xlim()[1] < 1
+
+
 def test_density_has_a_row_per_sample_with_cutoffs_and_calls(calls) -> None:
     ax = density_plot(calls, variable="log10_nnz").ax[0]
     assert [t.get_text() for t in ax.get_yticklabels()] == ["s1", "s2"]
@@ -365,6 +378,8 @@ def test_mito_plot_marks_what_is_above_the_cutoff_of_each_sample(mito) -> None:
         dying = height > 0.5
         assert dying.any() and red[dying].all()
         assert sum(sum(p.get_width() for p in c.patches) for c in ax.child_axes) >= 300
+    (bar,) = [a for a in axes[-1].child_axes if a.get_title(loc="left")]
+    assert bar.get_yticks()[[0, -1]] == pytest.approx(bar.get_ylim())
 
 
 def test_mito_plot_takes_a_hard_cutoff_a_percentage_and_a_qc_result(mito) -> None:
@@ -383,6 +398,11 @@ def test_mito_plot_takes_a_hard_cutoff_a_percentage_and_a_qc_result(mito) -> Non
         mad=False,
     )
     assert said in _strings(mito_plot(both).ax[0])
+    # its cutoffs are made: one asked for here would be silently lost
+    with pytest.raises(ValueError, match="run_cell_qc"):
+        mito_plot(both, hard_threshold=0.05).ax
+    with pytest.raises(ValueError, match="run_cell_qc"):
+        density_plot(both, threshold=5).ax
     with pytest.raises(ValueError, match="Not a metric"):
         mito_plot(both, variable="ribo").ax
 
@@ -408,7 +428,7 @@ def test_cells_without_a_number_are_left_out(mito) -> None:
     )
     said = [t for ax in mito_plot(broken, "s").ax for t in _strings(ax)]
     assert any("of 299 cells" in t for t in said)
-    assert len(density_plot(broken, "s", "mito", log_scale=False).ax) == 1
+    assert len(density_plot(broken, "s", "mito").ax) == 1
 
 
 def test_a_narrow_range_of_genes_keeps_its_ticks() -> None:
@@ -443,3 +463,23 @@ def test_density_dashes_lie_over_the_next_ridge(calls) -> None:
     ridges = [c for c in ax.collections if isinstance(c, FillBetweenPolyCollection)]
     assert len(dashes) == len(ridges) == 2
     assert dashes[0].get_zorder() > ridges[1].get_zorder()
+
+
+@pytest.mark.parametrize("column", ["pct_mt", "mito"])
+def test_a_hard_threshold_alone_flags(column) -> None:
+    scale = 100 if column == "pct_mt" else 1
+    share = np.concatenate([np.full(30, 0.02), [0.149, 0.151, 0.4]]) * scale
+    obs = pl.DataFrame({"sample": ["a"] * len(share), column: share})
+    (ax,) = density_plot(obs, "sample", column, hard_threshold=0.15 * scale).ax
+    assert "2" in _strings(ax)  # 15.1% and 40%, not 14.9%
+
+
+def test_narrow_mito_panels_fold_their_counts_and_keep_their_width(mito) -> None:
+    three = mito.with_columns(s=pl.Series([f"s{i % 3}" for i in range(mito.height)]))
+    axes = mito_plot(three, "s").size(width=3).ax
+    figure = axes[0].figure
+    figure.canvas.draw()
+    assert all("\ncells above" in ax.texts[-1].get_text() for ax in axes)
+    assert min(ax.get_window_extent().width for ax in axes) > 0.4 * figure.dpi
+    wide = mito_plot(three, "s").ax
+    assert not any("\ncells" in ax.texts[-1].get_text() for ax in wide)

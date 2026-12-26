@@ -99,7 +99,8 @@ def hvg_plot(
     _open(ax)
     _subtitle(ax, f"{selected.sum():,} of {var.height:,} genes selected")
     order = np.argsort(-np.where(seen & selected, up, -np.inf), kind="stable")
-    best = order[: min(n_genes, int((seen & selected).sum()))]
+    # a negative n_genes would cut from the end and name thousands
+    best = order[: max(0, min(n_genes, int((seen & selected).sum())))]
     names = _symbols([var["gene_id"][int(i)] for i in best], feature_labels)
     _label_genes(ax, list(names.values()), across, up, [colour] * var.height, best, 5)
     return ax

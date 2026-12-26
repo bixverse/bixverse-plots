@@ -57,6 +57,8 @@ def test_the_selected_genes_stand_out_and_the_top_ones_are_named(
     top = mine.sort(y, descending=True)["gene_id"][:3]
     assert named == set(top)
     assert ax.texts[0].get_text() == "12 of 60 genes selected"
+    none = hvg_plot(chosen, n_genes=-1).ax
+    assert not [t for t in none.texts if t.get_fontstyle() == "italic"]
 
 
 def test_without_a_selection_there_is_nothing_to_draw(chosen, monkeypatch) -> None:

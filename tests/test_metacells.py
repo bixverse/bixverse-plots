@@ -12,9 +12,11 @@ from matplotlib.colors import to_hex
 from matplotlib.legend import Legend
 from matplotlib.text import Text
 
+from bixverse_plots import panel
 from bixverse_plots.look import PALE
 from bixverse_plots.pl import (
     dot_plot,
+    embedding_plot,
     heatmap_plot,
     metacell_embedding_plot,
 )
@@ -85,8 +87,8 @@ def test_many_levels_take_a_second_column_clear_of_the_size_key(sc, mc, n) -> No
     sc.add_obs(pl.DataFrame({column: [f"kind {i % n}" for i in range(cells)]}))
     ax = metacell_embedding_plot(sc, mc, column, "pca").ax
     renderer = _drawn(ax)
-    levels = next(c for c in ax.get_children() if isinstance(c, Legend))
-    sizes = ax.get_legend()
+    sizes = next(c for c in ax.get_children() if isinstance(c, Legend))
+    levels = ax.get_legend()
     assert levels is not sizes
     assert levels.get_title().get_text() in ("", "None")
     one, two = (k.get_window_extent(renderer) for k in (levels, sizes))
@@ -146,7 +148,7 @@ def test_kept_adds_the_share_of_a_type_in_a_metacell_of_that_type(sc, mc) -> Non
         expected.append(f"{kind} ({n.get(kind, 0)}, {100 * share:.0f}%)")
     ax = drawn.ax
     assert [t for t in _entries(ax) if "(" in t] == expected
-    key = next(c for c in ax.get_children() if isinstance(c, Legend))
+    key = ax.get_legend()
     assert key.get_title().get_text() == "Metacells, % of cells kept"
     box = key.get_window_extent(_drawn(ax))
     assert box.x1 <= ax.figure.bbox.x1
@@ -187,6 +189,18 @@ def test_a_number_of_the_cells_is_refused(sc, mc, kind) -> None:
         metacell_embedding_plot(sc, mc, f"n_{kind.__name__}", "pca").ax
 
 
+def test_a_boolean_column_of_the_cells_colours_the_metacells(sc, mc) -> None:
+    sc.add_obs(pl.DataFrame({"flag": np.arange(sc.obs().height) % 2 == 0}))
+    ax = metacell_embedding_plot(sc, mc, "flag", "pca").ax
+    assert "true" in " ".join(_entries(ax))
+
+
+def test_a_text_column_of_the_metacells_is_not_called_missing(sc, mc) -> None:
+    mc.add_obs(pl.DataFrame({"note": ["a"] * mc.n_cells}))
+    with pytest.raises(ValueError, match="Not a number of the metacells"):
+        metacell_embedding_plot(sc, mc, "note", "pca").ax
+
+
 def test_metacells_are_not_called_cells(sc, mc) -> None:
     mc.add_obs(pl.DataFrame({"parity": ["a", "b"] * (mc.n_cells // 2)}))
     legend = dot_plot(mc, ["g0", "g20"], "parity").ax.get_legend()
@@ -204,10 +218,12 @@ def test_a_narrow_figure_keeps_both_legends_of_long_types_inside(sc, mc) -> None
     plot = metacell_embedding_plot(sc, mc, "long_type", "pca", kept=True)
     ax = plot.size("column").ax
     FigureCanvasAgg(ax.figure).draw()
-    legends = [c for c in ax.get_children() if isinstance(c, Legend)]
-    assert len(legends) == 2
-    for legend in legends:
-        assert legend.get_window_extent().x1 <= ax.figure.bbox.x1
+    (sizes,) = [c for c in ax.get_children() if isinstance(c, Legend)]
+    (types,) = ax.figure.legends  # too wide beside the map, so under it
+    for legend in (sizes, types):
+        box = legend.get_window_extent()
+        assert box.x0 >= 0 and box.x1 <= ax.figure.bbox.x1
+    assert types.get_window_extent().y1 <= ax.get_window_extent().y0
 
 
 def test_the_bar_of_pure_metacells_does_not_go_past_1(sc, mc) -> None:
@@ -228,3 +244,15 @@ def test_moving_the_legend_keeps_the_key_to_the_sizes(sc, mc) -> None:
     titles = [k.get_title().get_text() for k in keys]
     assert titles == ["Cells per metacell", ""]  # the types have no heading
     assert keys[1]._ncols == 2
+
+
+def test_a_panel_writes_the_types_of_two_maps_once(sc, mc) -> None:
+    plot = metacell_embedding_plot(sc, mc, "cell_type", "pca")
+    said = [
+        [k.get_title().get_text() for k in ax.get_children() if isinstance(k, Legend)]
+        for ax in panel(plot, plot).ax
+    ]
+    assert said == [["Cells per metacell"], ["Cells per metacell", ""]]
+    # one legend for both: a type has one colour, whatever its mark
+    both = panel(embedding_plot(sc, "pca", "cell_type"), plot, legend="right")
+    assert len(both.figure.findobj(Legend)) == 2  # the types and the key to sizes

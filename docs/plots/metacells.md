@@ -42,8 +42,6 @@ lineages = {
 
 Do the metacells cover all cells, the rare ones too?
 
-### Basic
-
 ```python
 bp.pl.metacell_embedding_plot(
     sc, mc=mc, colour_by="cell_type"
@@ -98,7 +96,9 @@ bp.pl.metacell_embedding_plot(
 #### Coloured by a gene
 
 ```python
-bp.pl.metacell_embedding_plot(sc, mc=mc, colour_by="ISG15")
+bp.pl.metacell_embedding_plot(
+    sc, mc=mc, colour_by="ISG15"
+)
 ```
 
 ![ISG15 in every metacell](../img/metacell_gene.png){ width="480" height="444" }
@@ -140,10 +140,21 @@ def box(column, name, log=False):
 
 
 bp.panel(
-    box(column="no_originating_cells", name="Cells"),
+    box(
+        column="no_originating_cells",
+        name="Cells",
+    ),
     box(column="mc_purity", name="Purity"),
-    box(column="compactness", name="Compactness", log=True),
-    box(column="separation", name="Separation", log=True),
+    box(
+        column="compactness",
+        name="Compactness",
+        log=True,
+    ),
+    box(
+        column="separation",
+        name="Separation",
+        log=True,
+    ),
     ncol=2,
     letters=None,
 )

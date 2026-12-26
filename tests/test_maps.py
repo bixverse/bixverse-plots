@@ -10,8 +10,9 @@ from matplotlib.axes import Axes
 from matplotlib.collections import LineCollection, PathCollection, PolyCollection
 from matplotlib.colors import to_hex
 from matplotlib.figure import Figure
+from matplotlib.legend import Legend
 
-from bixverse_plots import lineage_colours
+from bixverse_plots import lineage_colours, panel
 from bixverse_plots.look import PALE
 from bixverse_plots.maps import _bend, _name_nodes
 from bixverse_plots.pl import (
@@ -152,6 +153,15 @@ def test_gene_maps_in_as_many_columns_as_asked(sc) -> None:
     axes = feature_plot(sc, ["g0", "g25", "g45"], "pca", ncol=1).ax
     spots = [ax.get_subplotspec() for ax in axes]
     assert [s.rowspan.start for s in spots] == [0, 1, 2]
+
+
+@pytest.mark.parametrize(
+    ("genes", "ncol", "grid"), [(3, None, (1, 3)), (4, None, (2, 2)), (4, 3, (2, 3))]
+)
+def test_four_gene_maps_stand_two_by_two_unless_told(genes, ncol, grid) -> None:
+    frame = _frame(**{f"g{i}": [1.0] * 20 for i in range(genes)})
+    axes = feature_plot(frame, [f"g{i}" for i in range(genes)], ncol=ncol).ax
+    assert axes[0].get_subplotspec().get_gridspec().get_geometry() == grid
 
 
 def _fill(ax: Axes) -> tuple[float, float]:
@@ -309,14 +319,24 @@ def test_paga_says_connectivity_once_and_darkens_with_it(sc) -> None:
     paga = bv.traj.run_paga(sc, "sample", verbose=0)
     assert paga is not None
     ax = paga_plot(sc, paga, embedding="pca", threshold=0.0).ax
-    legend = ax.get_legend()
-    assert legend is not None
-    entries = [t.get_text() for t in legend.get_texts()]
-    assert entries[-4:] == ["Connectivity", "0.2", "0.6", "1"]
+    types = ax.get_legend()
+    assert types is not None
+    (key,) = [c for c in ax.get_children() if isinstance(c, Legend) and c != types]
+    assert key.get_title().get_text() == "Connectivity"
+    assert [t.get_text() for t in key.get_texts()] == ["0.2", "0.6", "1"]
+    assert not {"Connectivity", "0.2"} & {t.get_text() for t in types.get_texts()}
     (lines,) = [c for c in ax.collections if isinstance(c, LineCollection)]
     order = np.argsort(lines.get_linewidths())
     light = np.asarray(lines.get_colors())[order, :3].sum(axis=1)
     assert (np.diff(light) <= 1e-9).all() and light[0] > light[-1]
+
+
+def test_a_panel_writes_the_types_of_a_map_and_its_paga_graph_once(sc) -> None:
+    paga = bv.traj.run_paga(sc, "cell_type", verbose=0)
+    assert paga is not None
+    over = embedding_plot(sc, "pca", "cell_type")
+    left, right = panel(over, paga_plot(sc, paga, embedding="pca")).ax
+    assert left.get_legend() is None and right.get_legend() is not None
 
 
 def test_a_gene_with_its_own_scale_has_its_own_bar() -> None:
@@ -747,3 +767,10 @@ def test_a_small_map_leaves_a_larger_corner_for_its_arrows() -> None:
         sides = zip((ax.get_xlim(), ax.get_ylim()), xy.min(axis=0), strict=True)
         free.append(max((at - low) / (high - low) for (low, high), at in sides))
     assert free[1] > free[0] + 0.05
+
+
+@pytest.mark.parametrize("gap", [None, float("nan")])
+def test_a_cell_with_no_place_is_named(gap) -> None:
+    frame = pl.DataFrame({"dim_1": [0.0, gap], "dim_2": [0.0, 1.0], "kind": ["a", "b"]})
+    with pytest.raises(ValueError, match="no place"):
+        embedding_plot(frame, "umap", "kind").ax

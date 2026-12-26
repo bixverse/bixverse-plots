@@ -105,31 +105,30 @@ def _axes(
     ax: Axes | None,
     columns: int,
     rows: list[str],
-    keys: float,
     blocks: dict[str, list[str]],
 ) -> Axes:
     if ax is not None:
         return ax
-    floor = 2.2 if keys else 1.2  # the keys need the height
     names = max(1.1, _width(rows))  # inches of the longest cell type
     # upright names of blocks stand on top of all that
     head = 0.045 * max(map(len, blocks)) if _upright(blocks) else 0.0
-    size = (1.2 + names + _COLUMN * columns, max(floor, 0.8 + _ROW * len(rows)))
+    # never under 2.2, which the keys need
+    size = (1.2 + names + _COLUMN * columns, max(2.2, 0.8 + _ROW * len(rows)))
     ax = _new_axes(size[0], size[1] + head)
     if size[1] > 0.8 + _ROW * len(rows):  # few rows: do not stretch them
         # the axes get what the names and keys leave; a shape, not a height,
         # because the layout decides the width
-        width = size[0] - _width(rows) - 0.3 - keys
+        width = size[0] - _width(rows) - 1.3  # 1 of it for the keys
         ax.set_box_aspect(len(rows) * _ROW / width)
         ax.set_anchor("N")
     return ax
 
 
-def _frame(ax: Axes, genes: list[str], height: float) -> None:
-    """Genes along the bottom, row 0 on top, no box."""
-    ax.set_xlim(-0.6, len(genes) - 0.4)
+def _frame(ax: Axes, names: list[str], height: float, style: str = "italic") -> None:
+    """Names along the bottom, in italics for genes, row 0 on top, no box."""
+    ax.set_xlim(-0.6, len(names) - 0.4)
     ax.set_ylim(height - 0.5, -0.5)
-    ax.set_xticks(range(len(genes)), genes, rotation=90, fontstyle="italic")
+    ax.set_xticks(range(len(names)), names, rotation=90, fontstyle=style)
     ax.tick_params(length=0, labelsize=6)
     ax.minorticks_off()
     ax.grid(False)
@@ -366,7 +365,7 @@ def dot_plot(
         group_order = list(strip)
     order = _rows(groups, mean, blocks, group_order)
     scaled = not np.allclose(mean, colour)
-    ax = _axes(ax, len(genes), groups, keys=1.0, blocks=blocks)
+    ax = _axes(ax, len(genes), groups, blocks)
     shown = _labelled(genes, feature_labels)
     _frame(ax, shown, len(groups))
     xs, ys = np.meshgrid(np.arange(len(genes)), np.arange(len(groups)))

@@ -2,8 +2,7 @@
 
 Four plots can write p-values over their groups: `violin_plot`, `box_plot`,
 `violin_box_plot` and `raincloud_plot`. This page is about which test to ask for and what
-the answer means. The arguments and their defaults are those of ggpubr in R, and the names
-of the tests those of scanpy.
+the answer means. The arguments are named as in ggpubr in R.
 
 ## The data
 
@@ -17,7 +16,9 @@ import polars as pl
 
 # 218 MB, the first time only
 file = bv.io.download_kang_pbmc()
-sc = bv.io.load_h5ad(directory="kang", h5_path=file, verbose=0)
+sc = bv.io.load_h5ad(
+    directory="kang", h5_path=file, verbose=0
+)
 
 # one row per cell
 names = {

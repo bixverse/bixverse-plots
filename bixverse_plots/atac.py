@@ -91,7 +91,8 @@ def _overlay(
         if len(names) > 1:
             longest = max(len(line) for label in labels for line in label.split("\n"))
             extra = 0.6 + 0.05 * longest
-        ax = _new_axes(3.5 + extra, 2.2)
+        lines = sum(label.count("\n") + 1 for label in labels)
+        ax = _new_axes(3.5 + extra, max(2.2, 0.14 * lines))
     for (x, y), label, note, colour in zip(curves, labels, notes, fill, strict=True):
         ax.plot(x, y, color=colour, linewidth=0.8, label=f"{label}  {note}")
         if len(names) == 1:
@@ -357,7 +358,7 @@ def peak_to_gene_plot(
         fdr_threshold: Peaks with an FDR below this are linked.
         feature_labels: Gene id to the name shown. Genes left out keep their name.
         n_labels: Write the `peak_id` beside this many linked peaks, those with
-            the lowest FDR. Ask for at most four, more do not fit.
+            the lowest FDR. A few read best: with many the names crowd each other.
         ax: Your own axes, to draw on at once. Make and save the figure inside
             `plt.style.context("bixverse_plots.nature")`.
 

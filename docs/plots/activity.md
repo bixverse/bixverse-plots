@@ -26,14 +26,16 @@ from data import kang_activity
 
 k = kang_activity()
 
-scores = k.scores  # a row per factor and cell type
-targets = k.targets  # a row per factor and target gene
+# a row per factor and cell type
+scores = k.scores
+# a row per factor and target gene
+targets = k.targets
 cells = k.cells  # a row per cell
 ```
 
 The scores come from a univariate linear model (ULM): a t value that is high when the targets
 of a factor rise more than other genes. For single cells that is
-`bixverse.pathways.lm_activity`. For the contrasts, `data.py` tests every gene with edgeR and
+`bixverse.pathways.lm_activity`. For the contrasts, `data.py` tests every gene and
 fits the same model on the z values.
 
 </details>
@@ -42,8 +44,6 @@ fits the same model on the z values.
 
 Which factors respond, and in which cell types? It needs the `heatmap` extra, see
 [Install](../learn/first_plot.md#install).
-
-### Basic
 
 ```python
 bp.pl.activity_heatmap_plot(
@@ -76,7 +76,13 @@ They are drawn in the order you give.
 ```python
 bp.pl.activity_heatmap_plot(
     scores,
-    sources=["STAT1", "STAT2", "IRF9", "NFKB1", "MYC"],
+    sources=[
+        "STAT1",
+        "STAT2",
+        "IRF9",
+        "NFKB1",
+        "MYC",
+    ],
     contrast="cell_type",
     score="score",
 )
@@ -94,8 +100,6 @@ bp.pl.activity_heatmap_plot(
 ## Strongest factors { #bar_plot }
 
 Which factors stand out in one comparison?
-
-### Basic
 
 ```python
 monocytes = scores.filter(cell_type="CD14 mono")
@@ -124,14 +128,12 @@ bp.pl.bar_plot(monocytes, score="score")
 Do many genes agree on a score, or does one of them drive it? Look at this before you trust a
 factor.
 
-### Basic
-
 ```python
 stat1 = targets.filter(source="STAT1")
 bp.pl.activity_target_plot(stat1)
 ```
 
-![The targets of STAT1, ranked](../img/basic_target.png){ width="440" height="330" }
+![The targets of STAT1, ranked](../img/basic_target.png){ width="480" height="411" }
 
 ### How to read it
 
@@ -151,10 +153,12 @@ Many targets of STAT1 stand far above zero, so no single gene makes this score.
 
 ```python
 sin3a = targets.filter(source="SIN3A")
-bp.pl.activity_target_plot(sin3a).title(title="SIN3A")
+bp.pl.activity_target_plot(sin3a).title(
+    title="SIN3A"
+)
 ```
 
-![The six targets of SIN3A](../img/target_few.png){ width="440" height="356" }
+![The six targets of SIN3A](../img/target_few.png){ width="480" height="437" }
 
 SIN3A has a score above zero in all five cell types that have one. But only six targets were
 measured, and three of them, IFITM1 to IFITM3, are one family of interferon genes. Without
@@ -175,7 +179,10 @@ zero.
 
 ```python
 bp.pl.embedding_plot(
-    cells, embedding="umap", colour_by="STAT1 activity", cmap="diverging"
+    cells,
+    embedding="umap",
+    colour_by="STAT1 activity",
+    cmap="diverging",
 )
 ```
 

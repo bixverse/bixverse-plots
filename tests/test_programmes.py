@@ -250,3 +250,10 @@ def test_two_programmes_may_have_one_title() -> None:
     titles = {"p0": "Ribosomal", "p1": "Ribosomal"}
     plot = program_heatmap_plot(_apart_programmes(3), n_genes=5, titles=titles)
     assert _tiles(plot)
+
+
+def test_numbered_gene_ids_are_no_programme(weights) -> None:
+    numbered = weights.with_columns(gene_id=pl.int_range(100, 100 + weights.height))
+    plot = program_similarity_plot(numbered, 2, n_genes=5)
+    assert _tiles(plot)[0].shape[0] == 3  # six programmes in two blocks, not seven
+    assert {"100, 101, 102", "105, 106, 107"} <= _texts(plot)

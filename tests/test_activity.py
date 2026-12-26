@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import polars as pl
 import pytest
@@ -5,6 +7,7 @@ from matplotlib.collections import PathCollection, QuadMesh
 from matplotlib.colors import same_color
 from matplotlib.text import Text
 
+from bixverse_plots import panel
 from bixverse_plots.look import DOWN, UP
 from bixverse_plots.pl import (
     activity_heatmap_plot,
@@ -137,9 +140,12 @@ def test_a_target_that_did_not_change_takes_no_side(targets) -> None:
 
 
 def test_ranks_are_whole_numbers(targets) -> None:
-    for few in (1, 2):
-        ax = activity_target_plot(targets.head(few)).ax
-        assert all(float(v).is_integer() for v in ax.get_xticks())
+    many = pl.DataFrame({"target": [f"g{i}" for i in range(139)]})
+    many = many.with_columns(z=pl.int_range(139).cast(pl.Float64), weight=1.0)
+    for table in (targets.head(1), targets.head(2), targets, many):
+        ticks = activity_target_plot(table).ax.get_xticks()
+        assert len(ticks)
+        assert all(float(t).is_integer() and 1 <= t <= table.height for t in ticks)
     assert activity_target_plot(targets.head(1)).ax.get_xlabel() == "1 target"
 
 
@@ -150,6 +156,19 @@ def test_targets_of_one_source_only(targets) -> None:
         activity_target_plot(targets.clear()).figure
     with pytest.raises(ValueError, match="GATA1"):
         activity_target_plot(targets, highlight="GATA1").figure
+    with pytest.raises(ValueError, match="n_genes"):
+        activity_target_plot(targets, n_genes=-1).figure
+
+
+def test_names_at_both_ends_of_many_targets_stay_readable() -> None:
+    # as for STAT1: the strongest targets sit almost on one another
+    pull = np.tanh(np.linspace(2, -2, 139)) * 8
+    genes = pl.DataFrame(
+        {"target": [f"GENE{i}" for i in range(139)], "z": pull, "weight": 1.0}
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)  # a line under a box, an overlap
+        assert activity_target_plot(genes).figure
 
 
 @pytest.mark.parametrize("geom", ["raster", "hex"])
@@ -182,3 +201,11 @@ def test_scores_are_not_called_genes_or_fold_changes() -> None:
     assert "fold" not in said and "FC" not in said and "gene" not in said
     boxed = [t for t in plot.ax.texts if t.get_bbox_patch() is not None]
     assert {t.get_fontstyle() for t in boxed} == {"normal"}
+
+
+def test_the_key_takes_more_rows_on_a_narrow_plot(targets) -> None:
+    plot = activity_target_plot(targets, n_genes=0)
+    ax = plot.size(width=2).ax
+    key, page = ax.get_legend().get_window_extent(), ax.figure.bbox
+    assert page.x0 <= key.x0 and key.x1 <= page.x1
+    assert panel(plot, plot, plot).size(width="page").figure  # no "No room"

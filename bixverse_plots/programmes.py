@@ -29,13 +29,23 @@ if TYPE_CHECKING:
 
 def _table(weights: pl.DataFrame) -> tuple[list[str], np.ndarray]:
     """The programmes and their weights, genes by programmes."""
-    programmes = [c for c, d in weights.schema.items() if d.is_numeric()]
+    # gene ids may be numbers too, such as Entrez
+    programmes = [
+        c for c, d in weights.schema.items() if d.is_numeric() and c != "gene_id"
+    ]
     if "gene_id" not in weights.columns or not programmes:
         raise ValueError("`weights` needs `gene_id` and one column per programme")
     table = weights.select(programmes).cast(pl.Float64).to_numpy()
     if not np.isfinite(table).all():
         raise ValueError("Missing or infinite weights")
     return programmes, table
+
+
+def _each(of: Mapping[str, str], programmes: list[str], what: str) -> np.ndarray:
+    """`of` for every programme, in order."""
+    if missing := [p for p in programmes if p not in of]:
+        raise ValueError(f"No {what} for: {missing}")
+    return np.array([str(of[p]) for p in programmes])
 
 
 @atomic
@@ -114,9 +124,7 @@ def program_similarity_plot(
         number = {c: i + 1 for i, c in enumerate(dict.fromkeys(cut[leaves]))}
         block = np.array([f"MP{number[c]}" for c in cut])
     else:
-        if missing := [p for p in programmes if p not in grouping]:
-            raise ValueError(f"No block for: {missing}")
-        block = np.array([str(grouping[p]) for p in programmes])
+        block = _each(grouping, programmes, "block")
     place = np.argsort(leaves)
     names = sorted(set(block), key=lambda b: place[block == b].mean())
     order = np.array(
@@ -138,16 +146,12 @@ def program_similarity_plot(
 
     marks = shades = None
     if annotation is not None:
-        if missing := [p for p in programmes if p not in annotation]:
-            raise ValueError(f"No annotation for: {missing}")
-        marks = np.array([str(annotation[p]) for p in programmes])
+        marks = _each(annotation, programmes, "annotation")
         levels = _levels(pl.Series(marks))
         shades = dict(zip(levels, _greys(len(levels)), strict=True))
     found = None
     if samples is not None:
-        if missing := [p for p in programmes if p not in samples]:
-            raise ValueError(f"No sample for: {missing}")
-        of_all = np.array([str(samples[p]) for p in programmes])
+        of_all = _each(samples, programmes, "sample")
         total = len(set(of_all))
         found = {b: f"{len(set(of_all[block == b]))}/{total} samples" for b in names}
     # a line for every block named beside it
@@ -205,8 +209,8 @@ def _beside(
     box = canvas.get_window_extent()
     width, height = (v / figure.dpi * 72 for v in (box.width, box.height))
     gap = 0.006 * height
-    ends = np.cumsum(sizes / sizes.sum() * (height - gap * (len(sizes) - 1)) + gap)
-    middles = ends - gap - sizes / sizes.sum() * (height - gap * (len(sizes) - 1)) / 2
+    tall = sizes / sizes.sum() * (height - gap * (len(sizes) - 1))  # of every block
+    middles = np.cumsum(tall + gap) - gap - tall / 2
     at = _apart(middles, 8.5, 3, height - 3)
     for name, here, there in zip(names, middles, at, strict=True):
         canvas.plot(
@@ -247,7 +251,7 @@ def program_heatmap_plot(
     One row per programme, one column per gene. A gene is dark where its weight is
     highest, so a gene that belongs to one programme is dark once and a shared one
     several times. A gene in several tops is shown in the programme that weighs it
-    most, so a programme can have fewer than `n_genes` of its own.
+    most, so a programme can have fewer than `n_genes` of its own, or more.
 
     The names never touch, so many programmes need a smaller `n_genes` to stay on
     a page: 20 programmes with 8 genes are about 16 inches wide.

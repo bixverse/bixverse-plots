@@ -15,6 +15,7 @@ from matplotlib.axes import Axes
 from matplotlib.backends.backend_agg import RendererAgg
 from matplotlib.figure import Figure
 from matplotlib.legend import Legend
+from matplotlib.patches import Patch
 from matplotlib.text import Text
 from PIL import Image
 
@@ -100,6 +101,29 @@ def test_a_panel_is_as_large_as_its_largest_atom_in_every_place(atoms) -> None:
     assert (a | b).size(7.2, 3).figure.get_size_inches() == pytest.approx([7.2, 3])
 
 
+def test_a_width_alone_lowers_maps_and_nothing_else(atoms) -> None:
+    maps = bp.panel(_image, _image)
+    width, height = maps.figure.get_size_inches()
+    assert maps.size(width / 2).figure.get_size_inches() == pytest.approx(
+        [width / 2, height / 2], rel=0.1
+    )
+    assert maps.size(2 * width).figure.get_figheight() == pytest.approx(height)
+    mixed = bp.panel(_image, atoms[1])  # the bars keep their height
+    assert mixed.size("column").figure.get_figheight() == pytest.approx(
+        mixed.figure.get_figheight()
+    )
+    above = bp.panel(_image, atoms[1], ncol=1)
+    narrow = above.size(above.figure.get_figwidth() / 2)
+    image, bars = narrow.ax
+    assert image.figure.bbox.height < 0.7 * bars.figure.bbox.height
+    # a map is not lowered below the legend beside it
+    legends = (atoms[0] | atoms[0]).size("column").figure
+    legends.canvas.draw()
+    for legend in legends.findobj(Legend):
+        box = legend.get_window_extent()
+        assert box.y0 >= 0 and box.y1 <= legends.bbox.y1
+
+
 def test_the_places_are_equally_large(atoms) -> None:
     a, b, _ = atoms
     first, second = (a | b).ax
@@ -113,8 +137,41 @@ def test_widths_share_out_the_figure(atoms) -> None:
     assert first.figure.bbox.width == pytest.approx(
         2 * second.figure.bbox.width, abs=0.1 * uneven.figure.dpi
     )
-    even = bp.panel(a, b).figure.get_figwidth()
+    even = bp.panel(a, b, widths=[1, 1]).figure.get_figwidth()
     assert uneven.figure.get_figwidth() == pytest.approx(even)
+
+
+def _image(ax: Axes) -> None:  # of a fixed shape, as a map is
+    ax.imshow(np.eye(3))
+
+
+def test_a_fixed_shape_gets_no_more_room_than_it_can_fill(atoms) -> None:
+    wide = atoms[1].size(8, 2.5)
+    mixed = bp.panel(_image, wide)
+    image, bars = mixed.ax
+    assert image.figure.bbox.width == pytest.approx(3.5 * image.figure.dpi, rel=0.03)
+    assert bars.figure.bbox.width == pytest.approx(8 * bars.figure.dpi, rel=0.03)
+    # given a size, the others take what it cannot fill
+    image, bars = mixed.size(14, 2.5).ax
+    assert image.figure.bbox.width == pytest.approx(3.5 * image.figure.dpi, rel=0.03)
+    # two of a shape stay equally large, and `widths` are taken as they are
+    first, second = bp.panel(_image, _image).ax
+    assert first.figure.bbox.size == pytest.approx(second.figure.bbox.size)
+    left, right = bp.panel(_image, wide, widths=[1, 1]).ax
+    assert left.figure.bbox.width == pytest.approx(right.figure.bbox.width)
+    # one row of maps is no taller than they can fill
+    maps = bp.panel(_image, _image, wide.size(3.5, 7), wide, design="AB\nCD")
+    image, _, tall, _ = maps.ax
+    assert image.figure.bbox.height < 0.9 * tall.figure.bbox.height
+
+
+def test_a_shape_over_two_columns_gets_no_more_than_it_can_fill(atoms) -> None:
+    wide = atoms[1].size(8, 2.5)
+    panel = bp.panel(_image, wide, _image, design="AAB\nCCB")
+    assert panel.figure.get_figwidth() == pytest.approx(3.5 + 8, rel=0.03)
+    image, bars, _ = panel.ax
+    assert image.figure.bbox.width == pytest.approx(3.5 * image.figure.dpi, rel=0.03)
+    assert bars.figure.bbox.width == pytest.approx(8 * bars.figure.dpi, rel=0.03)
 
 
 def test_a_chain_is_one_row_or_column(atoms) -> None:
@@ -171,6 +228,15 @@ def test_titles_sit_above_everything_and_line_up(atoms) -> None:
     assert at["a"][0] < at["Map"][0] == pytest.approx(at["8 donors"][0], abs=5e-3)
     assert max(at.values(), key=lambda p: p[1])[1] <= 1
     assert "Map" not in _where(a)  # the atom itself is left as it was
+
+
+def test_a_title_of_several_lines_stays_in_its_figure(atoms) -> None:
+    figure = atoms[1].title("One\ntwo", "three\nfour").figure
+    figure.canvas.draw()
+    title, under = (
+        t.get_window_extent() for t in figure.findobj(Text) if "\n" in t.get_text()
+    )
+    assert under.y1 < title.y0 + 1 and title.y1 <= figure.bbox.y1
 
 
 def test_edits_travel_with_the_atom(atoms) -> None:
@@ -269,19 +335,6 @@ def test_an_svg_has_coordinates_to_a_thousandth_of_a_point(atoms, tmp_path) -> N
     assert len(decimals) > 100 and max(decimals) == 3
 
 
-def test_a_pdf_is_smaller_and_still_has_its_text(obs, tmp_path) -> None:
-    with plt.style.context("bixverse_plots.nature"):
-        plain = io.BytesIO()
-        bp.pl.embedding_plot(obs, "umap", "cell_type").figure.savefig(
-            plain, format="pdf"
-        )
-    bp.pl.embedding_plot(obs, "umap", "cell_type").save(tmp_path / "a.pdf")
-    pdf = (tmp_path / "a.pdf").read_bytes()
-    assert len(pdf) < len(plain.getvalue()) - 1_000
-    assert pdf.count(b"/Subtype /Image") == plain.getvalue().count(b"/Subtype /Image")
-    assert b"/FontFile2" in pdf and b"/Type3" not in pdf
-
-
 @pytest.mark.parametrize("kind", ["png", "pdf", "svg", "svgz"])
 def test_a_save_that_fails_leaves_the_old_file(atoms, tmp_path, kind) -> None:
     (tmp_path / f"a.{kind}").write_bytes(b"old")
@@ -326,6 +379,13 @@ def test_a_dot_in_the_design_leaves_room_even_as_a_whole_column(atoms) -> None:
     apart = bp.panel(a, b, design="A.B").figure.get_size_inches()
     assert apart[0] > close[0] + 1
     assert apart[1] == pytest.approx(close[1])
+
+
+@pytest.mark.parametrize(("design", "place"), [("A.", 1), ("A\n.", 0)])
+def test_a_dot_at_the_end_of_the_design_is_a_place_too(design, place) -> None:
+    one = bp.panel(_image).figure.get_size_inches()
+    two = bp.panel(_image, design=design).figure.get_size_inches()
+    assert two[1 - place] == pytest.approx(2 * one[1 - place], rel=0.05)
 
 
 def test_a_grey_line_makes_every_row_as_much_taller() -> None:
@@ -442,6 +502,16 @@ def test_a_plot_of_one_small_multiple_shares_its_axis_too(obs) -> None:
     assert bp.panel(_heatmap(), violin, share="y").ax[1][0].get_ylabel()
 
 
+def test_a_map_shares_no_axis_it_has_none_to_see(obs, atoms) -> None:
+    violin = bp.pl.violin_plot(obs, "cell_type", "dim_1")
+    _, (left,), (right,) = bp.panel(atoms[0], violin, violin, share="y").ax
+    assert left.get_ylabel() and not right.get_ylabel()
+    other = bp.pl.violin_plot(obs, "cell_type", "dim_2")
+    (left,), (right,) = bp.panel(violin, other, share="y").ax
+    assert [left.get_ylabel(), right.get_ylabel()] == ["Dim 1", "Dim 2"]
+    assert not right.yaxis.get_tick_params()["labelleft"]
+
+
 def test_each_changes_every_plot(atoms) -> None:
     _, b, c = atoms
     both = bp.panel(b, b / c).each(lambda ax: ax.set_title("x"))
@@ -501,10 +571,10 @@ def _asking(seen: list[np.ndarray]) -> Callable[[Axes], None]:
 
 def test_no_plot_runs_more_often_than_needed(atoms) -> None:
     (a, seen_a), (b, seen_b), (c, seen_c) = (_counted(p) for p in atoms)
-    # once to ask for its size and once to draw, however deep it is nested
+    # to ask for its size, to see its shape and to draw, however deep it is nested
     ((a | b) / c).figure
-    assert [len(seen_a), len(seen_b), len(seen_c)] == [2, 2, 2]
-    # its size is known by now; the legends are read off one drawing
+    assert [len(seen_a), len(seen_b), len(seen_c)] == [3, 3, 3]
+    # size, shape and legend are known by now
     bp.panel(a | b, c, ncol=1, legend="bottom").figure
     assert [len(seen_a), len(seen_b), len(seen_c)] == [4, 4, 4]
     bp.panel(a, b).figure
@@ -678,6 +748,9 @@ def test_nested_plots_share_an_axis_too(atoms) -> None:
     many = b.edit(lambda ax: ax.set_xlim(2, 400))
     (left, right), _ = bp.panel(few | many, c, ncol=1, share="y").ax
     assert left.get_yticklabels() and not right.get_yticklabels()
+    inner = bp.panel(few, many, ncol=1, share="x")  # shares, as the outer does
+    (first, _), last = bp.panel(inner, few, ncol=1, share="x").ax
+    assert first.get_xlim() == last.get_xlim() == (1, 400)
     top, bottom = bp.panel(bp.panel(few), many, ncol=1, share="x").ax
     assert top[0].get_xlim() == bottom.get_xlim() == (1, 400)
     top[0].set_xlim(3, 30)  # linked, as axes that matplotlib shares are
@@ -773,10 +846,20 @@ def test_a_shared_legend_lists_a_numbered_type_once() -> None:
     )
     atlas = bp.pl.embedding_plot(cells, "umap", "cell_type", labels=True)
     mix = bp.pl.composition_plot(cells, "cell_type", "sample")
-    (shared,) = bp.panel(atlas, mix, legend="right").figure.findobj(Legend)
-    said = [t.get_text() for t in shared.get_texts()]
-    assert len(said) == 14
-    assert all(re.match("\u2007*[0-9]+  ", name) for name in said)
+    # the legend has numbers when the boxes on the map have them, at any size
+    panel = bp.panel(atlas, mix, legend="bottom")
+    for sized, numbered in (
+        (panel, True),
+        (panel.size("column", 6), True),
+        (panel.size(12, 9), False),  # here the map has room for the names
+    ):
+        figure = sized.figure
+        (shared,) = figure.findobj(Legend)
+        said = [t.get_text() for t in shared.get_texts()]
+        assert len(said) == 14
+        boxes = [t for t in figure.findobj(Text) if t.get_bbox_patch() is not None]
+        assert {t.get_text().isdigit() for t in boxes} == {numbered}
+        assert {bool(re.match("\u2007*[0-9]+  ", n)) for n in said} == {numbered}
     other = bp.pl.composition_plot(
         cells, "cell_type", "sample", colours=dict.fromkeys(names, "red")
     )
@@ -872,3 +955,256 @@ def test_save_keeps_the_height_of_size_and_tight_wants_one_plot(
         assert saved.size == (250, 300)
     with pytest.raises(ValueError, match="cuts off"):
         (umap | bars).save(path=tmp_path / "b.png", layout="tight")
+
+
+def _size(ax: Axes) -> np.ndarray:
+    ax.apply_aspect()
+    box = ax.get_window_extent()
+    return np.array([box.width, box.height]) / ax.figure.dpi
+
+
+def _long(obs: pl.DataFrame) -> pl.DataFrame:
+    return obs.with_columns(cell_type=pl.col("cell_type") + " of a rather long name")
+
+
+@pytest.mark.parametrize("width", [None, 6.0])
+def test_maps_are_equally_big_whatever_their_legends_take(obs, width) -> None:
+    wide = bp.pl.embedding_plot(_long(obs), "umap", "cell_type")
+    slim = bp.pl.embedding_plot(obs, "umap", "sample")
+    panel = wide | slim.title("Two lines\nof title")
+    left, right = (panel.size(width) if width else panel).ax
+    assert _size(left) == pytest.approx(_size(right), rel=0.03)
+
+
+def test_the_same_legend_is_written_once(obs, atoms) -> None:
+    umap, _, composition = atoms
+    fewer = bp.pl.embedding_plot(obs.head(40), "umap", "cell_type")  # other counts
+    assert len((umap | umap).figure.findobj(Legend)) == 1
+    assert len((umap | fewer).figure.findobj(Legend)) == 2
+    (kept,) = (umap | composition).figure.findobj(Legend)
+    assert [t.get_text() for t in kept.get_texts()] == ["B cell (20)", "T cell (30)"]
+
+
+def test_a_wide_legend_under_a_map_stays_in_its_place(obs) -> None:
+    moved = bp.pl.embedding_plot(_long(obs), "umap", "cell_type")
+    moved = moved.legend(loc="outside lower center", ncols=2)
+    panel = moved | bp.pl.embedding_plot(obs, "umap", "dim_1")
+    for plot in (panel, moved):
+        figure = plot.figure
+        figure.canvas.draw()
+        (legend,) = figure.findobj(Legend)
+        box = legend.get_window_extent()
+        assert box.x0 >= 0 and box.x1 <= figure.bbox.x1
+    right = panel.ax[1].get_window_extent()
+    (legend,) = panel.figure.findobj(Legend)
+    assert legend.get_window_extent().x1 <= right.x0
+
+
+def test_a_narrowed_panel_puts_a_big_legend_under_its_maps(obs) -> None:
+    named = bp.pl.embedding_plot(_long(obs), "umap", "cell_type")
+    panel = named | bp.pl.embedding_plot(obs, "umap", "dim_1")
+    for width, under in ((None, False), (3.5, True)):
+        shown = panel.size(width) if width else panel
+        (legend,) = shown.figure.findobj(Legend)
+        shown.figure.canvas.draw()
+        frame = shown.ax[0].get_window_extent()
+        assert bool(legend.get_window_extent().y1 <= frame.y0 + 1) is under
+    left, right = panel.size(3.5).ax
+    assert _size(left) == pytest.approx(_size(right), rel=0.05)
+
+
+def test_widths_count_also_in_a_narrowed_panel(obs) -> None:
+    a = bp.pl.embedding_plot(obs, "umap", "cell_type")
+    b = bp.pl.embedding_plot(obs, "umap", "sample")
+    left, right = bp.panel(a, b, widths=[1, 3]).size(8, 3).ax
+    assert _size(left)[0] < 0.8 * _size(right)[0]
+
+
+def test_legends_that_say_something_else_all_stay(atoms) -> None:
+    def lines(style: str) -> bp.Plot:
+        def draw(ax: Axes) -> None:
+            ax.plot([0, 1], [0, 1], style, color="red", label="a")
+            ax.legend(loc="upper left", bbox_to_anchor=(1, 1))
+
+        return bp.panel(draw).plots[0]
+
+    assert len((lines("-") | lines("--")).figure.findobj(Legend)) == 2
+    umap = atoms[0]
+    titled = (umap | umap).edit(
+        lambda axes: [ax.get_legend().set_title("Type") for ax in axes]
+    )
+    assert len(titled.figure.findobj(Legend)) == 2  # an edit finds them all
+
+
+def test_labels_do_not_stop_a_legend_from_being_written_once(obs, atoms) -> None:
+    named = bp.pl.embedding_plot(obs, "umap", "cell_type", labels=True)
+    assert len((atoms[0] | named).figure.findobj(Legend)) == 1
+
+
+@pytest.mark.parametrize("columns", [None, 8])
+def test_a_legend_under_a_plot_folds_to_its_width(obs, columns) -> None:
+    plot = bp.pl.embedding_plot(_long(obs), "umap", "cell_type")
+    kwargs = {"ncols": columns} if columns else {}
+    moved = plot.legend(loc="outside lower center", **kwargs)
+    for one in (plot, moved):
+        one.figure.canvas.draw()
+    # the room beside the map goes with the legend, and the map keeps its size
+    assert moved.figure.get_figwidth() < plot.figure.get_figwidth()
+    assert _size(moved.ax) == pytest.approx(_size(plot.ax), rel=0.05)
+    # also beside a map with a colour bar, which needs that room
+    pair = moved | bp.pl.embedding_plot(obs, "umap", "dim_1")
+    pair.figure.canvas.draw()
+    assert (_size(pair.ax[0]) >= 0.95 * _size(moved.ax)).all()
+    (legend,) = moved.figure.findobj(Legend)
+    assert legend.get_window_extent().width <= moved.figure.bbox.width
+
+
+def _named(obs: pl.DataFrame, more: str) -> bp.Plot:
+    cells = obs.with_columns(cell_type=pl.col("cell_type") + more)
+    return bp.pl.embedding_plot(cells, "umap", "cell_type")
+
+
+def _covered(figure: Figure) -> bool:
+    """Whether a legend is off the page or over a plot that is not its own."""
+    figure.canvas.draw()
+    for legend in figure.findobj(Legend):
+        box = legend.get_window_extent()
+        if box.x0 < -1 or box.y0 < -1 or box.x1 > figure.bbox.x1 + 1:
+            return True
+        for ax in figure.axes:
+            frame = ax.get_window_extent()
+            wide = min(box.x1, frame.x1) - max(box.x0, frame.x0)
+            high = min(box.y1, frame.y1) - max(box.y0, frame.y0)
+            if wide > 3 and high > 3:
+                return True
+    return False
+
+
+@pytest.mark.parametrize("width", [None, "column"])
+def test_a_legend_wider_than_its_map_goes_under_it(obs, width) -> None:
+    plot = _named(obs, " cell of the peripheral blood, " + "memory and naive " * 3)
+    plot = plot.size(width) if width else plot
+    figure = plot.figure
+    assert not _covered(figure)
+    assert isinstance(plot.ax, Axes)
+    assert _size(plot.ax)[0] > 0.6 * figure.get_figwidth()
+
+
+def test_a_name_wider_than_its_place_is_wrapped(obs) -> None:
+    named = _named(obs, " cell of the peripheral blood, memory and naive alike")
+    panel = (named | _named(obs, "s")).size("column")
+    assert not _covered(panel.figure)
+    (long, _) = panel.figure.findobj(Legend)
+    assert any("\n" in text.get_text() for text in long.get_texts())
+
+
+def test_legends_put_under_maps_of_a_narrowed_panel_cover_nothing(obs) -> None:
+    many = obs.with_columns(sample=pl.format("donor {}", pl.int_range(pl.len()) % 16))
+    below = {"loc": "outside lower center"}
+    first = bp.pl.embedding_plot(obs, "umap", "cell_type").legend(**below)
+    second = bp.pl.embedding_plot(many, "umap", "sample").legend(**below)
+    panel = (first | second).size("column")
+    assert not _covered(panel.figure)
+    left, _ = panel.ax
+    assert _size(left)[0] > 1  # the figure grew for them, the maps did not shrink
+
+
+def test_two_plots_of_one_kind_get_data_of_one_size(obs) -> None:
+    bars = bp.pl.composition_plot(_long(obs), "cell_type", "sample")
+    panel = (bars | bars).size("page")
+    panel.figure.canvas.draw()
+    left, right = panel.ax
+    assert _size(left)[0] == pytest.approx(_size(right)[0], rel=0.04)
+
+
+@pytest.mark.parametrize("where", ["right", "bottom"])
+def test_the_key_of_a_stack_reads_first_to_last_in_a_row(where) -> None:
+    def stack(ax: Axes) -> None:
+        keys = [Patch(color=c, label=n) for n, c in (("2", "red"), ("1", "blue"))]
+        legend = ax.legend(handles=keys, loc="center left", bbox_to_anchor=(1, 0.5))
+        legend.set_gid("stacked")
+
+    (shared,) = bp.panel(stack, stack, legend=where).figure.findobj(Legend)
+    names = [t.get_text() for t in shared.get_texts()]
+    assert names == (["1", "2"] if where == "bottom" else ["2", "1"])
+    moved = bp.panel(stack).plots[0].legend(loc="outside lower center")
+    (legend,) = moved.figure.findobj(Legend)
+    assert [t.get_text() for t in legend.get_texts()] == ["1", "2"]
+
+
+def test_a_gap_between_lineages_is_no_entry_of_the_legend(obs) -> None:
+    lineages = {"T": ["T cell"], "B": ["B cell"]}
+    bars = bp.pl.composition_plot(obs, "cell_type", "sample", lineages=lineages)
+    umap = bp.pl.embedding_plot(obs, "umap", "cell_type", lineages=lineages)
+    assert len((bars | umap).figure.findobj(Legend)) == 1
+    (shared,) = bp.panel(bars, umap, legend="bottom").figure.findobj(Legend)
+    assert all(text.get_text() for text in shared.get_texts())
+
+
+@pytest.mark.parametrize("place", ["outside lower center", "outside upper center"])
+def test_a_legend_does_not_hide_the_label_of_all_axes(place) -> None:
+    def draw(ax: Axes) -> None:
+        ax.plot([0, 1], [0, 1], label="a line")
+        ax.figure.supxlabel("Pseudotime")
+        ax.legend()
+
+    figure = bp.panel(draw).plots[0].legend(loc=place).figure
+    figure.canvas.draw()
+    (legend,) = figure.findobj(Legend)
+    said = [t for t in figure.findobj(Text) if "Pseudotime" in t.get_text()]
+    (label,) = [t for t in said if t.get_window_extent().width > 0]
+    if "lower" in place:  # it is the heading of the legend
+        assert legend.get_title().get_text() == "Pseudotime"
+    else:
+        box = legend.get_window_extent()
+        assert label.get_window_extent().y1 <= box.y0
+
+
+def test_a_key_beside_a_map_keeps_its_room_when_the_colours_go(obs) -> None:
+    def draw(ax: Axes) -> None:
+        ax.scatter(obs["dim_1"], obs["dim_2"])
+        ax.set_aspect("equal")
+        ax.set_axis_off()
+        key = ax.legend(
+            handles=[Patch(label="Cells per metacell")],
+            loc="lower left",
+            bbox_to_anchor=(1, 0),
+        )
+        key.set_gid("key")
+        ax.add_artist(key).set_clip_on(False)
+        ax.legend(
+            handles=[Patch(label="a rather long name of a cell type")],
+            loc="upper left",
+            bbox_to_anchor=(1, 1),
+        )
+
+    one = bp.panel(draw).plots[0]
+    panel = one | one
+    assert not _covered(panel.figure)
+    assert isinstance(one.ax, Axes)
+    one.figure.canvas.draw()
+    for ax in panel.ax:  # none gets smaller than the plot is alone
+        assert (_size(ax) >= 0.95 * _size(one.ax)).all()
+
+
+def test_a_legend_of_a_figure_folds_to_its_plot_in_a_panel() -> None:
+    def draw(ax: Axes) -> None:
+        for i in range(4):
+            ax.plot([0, 1], [i, i], label=f"a branch of a long name {i}")
+        ax.figure.legend(loc="outside upper center", ncols=4)
+
+    one = bp.panel(draw).plots[0].legend(loc="outside lower center")
+    panel = one | one
+    figure = panel.figure
+    figure.canvas.draw()
+    for legend in figure.findobj(Legend):
+        assert legend.get_window_extent().width <= figure.bbox.width / 2
+
+
+def test_a_second_wide_legend_of_your_own_does_not_move_for_ever() -> None:
+    def draw(ax: Axes) -> None:
+        first = ax.legend(handles=[Patch(label="x")], loc=(1, 0.8))
+        ax.add_artist(first)
+        ax.legend(handles=[Patch(label="a long name " * 4)], loc=(1, 0))
+
+    assert bp.panel(draw).plots[0].figure.legends

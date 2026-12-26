@@ -139,10 +139,10 @@ def _trunk(line: np.ndarray, every: list[np.ndarray], near: float) -> int:
 
 
 def _end_at(bar: Axes, top: float) -> None:
-    """A last tick that says the colours end where every branch is as likely."""
+    """A last tick at the end of the colours, where every branch is as likely."""
     ticks = [t for t in bar.get_yticks() if 0 <= t <= 0.88 * top]  # clear of the top
     text = bar.yaxis.get_major_formatter().format_ticks(ticks)
-    bar.set_yticks([*ticks, top], [*text, f"{top:.2f},\nall equal"])
+    bar.set_yticks([*ticks, top], [*text, f"{top:.2f}"])
     bar.get_yticklabels()[-1].set_verticalalignment("top")  # clear of the title
 
 
@@ -197,7 +197,7 @@ def trajectory_plot(
     branches = [b for block in blocks for b in block]
     xy, row = _xy(frame), {c: i for i, c in enumerate(frame["cell_id"])}
     if lost := [c for c in (cells or {}).values() if c not in row]:
-        raise ValueError(f"Not in the Palantir result: {lost}")
+        raise ValueError(f"Not in `x` or the Palantir result: {lost}")
     limits = _limits(xy, 2.9, 0.07 if labels else 0.03)  # room for the boxes
     columns = -(-len(branches) // 11)  # the colour bar stands above them
     beside = max(1.0, columns * _legend_inches(branches))
@@ -245,22 +245,24 @@ def trajectory_plot(
             *xy[first], s=26, color="white", edgecolors=INK, linewidths=1, zorder=6
         )
     for name, cell in (cells or {}).items():
+        shape = "circle" if len(name) <= 5 else "round"  # a long name, a huge circle
         ax.annotate(
             name, tuple(xy[row[cell]]), ha="center", va="center", fontsize=5.5,
             fontweight="bold", color=INK, zorder=7,
-            bbox={"boxstyle": "circle,pad=0.25", "fc": "white", "ec": INK, "lw": 0.6},
+            bbox={"boxstyle": f"{shape},pad=0.25", "fc": "white", "ec": INK, "lw": 0.6},
         )  # fmt: skip
-    ring = Line2D(
-        [], [], marker="o", ls="", ms=4.5, mfc="white", mec=INK, label="Start"
-    )
-    ax.legend(
-        handles=[
-            ring,
-            *(Line2D([], [], color=shades[b], lw=1.6, label=b) for b in branches),
-        ],
-        loc="lower left", bbox_to_anchor=(1.0, 0.0), title="Branch", alignment="left",
-        ncols=columns,
-    )  # fmt: skip
+    # a subset can lack the start or an end: the key names only what is drawn
+    handles = [Line2D([], [], color=shades[b], lw=1.6, label=b) for b in lines]
+    if first is not None:
+        ring = Line2D(
+            [], [], marker="o", ls="", ms=4.5, mfc="white", mec=INK, label="Start"
+        )
+        handles.insert(0, ring)
+    if handles:
+        ax.legend(
+            handles=handles, loc="lower left", bbox_to_anchor=(1.0, 0.0),
+            title="Branch", alignment="left", ncols=columns,
+        )  # fmt: skip
     _corner_axes(ax, embedding.upper(), 6)
     return _subtitle(ax, f"{frame.height:,} cells")
 
@@ -300,8 +302,9 @@ def gene_trend_heatmap_plot(
         The plot. Its `.ax` is the Marsilea board.
 
     Raises:
-        ValueError: If a column or gene is missing, `n_genes` is below 1, a gene
-            has no fit in a branch, or `lineages` or `colours` misses a branch.
+        ValueError: If a column or gene is missing, `genes` is empty, `n_genes`
+            is below 1, a gene has no fit in a branch, or `lineages` or `colours`
+            misses a branch.
 
     Examples:
         >>> trends = bv.traj.run_gene_trends(sc, palantir_res=fate, features=genes)
@@ -316,9 +319,11 @@ def gene_trend_heatmap_plot(
     )
     known = frame["gene"].unique(maintain_order=True).to_list()
     genes = None if genes is None else _listed(genes)
+    if genes == []:
+        raise ValueError("`genes` is empty")
     if lost := [g for g in genes or [] if g not in set(known)]:
         raise ValueError(f"Not in the trends: {lost}")
-    wanted = list(genes or known)
+    wanted = list(dict.fromkeys(genes or known))  # polars refuses a column twice
     blocks, shades = _branches(
         frame["branch"].unique(maintain_order=True).to_list(), lineages, colours
     )
@@ -327,17 +332,16 @@ def gene_trend_heatmap_plot(
     step = float(frame["pseudotime"].max()) / 100  # ty: ignore[invalid-argument-type]
     tables, times = [], []
     for branch in branches:
-        wide = (
-            frame.filter(branch=branch)
-            .pivot("gene", index="pseudotime", values="expression")
-            .sort("pseudotime")
-        )
-        if lost := [g for g in wanted if g not in wide.columns]:
+        of = frame.filter(branch=branch).sort("pseudotime")
+        # a row per gene: with a column per gene the pivot takes five times as long
+        wide = of.pivot("pseudotime", index="gene", values="expression")
+        row = {g: i for i, g in enumerate(wide["gene"])}
+        if lost := [g for g in wanted if g not in row]:
             raise ValueError(f"No fit in {branch!r} for: {lost[:5]}")
-        time = wide["pseudotime"].to_numpy()
+        time = of["pseudotime"].unique(maintain_order=True).to_numpy()
         at = np.arange(time[0], time[-1] + step / 2, step)
-        values = wide.select(wanted).to_numpy()
-        tables.append(np.stack([np.interp(at, time, v) for v in values.T]))
+        values = wide.drop("gene").to_numpy()[[row[g] for g in wanted]]
+        tables.append(np.stack([np.interp(at, time, v) for v in values]))
         times.append(at)
     every = np.concatenate(tables, axis=1)
     if not np.isfinite(every).all():

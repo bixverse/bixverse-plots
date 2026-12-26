@@ -20,7 +20,9 @@ import polars as pl
 
 file = bv.io.download_kang_pbmc()
 sc = bv.io.load_h5ad(
-    directory="kang_analysis", h5_path=file, verbose=0
+    directory="kang_analysis",
+    h5_path=file,
+    verbose=0,
 )
 
 # shorter names for the cell types
@@ -84,7 +86,9 @@ The hills lie above each other, so no sample failed. The check flags 534 of 24,5
 keep the other 24,042.
 
 ```python
-sc.set_cells_to_keep(cells=qc.cell_idx[~qc.combined])
+sc.set_cells_to_keep(
+    cells=qc.cell_idx[~qc.combined]
+)
 ```
 
 !!! note "Judge cells within a sample, not within a cell type"
@@ -126,7 +130,9 @@ def elbow(ax):
     ax.set_ylabel("Standard deviation")
 
 
-bp.panel(elbow, letters=None).size(width=2.4, height=1.8)
+bp.panel(elbow, letters=None).size(
+    width=2.4, height=1.8
+)
 ```
 
 ![Standard deviation of 30 principal components, falling and then flat](../img/analysis_elbow.png){ width="340" height="255" }
@@ -153,7 +159,9 @@ bv.graph.find_neighbours(
     sc, embd_to_use="harmony", verbose=0
 )
 bv.embed.umap(sc)
-bp.pl.embedding_plot(sc, embedding="umap", colour_by="condition")
+bp.pl.embedding_plot(
+    sc, embedding="umap", colour_by="condition"
+)
 ```
 
 ![UMAP after Harmony, control and stimulated cells mixed](../img/analysis_condition.png){ width="500" height="446" }
@@ -171,7 +179,10 @@ bv.graph.find_clusters(
     sc, res=0.3, name="clusters"
 )
 bp.pl.embedding_plot(
-    sc, embedding="umap", colour_by="clusters", labels=True
+    sc,
+    embedding="umap",
+    colour_by="clusters",
+    labels=True,
 )
 ```
 
@@ -184,7 +195,9 @@ little. Known marker genes tell us what the clusters are:
 genes = ["CD3D", "IL7R", "CD8A", "NKG7"]
 genes += ["GNLY", "MS4A1", "LYZ", "CD14"]
 genes += ["FCGR3A", "FCER1A", "PPBP"]
-bp.pl.dot_plot(sc, features=genes, groupby="clusters")
+bp.pl.dot_plot(
+    sc, features=genes, groupby="clusters"
+)
 ```
 
 ![Dot plot of eleven marker genes in 14 clusters](../img/analysis_markers.png){ width="580" height="540" }
@@ -199,7 +212,9 @@ The authors of the data named the cells as well. Do we agree?
 
 ```python
 bp.pl.composition_plot(
-    sc, groupby="cell_type", sample_key="clusters"
+    sc,
+    groupby="cell_type",
+    sample_key="clusters",
 )
 ```
 
@@ -253,7 +268,7 @@ Each bar is a sample, and its colours are the shares of the cell types. Compare 
 of a donor: they are close. Donors differ far more from each other, for instance donor 1016
 with many CD8 T cells.
 
-A stacked bar cannot say whether a small change is real. edgeR's test for proportions can:
+A stacked bar cannot say whether a small change is real. A test for proportions can:
 
 ```python
 shares = bv.de.test_proportions(
@@ -316,7 +331,7 @@ boxes, stay at zero. The p-values over the cell types compare the means of the e
 ## Which genes respond?
 
 Now all genes, in CD14 monocytes. Add up the counts of the cells of each sample (a
-pseudobulk) and compare the 16 sums with edgeR, donor by donor.
+pseudobulk) and compare the 16 sums, donor by donor.
 
 ```python
 obs = sc.obs(filtered=True)
@@ -350,7 +365,11 @@ design = samples.select(
     .alias("stim"),
 )
 results = bv.de.pseudobulk_dge(
-    sc, cell_list=cells_of, design=design, coef="stim", verbose=0
+    sc,
+    cell_list=cells_of,
+    design=design,
+    coef="stim",
+    verbose=0,
 )
 bp.pl.volcano_plot(
     results, groups=("ctrl", "stim")
@@ -396,7 +415,10 @@ a sketch of the layout: A and B side by side, C below them.
 
 ```python
 umap = bp.pl.embedding_plot(
-    sc, embedding="umap", colour_by="cell_type", lineages=lineages
+    sc,
+    embedding="umap",
+    colour_by="cell_type",
+    lineages=lineages,
 )
 bars = bp.pl.composition_plot(
     sc,
@@ -412,8 +434,12 @@ volcano = bp.pl.volcano_plot(
 
 figure = bp.panel(
     umap.title(title="Cell types"),
-    volcano.title(title="Response of CD14 monocytes"),
-    bars.title(title="Cell types in every sample"),
+    volcano.title(
+        title="Response of CD14 monocytes"
+    ),
+    bars.title(
+        title="Cell types in every sample"
+    ),
     design="AB\nCC",
     legend="bottom",
 ).size(width="page", height=7)

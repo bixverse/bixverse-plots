@@ -41,7 +41,6 @@ from bixverse_plots.panels import _facets, atomic
 from bixverse_plots.qc import (
     _CUT,
     _FEW,
-    _NAMES,
     _above,
     _count_ticks,
     _cutoffs,
@@ -65,6 +64,8 @@ from bixverse_plots.significance import (
     _wide,
 )
 
+# the counts that bixverse makes: a long tail, so log10 unless told otherwise
+_COUNTS = ("lib_size", "nnz")
 # a box over no more values than this has every one of them drawn
 _SHOWN = 50
 # the cells under a raincloud, drawn at random; the flagged ones are all there
@@ -93,14 +94,17 @@ def _table(
     """The columns needed, and whether the variable is a gene."""
     if group is None or variable is None:
         raise ValueError("A table needs `groupby` and `variable`")
-    obs = [c for c in (group, split, donor) if c is not None]
+    # one column may be asked for twice, such as `groupby` that is also `split_by`
+    obs = list(dict.fromkeys(c for c in (group, split, donor) if c is not None))
     frame = x if isinstance(x, pl.DataFrame) else x.obs(filtered=True)
     gene = variable not in frame.columns and not isinstance(x, pl.DataFrame)
     if gene:
+        if missing := [c for c in obs if c not in frame.columns]:
+            raise ValueError(f"Columns not in obs: {missing}")
         frame = bv.pl.extract_gene_expression(x, [variable], obs_cols=obs)
     if missing := [c for c in (*obs, variable) if c not in frame.columns]:
         raise ValueError(f"Neither in obs nor a gene: {missing}")
-    table = frame.select(*obs, variable).drop_nulls()
+    table = frame.select(list(dict.fromkeys([*obs, variable]))).drop_nulls()
     if not table.height:
         raise ValueError(f"No cells with a value in all of: {[*obs, variable]}")
     return table, gene
@@ -173,7 +177,11 @@ def _distributions(
     rain = shape is _raincloud
     least = max(0.42, 0.35 * split) if rain else max(0.32, 0.2 * split)
     slot = max(least, min(0.6, 2.6 / count))  # inches
-    extra = np.zeros(2)  # inches that the p-values take, across and up
+    digits = len(f"{max(np.bincount(of * split + part_of)):,}")
+    slot = max(slot, digits * 0.045 * split / 0.86 + 0.01)  # counts side by side
+    extra = np.zeros(2)  # inches that the legend and p-values take, across and up
+    if split_by:  # the data does not give up width for the legend
+        extra[0] = _width([split_by, *halves]) + 0.25
     centres = [
         i + (j - (split - 1) / 2) * 0.86 / split
         for i in range(count)
@@ -181,7 +189,7 @@ def _distributions(
     ]
     marks, notes = [], []
     if ask.method is not None:
-        log = metrics[0] in _NAMES if log_scale is None else log_scale
+        log = metrics[0] in _COUNTS if log_scale is None else log_scale
         values, _ = _values(columns[metrics[0]], metrics[0], log)
         there = np.isfinite(values)
         column = (of * split + part_of)[there]
@@ -200,28 +208,26 @@ def _distributions(
             note += "" if "\n" in note else f"; without the {left:,} not drawn"
         notes.append(note)
         texts = [_wide([m.text]) + 0.06 for m in marks]
-        # room for a p-value over a group, and for its counts side by side
+        # room for a p-value over a group
         over = [
             w
             for m, w in zip(marks, texts, strict=True)
             if split > 1 or len(m.columns) < 3
         ]
-        digits = len(f"{max(np.bincount(column)):,}")
-        slot = max(slot, *over, digits * 0.045 * split / 0.86 + 0.01)
-        extra[0] = _width([split_by, *halves]) + 0.25 if split_by else 0
+        slot = max([slot, *over])
         rows = _rows(marks, centres, [w / slot for w in texts])
         folded = _folded(note, 0.2 + slot * count + extra[0])
         extra[1] = _heights(marks, rows, 0)[-1] / 72 + 0.1 * (folded.count("\n") + 1)
     width = min(0.75 + slot * count + extra[0], 7.2)
-    height = 1.9 + _long(levels) + extra[1]
+    # no lower than a legend of many parts, which would flatten the plot
+    height = max(1.9 + _long(levels), 0.5 + 0.15 * split) + extra[1]
     axes = _facets(len(metrics), width, height, max(1, int(7.2 // width)))
     figure = axes[0].figure
     across = figure.bbox.width / figure.get_figure(root=True).dpi
     room = across / min(len(metrics), max(1, int(7.2 // width))) - 0.75
     room = (room - extra[0]) / count
     for ax, metric in zip(axes, metrics, strict=True):
-        # the counts that bixverse makes have a long tail, other values may be zero
-        log = metric in _NAMES if log_scale is None else log_scale
+        log = metric in _COUNTS if log_scale is None else log_scale
         if detected and (qc is not None or log):
             raise ValueError(
                 "`detected` counts the cells above zero, which a log scale and a "
@@ -277,8 +283,10 @@ def _distributions(
                     ),
                 )
                 if split > 1:  # flat, and a step higher where they would touch
-                    tall = widest * 0.045 >= room  # even two rows would touch
-                    height = 3 if fits or tall else 3 + 7 * j
+                    # even two rows would touch
+                    tall = widest * 0.045 >= room * min(1, 2 / split)
+                    # alternate across groups too: with 3 parts the ends would meet
+                    height = 3 if fits or tall else 3 + 7 * ((i * split + j) % 2)
                     _above(ax, at, numbers[i][j], height, GREY, "center", 90 * tall)
                     written = max(written, height + (3.3 * widest if tall else 6))
             for left, right in pairwise(points if parts is not None else points[-2:]):
@@ -356,9 +364,10 @@ def _shares(
     """The share of cells above zero, in a row of room made under the values."""
     widest = max(len(text) for *_, text in shares)
     touch = widest * 0.045 >= room * (0.86 if split > 1 else 1) / split
-    tall = split > 1 and widest * 0.06 >= room  # even two rows would touch, % is wide
+    # even two rows would touch, and % is wide
+    tall = split > 1 and widest * 0.06 >= room * min(1, 2 / split)
     step = 7 * (touch and not tall)
-    heights = [3 + step * (j if split > 1 else i % 2) for _, i, j, _ in shares]
+    heights = [3 + step * ((i * split + j) % 2) for _, i, j, _ in shares]
     bottom, top = ax.get_ylim()
     seen_low = min(0.0, ax.dataLim.y0)
     rows = 0.22 if tall else 0.115 + 0.08 * (max(heights) - 3) / 7

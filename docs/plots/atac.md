@@ -35,8 +35,6 @@ links = multiome_links()
 Did the ATAC-seq work? DNA is wound around nucleosomes, 147 base pairs (bp) each, and the
 enzyme cuts between them. So the pieces should come in steps.
 
-### Basic
-
 ```python
 bp.pl.fragment_length_plot(m.lengths)
 ```
@@ -83,8 +81,6 @@ bp.pl.fragment_length_plot(
 Are the cuts where they should be? The start of an active gene, its transcription start site
 (TSS), is open. So the cuts should pile up there.
 
-### Basic
-
 ```python
 bp.pl.tss_profile_plot(m.tss)
 ```
@@ -119,8 +115,6 @@ this plot.
 ## Peaks and a gene { #peak_to_gene_plot }
 
 Which open places near a gene go with its expression? They may be its switches.
-
-### Basic
 
 ```python
 bp.pl.peak_to_gene_plot(links, gene="LYZ")

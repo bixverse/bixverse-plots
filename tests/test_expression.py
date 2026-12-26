@@ -129,6 +129,7 @@ def test_heatmap_blocks_the_genes(sc) -> None:
         ({"features": []}, "features"),
         ({"groupby": None}, "groupby"),
         ({"groupby": "nope"}, "nope"),
+        ({"sample_key": "cell_type"}, "two columns"),
     ],
 )
 def test_heatmap_bad_input(cells: pl.DataFrame, kwargs: dict, match: str) -> None:
@@ -350,3 +351,17 @@ def test_heatmap_key_says_what_the_number_is(cells: pl.DataFrame) -> None:
     plot = heatmap_plot(cells, GENES, "cell_type", scale=False, value="weight")
     said = _texts(plot.figure)
     assert "Weight" in said and "Expression" not in said
+
+
+def test_heatmap_note_of_many_lost_types_stays_inside(donors: pl.DataFrame) -> None:
+    lost = [
+        donors.head(3).with_columns(cell_type=pl.lit(f"a rare kind of platelet {i}"))
+        for i in range(12)
+    ]
+    plot = heatmap_plot(
+        pl.concat([donors, *lost]), ["g1"], "cell_type", sample_key="donor"
+    )
+    texts = _texts(plot.figure)
+    (note,) = [t for s, t in texts.items() if s.startswith("Mean per donor")]
+    box = note.get_window_extent()
+    assert box.x0 >= 0 and box.x1 <= plot.figure.bbox.x1

@@ -173,13 +173,15 @@ def activity_target_plot(
 
     Raises:
         ValueError: If a column or a highlighted gene is missing, there are no
-            targets, or a gene has two rows.
+            targets, a gene has two rows, or `n_genes` is below 0.
 
     Examples:
         >>> activity_target_plot(frame=targets.filter(source="STAT1")).title(
         ...     title="STAT1"
         ... )
     """
+    if n_genes < 0:
+        raise ValueError("`n_genes` must be 0 or more")
     columns = (target, statistic, weight)
     data = _plottable(frame, columns, columns[1:]).drop_nulls(target)
     if not data.height:
@@ -194,7 +196,7 @@ def activity_target_plot(
     repressed = data[weight].to_numpy() < 0
     colours = np.select([ys > 0, ys < 0], [UP, DOWN], GREY).tolist()
     if ax is None:
-        ax = _new_axes(3.2, 2.4)
+        ax = _new_axes(3.5, 3.0)  # smaller, and names pile up at the ends
     ax.axhline(0, color=GREY, linewidth=0.5, zorder=0)
     sides = {"up": (ys > 0, UP), "down": (ys < 0, DOWN), "zero": (ys == 0, GREY)}
     for name, (here, colour) in sides.items():
@@ -213,16 +215,20 @@ def activity_target_plot(
         hollow: dict[str, Any] = dot | {"marker": "v", "markerfacecolor": "white"}
         keys.append(Line2D([], [], color=GREY, markeredgewidth=0.8, **hollow))
         names.append(f"Repressed target ({repressed.sum():,})")
-    key = ax.legend(
-        keys, names, loc="lower left", bbox_to_anchor=(0, 1), borderaxespad=0.2,
-        ncols=3, frameon=False, fontsize=6, handlelength=1, handletextpad=0.3,
-        columnspacing=0.8, borderpad=0,
-    )  # fmt: skip
+    for columns in (3, 2, 1):  # in as many rows as the width of the plot needs
+        key = ax.legend(
+            keys, names, loc="lower left", bbox_to_anchor=(0, 1), borderaxespad=0.2,
+            ncols=columns, frameon=False, fontsize=6, handlelength=1,
+            handletextpad=0.3, columnspacing=0.8, borderpad=0,
+        )  # fmt: skip
+        if key.get_window_extent().width <= ax.bbox.width:
+            break
     key.set_gid("own")  # sides of genes, not colours that other plots share
-    beside = 0.5 + 0.05 * len(ys)
+    beside = 0.5 + 0.15 * len(ys)  # room for the names at both ends
     ax.set_xlim(1 - beside, len(ys) + beside)
     ax.margins(y=0.08)
-    ax.xaxis.set_major_locator(MaxNLocator(nbins=6, integer=True, min_n_ticks=1))
+    ranks = MaxNLocator(nbins=6, integer=True, min_n_ticks=1).tick_values(1, len(ys))
+    ax.set_xticks([r for r in ranks if 1 <= r <= len(ys)])  # no ranks in the margins
     ax.yaxis.set_major_formatter(FuncFormatter(_short))
     ax.set_xlabel(f"{len(ys):,} targets, ranked" if len(ys) > 1 else "1 target")
     ax.set_ylabel(f"{statistic} \N{MULTIPLICATION SIGN} weight")

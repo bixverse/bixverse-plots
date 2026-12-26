@@ -8,6 +8,7 @@ import pytest
 from matplotlib.axes import Axes
 from matplotlib.colors import to_hex
 from matplotlib.figure import Figure
+from matplotlib.legend import Legend
 from matplotlib.patches import Rectangle
 from matplotlib.text import Text
 
@@ -55,7 +56,7 @@ def test_milo_colours_only_what_is_significant(sc, milo) -> None:
 def test_milo_counts_line_up_with_the_cell_types(sc, milo) -> None:
     ax = milo_violin_plot(milo, lineages=LINEAGES).ax
     assert ax.get_xlabel() == r"log$_2$ fold change"
-    present = [t for t in ("T", "B", "Mono")]
+    present = ["T", "B", "Mono"]
     assert _names(ax) == present
     texts = [t for t in ax.texts if t.get_position()[0] > 0]
     for column, wanted in enumerate(("tested", "down", "up"), 1):
@@ -455,6 +456,27 @@ def test_composition_legend_sets_the_lineages_apart(obs: pl.DataFrame) -> None:
     at = {t.get_text(): t.get_window_extent().y0 for t in legend.get_texts()}
     assert at["DC"] - at["Mono"] > 0  # top of the stack first
     assert at["Mono"] - at["B"] > 1.5 * (at["DC"] - at["Mono"])
+
+
+def test_composition_legend_in_a_row_reads_as_the_stack_from_below(obs) -> None:
+    cells = obs.with_columns(cell_type=pl.Series(["T", "B", "Mono", "DC"] * 25))
+    plot = composition_plot(cells, "cell_type", "sample", lineages=LINEAGES)
+    moved = plot.legend(loc="outside lower center")
+    (legend,) = moved.figure.findobj(Legend)
+    assert [t.get_text() for t in legend.get_texts()] == ["T", "B", "Mono", "DC"]
+
+
+def test_composition_bars_are_no_narrower_than_long_names() -> None:
+    obs = _cohort(4).with_columns(
+        cell_type=pl.col("cell_type") + "-positive, alpha-beta cytotoxic memory cell"
+    )
+    ax = composition_plot(obs, "cell_type", "sample").ax
+    _figure(ax).canvas.draw()
+    legend = ax.get_legend()
+    assert legend is not None
+    wide = ax.get_window_extent().width
+    assert wide > 0.9 * legend.get_window_extent().width
+    _inside(ax)
 
 
 @pytest.mark.parametrize("pair", [None, "donor"])

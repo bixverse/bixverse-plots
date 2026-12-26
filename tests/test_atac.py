@@ -435,3 +435,11 @@ def test_lengths_without_any_fragment_say_so():
     )
     with pytest.raises(ValueError, match="No fragments"):
         bp.pl.fragment_length_plot(empty).ax
+
+
+def test_long_names_in_the_legend_do_not_flatten_the_plot():
+    long = "CD8-positive alpha-beta cytotoxic memory " * 2
+    names = [f"{i} {long}" for i in range(8)]
+    ax = bp.pl.fragment_length_plot(_lengths(names)).ax
+    ax.figure.canvas.draw()
+    assert ax.get_window_extent().height > 1.5 * ax.figure.dpi

@@ -576,3 +576,20 @@ def test_volcano_heatmap_lines_of_one_colour_do_not_cross() -> None:
             assert not (
                 side(a, b, c) != side(a, b, d) and side(c, d, a) != side(c, d, b)
             )
+
+
+@pytest.mark.parametrize("plot", [volcano_plot, volcano_heatmap_plot])
+def test_a_negative_number_of_genes_is_refused(frame: pl.DataFrame, plot) -> None:
+    # it would name all but that many genes, and place labels for minutes
+    with pytest.raises(ValueError, match="n_genes"):
+        plot(frame, n_genes=-1).figure
+
+
+def test_one_gene_is_not_a_tile_as_tall_as_the_plot(frame: pl.DataFrame) -> None:
+    by_type = pl.DataFrame({"cell_type": ["T"], "feature_id": ["g1"], "log_fc": [1.0]})
+    figure = volcano_heatmap_plot(frame, by_type, highlight="g1").figure
+    names, tiles = figure.axes[2:4]
+    assert abs(np.diff(tiles.get_ylim())[0]) == 6  # rows, of which one is drawn
+    assert names.get_ylim() == tiles.get_ylim()
+    assert names.texts[0].get_position()[1] == 0
+    assert tiles.get_xticklabels()[0].get_rotation() == 90

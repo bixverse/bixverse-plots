@@ -72,10 +72,16 @@ def annotate_embedding(
         raise ValueError(f"No entry in `colours` for: {unknown}")
 
     fontsize = 6
-    numbered = labels and _crowded(ax, levels, fontsize)
-    keys = [str(i + 1) for i in range(len(levels))] if numbered else levels
-    _count_legend(ax, cells[label_by], levels, colours, fontsize, numbered)
+    _count_legend(ax, cells[label_by], levels, colours, fontsize, False)
     _corner_axes(ax, name, fontsize)
+    numbered = False
+    if labels and levels:
+        figure = ax.get_figure(root=True)
+        assert figure is not None
+        figure.canvas.draw()  # the legend takes its room from the map
+        if numbered := _crowded(ax, levels, fontsize):
+            _count_legend(ax, cells[label_by], levels, colours, fontsize, True)
+    keys = [str(i + 1) for i in range(len(levels))] if numbered else levels
 
     if labels and levels:
         rows = cells.group_by(label_by).agg(
@@ -212,7 +218,6 @@ def _boxed_labels(
     avoid_x: np.ndarray,
     avoid_y: np.ndarray,
     tidy_lines: bool = True,
-    margin: float = 0.018,
     min_distance: float = 0.04,
     fontstyle: Literal["normal", "italic"] = "normal",
 ) -> list[Text]:
@@ -230,8 +235,6 @@ def _boxed_labels(
         tidy_lines: Keep connectors from crossing and from running under boxes.
             With many labels this can leave no free spot, and a box then lands
             on points.
-        margin: Room kept around each box, as a share of the axes. Larger pushes
-            the boxes apart and makes the connectors longer.
         min_distance: Closest a box may sit to its anchor, as a share of the axes.
         fontstyle: Matplotlib font style of the names.
 
@@ -264,7 +267,7 @@ def _boxed_labels(
                     textsize=fontsize,
                     linecolor=colours,
                     linewidth=0.6,
-                    margin=margin,
+                    margin=0.018,  # room around each box, share of the axes
                     min_distance=distance,
                     max_distance=0.6,
                     nbr_candidates=2000,
@@ -375,7 +378,6 @@ def _untangle(
     start = np.array([((e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2) for e in extents])
     centres = start.copy()
     linked = np.array([line is not None for line in lines])
-    along = np.linspace(0, 1, 60)[:, None, None]
 
     def faults(c: np.ndarray) -> tuple[int, float, np.ndarray]:
         """The faults, the total connector length, and who is involved."""
@@ -391,9 +393,12 @@ def _untangle(
         apart = turn(anchors) * turn(ends) < 0
         pair = np.outer(linked, linked)
         crossed = np.triu(apart & apart.T & pair, 1)
-        path = anchors + along * d  # (step, connector, xy)
-        inside = np.abs(path[:, :, None, :] - c[None, None]) < half[None, None]
-        under = inside.all(axis=3).any(axis=0) & linked[:, None]
+        # where on each connector, 0 to 1, it enters and leaves each box
+        step = np.where(d == 0, 1e-9, d)[:, None]
+        lo, hi = ((c + side * half - anchors[:, None]) / step for side in (-1, 1))
+        enter = np.minimum(lo, hi).max(axis=2)
+        leave = np.maximum(lo, hi).min(axis=2)
+        under = (enter < leave) & (enter < 1) & (leave > 0) & linked[:, None]
         np.fill_diagonal(under, False)
         involved = crossed.any(0) | crossed.any(1) | under.any(0) | under.any(1)
         length = float(np.hypot(*d[linked].T).sum())
@@ -408,7 +413,9 @@ def _untangle(
             if (low < (area.x0, area.y0)).any() or (high > (area.x1, area.y1)).any():
                 return False
             gap = np.abs(c - c[i]) - (half + half[i]) - 3 * pt
-            if (np.delete(gap, i, axis=0) < 0).all(axis=1).any():
+            hit = (gap < 0).all(axis=1)
+            hit[i] = False
+            if hit.any():
                 return False
             first = np.searchsorted(across, low[0] - pt, "right")
             last = np.searchsorted(across, high[0] + pt, "left")
@@ -421,8 +428,10 @@ def _untangle(
     ways = np.column_stack([np.cos(angles), np.sin(angles)])
     count, now, involved = faults(centres)
     seen = {centres.round().tobytes()}
+    # shortcut: with more than 25 labels in a fault, moving them takes minutes and
+    # does not make them readable; drop the cap if placing gets quicker
     for _ in range(30):
-        if not count:
+        if not count or len(involved) > 25:
             break
         best = (count, np.inf, centres)
         for i in involved:

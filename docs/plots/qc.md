@@ -50,10 +50,10 @@ bixverse writes both while loading.
 
 Do the samples look alike, and which cells lie far from the rest?
 
-### Basic
-
 ```python
-bp.pl.density_plot(four, sample_key="sample", variable="nnz")
+bp.pl.density_plot(
+    four, sample_key="sample", variable="nnz"
+)
 ```
 
 ![Genes per cell in four samples, with cutoffs](../img/basic_density.png){ width="490" height="320" }
@@ -67,7 +67,8 @@ bp.pl.density_plot(four, sample_key="sample", variable="nnz")
   deviations (MAD) from the median. The MAD is like a standard deviation that a few extreme
   cells cannot move.
 - Each short red dash below a hill is one cell beyond a cutoff. The red column counts them.
-- The x axis is logarithmic.
+- The x axis is logarithmic. A column named `mito` stays linear: it is a share, can be zero,
+  and its upper cutoffs are then those of [`mito_plot`](#mito_plot).
 
 These four samples are fine: their hills lie above each other, and at most six cells are
 flagged. A second hump on the right is usual in blood, since monocytes have more genes than
@@ -98,6 +99,12 @@ The name of 101 ctrl is now red. That is a check of the samples, not the cells: 
 534 genes, lies more than two MADs below the others, which have 541 to 546. Among only four
 samples that happens easily, and the hills show that nothing is wrong.
 
+To keep every cell under a cutoff of your own, give it as `hard_threshold`, in the units of
+the column. It takes the place of the MADs, so nothing under it is flagged:
+`hard_threshold=15` for a `pct_mt` column in percent, `0.15` for `mito`.
+The plot removes no cells. To filter the same way, give `bixverse.qc.run_cell_qc` the cutoff in
+`hard_thresholds` with `mad=False`.
+
 ??? info "All arguments of `density_plot`"
 
     ::: bixverse_plots.pl.density_plot
@@ -112,8 +119,6 @@ of mitochondrial counts goes up while the number of genes goes down.
 
 The data above has no mitochondrial genes. These are blood cells from 10x Genomics, before
 any quality filter.
-
-### Basic
 
 ```python
 two = pbmc.filter(
@@ -143,7 +148,7 @@ mito_genes})` writes it.
 
 #### A sample that is different
 
-Each sample gets its own cutoff. The third one holds nuclei, prepared in another way, and
+Each sample gets its own cutoff. The first one holds nuclei, prepared in another way, and
 here it has a much larger share than the other two. Their cutoff would throw most of it
 away.
 
@@ -157,7 +162,9 @@ bp.pl.mito_plot(pbmc, sample_key="sample")
 
 ```python
 bp.pl.mito_plot(
-    two, sample_key="sample", hard_threshold=0.05
+    two,
+    sample_key="sample",
+    hard_threshold=0.05,
 )
 ```
 

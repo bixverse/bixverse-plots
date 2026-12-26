@@ -65,7 +65,10 @@ def curve(column, name):
         table = sweep.frame.sort("k")
         ax.axvline(6, color="#d5d5d0")
         ax.plot(
-            table["k"], table[column], "o-", color="#33383b"
+            table["k"],
+            table[column],
+            "o-",
+            color="#33383b",
         )
         ax.set_xlabel("Programmes (k)")
         ax.set_ylabel(name)
@@ -75,7 +78,10 @@ def curve(column, name):
 
 bp.panel(
     curve(column="stability", name="Stability"),
-    curve(column="best_error", name="Relative error"),
+    curve(
+        column="best_error",
+        name="Relative error",
+    ),
     ncol=1,
     share="x",
     letters=None,
@@ -96,8 +102,6 @@ start, not the only right answer.
 ## Top genes { #program_plot }
 
 What is each programme about?
-
-### Basic
 
 ```python
 bp.pl.program_plot(weights)
@@ -162,7 +166,9 @@ cells = umap.join(
     bv.nmf.get_data(res), on="cell_idx"
 )
 bp.pl.feature_plot(
-    cells, features=weights.columns[1:], value="score"
+    cells,
+    features=weights.columns[1:],
+    value="score",
 )
 ```
 
@@ -176,27 +182,39 @@ bp.pl.feature_plot(
 
 Which programmes make up the cells of each type?
 
-### Basic
-
 ```python
-bp.pl.nmf_usage_plot(sc, usage=res, groupby="cell_type")
+bp.pl.nmf_usage_plot(
+    sc, usage=res, groupby="cell_type"
+)
 ```
 
-![Stacked scores of six programmes in cells of every type](../img/basic_nmf_usage.png){ width="700" height="256" }
+![Stacked scores of six programmes in cells of every type](../img/basic_nmf_usage.png){ width="700" height="311" }
 
 ### How to read it
 
 - Each thin column is one cell, and each colour a programme.
 - A column is always full. The colours are the shares of the programmes in the
   total score of that cell.
-- Every type has the same number of columns, drawn at random, so the width does not say how
-  many cells there are.
+- At most 200 cells of a type are drawn, taken at random. Every type here has more, so all
+  are equally wide: the width does not say how many cells there are.
 
-A type with one colour uses one programme. Where one colour gives way to another inside a
-type, its cells are in two states. Among the CD14 monocytes, untreated cells use programme 1
-and treated ones programme 6.
+A type with one colour uses one programme. Inside a type the cells are sorted by the
+programme that is largest there, so a sloping edge means that the cells differ in their mix.
+Some CD14 monocytes are mostly programme 1, others mostly programmes 6 and 2. The plot does
+not say which cells are treated. The next one does.
 
 ### Go further
+
+#### The key under the bars
+
+Long names of programmes make the key wide. `.legend` puts it under the bars, in as many
+rows as the width needs, programme 1 first.
+
+```python
+bp.pl.nmf_usage_plot(
+    sc, usage=res, groupby="cell_type"
+).legend(loc="outside lower center")
+```
 
 #### One column per sample
 
@@ -230,7 +248,8 @@ bp.pl.heatmap_plot(
 
 ![Mean score of six programmes in every sample](../img/nmf_usage_samples.png){ width="700" height="210" }
 
-Programme 2 is higher in the treated samples of every cell type.
+Programme 2 is higher in the treated samples of every cell type. In CD14 monocytes,
+programme 1 is high in the untreated samples and programme 6 in the treated ones.
 
 ??? info "All arguments of `nmf_usage_plot`"
 
@@ -243,8 +262,6 @@ Programme 2 is higher in the treated samples of every cell type.
 
 Does a gene belong to one programme or to several? It needs the `heatmap` extra, see
 [Install](../learn/first_plot.md#install).
-
-### Basic
 
 ```python
 bp.pl.program_heatmap_plot(weights)
@@ -271,8 +288,6 @@ bp.pl.program_heatmap_plot(weights)
 
 Do the same programmes come back in every sample? Here NMF ran on each of the 16 samples by
 itself, with six programmes each. That gives 96. It needs the `heatmap` extra.
-
-### Basic
 
 ```python
 # one column per programme: "101 ctrl_01", ...

@@ -119,9 +119,9 @@ def nmf_usage_plot(
     columns = -(-len(names) // 15)
     # long names under the bars or in the key get their own room
     wider = max(columns * (_width(names) + 0.3) - 0.9, 0)
-    taller = max(_width(order) - 0.7, 0) if long else 0
-    if long:  # and the bars stay as tall as the key
-        taller += max(0.12 * -(-len(names) // columns) - 0.75, 0)
+    # names that stand up get room of their own, so that the bars are not squeezed
+    taller = max(_width(order) - 0.15, 0) if long else 0
+    taller += max(0.12 * -(-len(names) // columns) - 1.35, 0)  # as tall as the key
     ax = _new_axes(5.2 + wider, 1.9 + taller)
     left = 0.0
     levels = (np.arange(400) + 0.5) / 400
@@ -146,7 +146,7 @@ def nmf_usage_plot(
     ax.spines["bottom"].set_visible(False)
     ax.tick_params(axis="x", length=0)
 
-    ax.legend(
+    key = ax.legend(
         handles=[
             Patch(color=c, label=name)
             for c, name in zip(shades.tolist(), names, strict=True)
@@ -154,6 +154,7 @@ def nmf_usage_plot(
         loc="center left", bbox_to_anchor=(1.01, 0.5), handlelength=0.8,
         handleheight=0.8, labelspacing=0.35, ncols=columns,
     )  # fmt: skip
+    key.set_gid("stacked")  # in rows it reads from the bottom of the stack up
     if capped:
         _note(ax, f"Up to {max_cells_per_group:,} random cells per group")
     return ax

@@ -13,7 +13,6 @@ import matplotlib.patheffects as pe
 import numpy as np
 import polars as pl
 from beartype import beartype
-from matplotlib.artist import Artist
 from matplotlib.axes import Axes
 from matplotlib.collections import LineCollection, PathCollection, PolyCollection
 from matplotlib.colors import (
@@ -28,6 +27,7 @@ from matplotlib.colors import (
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+from matplotlib.text import Annotation
 from matplotlib.transforms import AffineDeltaTransform
 
 from bixverse_plots.labels import _corner_axes, annotate_embedding
@@ -81,6 +81,8 @@ def _limits(xy: np.ndarray, inches: float, pad: float = 0.03) -> np.ndarray:
     """
     if not len(xy):
         raise ValueError("No cells to draw")
+    if not np.isfinite(xy).all():
+        raise ValueError("A cell has no place: `dim_1` or `dim_2` is missing")
     low, high = xy.min(axis=0), xy.max(axis=0)
     span = high - low
     span[span == 0] = span.max() or 1.0
@@ -282,8 +284,8 @@ def embedding_plot(
         The plot.
 
     Raises:
-        ValueError: If there is no such column, the column is empty, `bins` is
-            below one, or `lineages` or `colours` misses a value.
+        ValueError: If there is no such column, the column is empty, a cell has
+            no place, `bins` is below one, or `lineages` or `colours` misses a value.
 
     Examples:
         >>> embedding_plot(sc, embedding="umap", colour_by="cell_type", labels=True)
@@ -379,7 +381,7 @@ def feature_plot(
     value: str = "expression",
     feature_labels: Mapping[str, str] | None = None,
     scale_mode: Literal["free", "shared"] = "free",
-    ncol: int = 3,
+    ncol: int | None = None,
     cmap: Scale = "viridis",
     split_by: str | None = None,
     geom: Geom = "raster",
@@ -406,7 +408,8 @@ def feature_plot(
         feature_labels: Gene id to panel title. Genes left out keep their id.
         scale_mode: `"free"` gives every gene its own colour scale, `"shared"`
             one for all, so that genes compare.
-        ncol: Panels per row.
+        ncol: Panels per row. By default three, and two for four genes, which
+            then stand two by two.
         cmap: Colour scale.
         split_by: An obs column, such as the condition, with a map per level.
             `ncol` is then ignored, and cells without a level are not drawn. A
@@ -486,13 +489,31 @@ def _top(drawn: pl.DataFrame) -> float:
     return float(np.quantile(height[height > 0], 0.98)) if (height > 0).any() else 0.0
 
 
+def _map_title(
+    ax: Axes,
+    feature: str,
+    feature_labels: Mapping[str, str] | None,
+    has: np.ndarray | None,
+) -> Annotation:
+    """The name over a map; for a gene, `has` says which cells have it."""
+    if has is not None:
+        _subtitle(ax, f"{_percent(float(has.mean()))} of cells")
+    return ax.annotate(
+        textwrap.fill(_title(feature, feature_labels), 24),
+        (0, 1), (0, 4 if has is None else 12),
+        "axes fraction", "offset points", va="bottom", fontsize=7,
+        fontstyle="normal" if has is None else "italic",
+        fontweight="bold", color=INK, annotation_clip=False,
+    )  # fmt: skip
+
+
 def _panels(
     frame: pl.DataFrame,
     features: Sequence[str],
     embedding: str,
     feature_labels: Mapping[str, str] | None,
     scale_mode: str,
-    ncol: int,
+    ncol: int | None,
     cmap: str,
     value: str,
     geom: Geom,
@@ -500,6 +521,8 @@ def _panels(
 ) -> np.ndarray:
     """One map per gene, or per feature with another name for the `value`."""
     genes = value == "expression"
+    if ncol is None:
+        ncol = 2 if len(features) == 4 else 3
     if ncol < 1:
         raise ValueError("`ncol` must be 1 or more")
     every = _of_genes(frame, features)
@@ -529,15 +552,7 @@ def _panels(
         points = _gene_map(ax, drawn[gene], geom, bins, cells.height, shades, top)
         if points is not None:
             scaled[place] = points
-        if genes:
-            _subtitle(ax, f"{_percent(float(has.mean()))} of cells")
-        ax.annotate(
-            textwrap.fill(_title(gene, feature_labels), 24),
-            (0, 1), (0, 12 if genes else 4),
-            "axes fraction", "offset points", va="bottom", fontsize=7,
-            fontstyle="italic" if genes else "normal",
-            fontweight="bold", color=INK, annotation_clip=False,
-        )  # fmt: skip
+        _map_title(ax, gene, feature_labels, has if genes else None)
     _corner_axes(axes[(len(features) - 1) // columns * columns], embedding.upper(), 6)
     if shared is not None and scaled:
         scaled = {columns - 1: next(iter(scaled.values()))}
@@ -569,9 +584,9 @@ def _split_panels(
     limits = _limits(_xy(every), 1.8)
     levels = _levels(every[split_by])
     columns = len(levels)
-    width = 1.8 * _shape(limits) + 0.55 / columns
-    axes = _facets(len(features) * columns, width, 2.1, columns)
     room = 0.55 / columns
+    width = 1.8 * _shape(limits) + room
+    axes = _facets(len(features) * columns, width, 2.1, columns)
     limits = _fit(_xy(every), limits, axes[0], columns, len(features), room)
     level_of = pl.col(split_by).cast(pl.String)
     rows = [
@@ -595,15 +610,7 @@ def _split_panels(
             ax.axis("off")
             here = _gene_map(ax, drawn[row][column], geom, bins, of, shades, top)
             points = here or points
-            if genes:
-                _subtitle(ax, f"{_percent(float(has.mean()))} of cells")
-            title = ax.annotate(
-                textwrap.fill(_title(gene, feature_labels), 24),
-                (0, 1), (0, 12 if genes else 4),
-                "axes fraction", "offset points", va="bottom", fontsize=7,
-                fontstyle="italic" if genes else "normal", fontweight="bold", color=INK,
-                annotation_clip=False,
-            )  # fmt: skip
+            title = _map_title(ax, gene, feature_labels, has if genes else None)
             ax.annotate(
                 level, (1, 0), (4, 0), title, "offset points", va="bottom",
                 fontsize=7, fontweight="bold", color=INK, annotation_clip=False,
@@ -750,7 +757,7 @@ def paga_plot(
 ) -> Axes:
     """How strongly the cell types connect, over the cells.
 
-    A node sits at the median of its cells and is as large as their number; a
+    A node sits at the median of its cells and grows with their number; a
     line is as thick as the connectivity, and bows round a node it does not
     join.
 
@@ -784,10 +791,14 @@ def paga_plot(
     names = nodes["cluster"].cast(pl.String).to_list()
     blocks, shades = _arrange(_levels(cells[column]), lineages, colours)
     counts = dict(zip(names, nodes["n_cells"].to_list(), strict=True))
-    entries = [f"{v} ({counts[v]:,})" for block in blocks for v in block]
+    order = [v for block in blocks for v in block]
+    entries = [f"{v} ({counts[v]:,})" for v in order]
+    # the key to the lines stands below, so fewer to a column than elsewhere
+    columns = -(-len(entries) // 18)
     limits = _limits(_xy(cells), 2.9, 0.07)
     if ax is None:
-        right = _legend_inches([*entries, "connectivity"])
+        right = columns * _legend_inches([max(entries, key=len)])
+        right = max(right, _legend_inches(["Connectivity"]))
         ax = _new_axes(2.9 * _shape(limits) + right, 3.2)
     _hold(ax, limits)
     _cloud(ax, cells, [shades[v] for v in cells[column].cast(pl.String)], alpha=0.25)
@@ -799,32 +810,30 @@ def paga_plot(
         nodes["dim_1"], nodes["dim_2"], s=size, c=[shades[n] for n in names],
         edgecolors="white", linewidths=0.7, zorder=4,
     )  # fmt: skip
-    handles: list[Artist] = [
-        Patch(color=shades[v], label=entry)
-        for v, entry in zip(
-            [v for block in blocks for v in block], entries, strict=True
-        )
-    ]
-    keys = [w for w in (0.2, 0.6, 1.0) if w >= threshold]
-    if keys:
-        handles += [
-            Line2D([], [], linestyle="none", label=" "),
-            Line2D([], [], linestyle="none", label="Connectivity"),
-        ]
-        handles += [
-            Line2D(
-                [],
-                [],
-                color=to_hex(tuple(_shade(np.asarray(w)))),
-                lw=_thick(w),
-                label=f"{w:g}",
-            )
-            for w in keys
-        ]
+    style: dict[str, Any] = {
+        "handlelength": 0.9, "handleheight": 0.9, "handletextpad": 0.5,
+        "labelspacing": 0.35, "alignment": "left",
+    }  # fmt: skip
+    if keys := [w for w in (0.2, 0.6, 1.0) if w >= threshold]:
+        key = ax.legend(
+            handles=[
+                Line2D(
+                    [], [], color=to_hex(tuple(_shade(np.asarray(w)))), lw=_thick(w),
+                    label=f"{w:g}",
+                )
+                for w in keys
+            ],
+            loc="lower left", bbox_to_anchor=(1.0, 0.0), title="Connectivity", **style,
+        )  # fmt: skip
+        key.set_gid("key")  # not a colour of a type: `.legend()` and panels leave it
+        ax.add_artist(key).set_clip_on(False)  # or the layout leaves it out
+    # last: a panel reads the axes' own legend, and writes one said twice once
     ax.legend(
-        handles=handles, loc="center left", bbox_to_anchor=(1.0, 0.5),
-        ncols=-(-len(handles) // 26), handlelength=0.9, handleheight=0.9,
-        handletextpad=0.5, labelspacing=0.35,
+        handles=[
+            Patch(color=shades[v], label=entry)
+            for v, entry in zip(order, entries, strict=True)
+        ],
+        loc="upper left", bbox_to_anchor=(1.0, 1.0), ncols=columns, **style,
     )  # fmt: skip
     _corner_axes(ax, embedding.upper(), 6)
     xy = nodes.select("dim_1", "dim_2").to_numpy()

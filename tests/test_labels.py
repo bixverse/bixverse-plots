@@ -284,3 +284,45 @@ def test_the_arrows_of_a_map_are_named_in_one_size() -> None:
     ax = annotate_embedding(_draw(frame), frame, "cell_type")
     sizes = {t.get_fontsize() for t in ax.texts if t.get_text().startswith("UMAP")}
     assert sizes == {6}
+
+
+@pytest.mark.parametrize(("crossed", "apart"), [(1, 39), (13, 0)])
+def test_only_a_large_tangle_is_left_alone(crossed: int, apart: int) -> None:
+    # 41 labels with one crossing are untangled; 26 labels in crossings are not
+    figure = Figure(figsize=(14, 4), dpi=100)
+    FigureCanvasAgg(figure)
+    ax = figure.add_axes((0, 0, 1, 1))
+    ax.set(xlim=(0, 1400), ylim=(0, 400))  # data units are pixels
+    anchors, centres = [], []
+    for i in range(crossed):  # two connectors that cross
+        anchors += [(50.0 + 100 * i, 100.0), (90.0 + 100 * i, 100.0)]
+        centres += [(90.0 + 100 * i, 160.0), (50.0 + 100 * i, 160.0)]
+    for i in range(apart):
+        anchors.append((200.0 + 30 * i, 300.0))
+        centres.append((200.0 + 30 * i, 340.0))
+    placed = [ax.text(x, y, "a", ha="center", fontsize=6) for x, y in centres]
+    for text in placed:
+        text.set_bbox({"boxstyle": "square,pad=0.2"})
+    lines: list[Line2D | None] = [
+        ax.plot([c[0], a[0]], [c[1], a[1]])[0]
+        for c, a in zip(centres, anchors, strict=True)
+    ]
+    figure.canvas.draw()
+    before = [text.get_position() for text in placed]
+    left = _untangle(ax, np.array(anchors), np.zeros((0, 2)), placed, lines)
+    large = 2 * crossed > 25
+    assert (left >= 100) == large
+    assert ([text.get_position() for text in placed] == before) == large
+
+
+@pytest.mark.parametrize(("width", "numbered"), [(136, False), (80, True)])
+def test_names_become_numbers_by_the_room_the_legend_leaves(
+    width: int, numbered: bool
+) -> None:
+    names = [f"cell type number {i}" for i in range(8)]
+    frame = _embedding(dict.fromkeys(names, 100))
+    _, ax = plt.subplots(figsize=(width / MM, 60 / MM))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)  # a small map may stay full
+        ax = annotate_embedding(_draw(frame, ax), frame, "cell_type", labels=True)
+    assert ("1" in _patches(ax)) == numbered

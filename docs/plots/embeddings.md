@@ -42,10 +42,10 @@ lineages = {
 
 Which groups of cells are there, and where do they lie? Like `DimPlot` in Seurat.
 
-### Basic
-
 ```python
-bp.pl.embedding_plot(sc, embedding="umap", colour_by="cell_type")
+bp.pl.embedding_plot(
+    sc, embedding="umap", colour_by="cell_type"
+)
 ```
 
 ![UMAP of 24,673 cells, one colour per cell type](../img/basic_embedding.png){ width="520" height="448" }
@@ -60,6 +60,9 @@ colours the cells.
 - Cells that lie close have similar expression. The distance between two islands and the
   size of an island say little, because a UMAP stretches and squeezes them.
 - The arrows name the axes. There are no numbers on them, since they have no unit.
+- Long names or many groups can make the legend as wide as the map. Then put it below, with
+  `.legend(loc="outside lower center")` on the plot. It folds into as many columns as fit, and
+  `ncols=` sets the most.
 
 ### Go further
 
@@ -83,6 +86,9 @@ bp.pl.embedding_plot(
 #### Your own colours
 
 Name a colour for every value. This works for any text column.
+
+In the default colours, B cell and NK look alike to some colour-blind readers. Change them
+with `colours=`, a colour for every value, or group the types with `lineages=`.
 
 ```python
 bp.pl.embedding_plot(
@@ -127,13 +133,16 @@ bp.pl.embedding_plot(
 
 | `geom` | What you get | PDF of this map |
 | --- | --- | --- |
-| `"raster"`, the default | One dot per cell. In a PDF all dots are one sharp picture, the text stays text | 256 KB |
-| `"points"` | The same dots, each a shape of its own that you can edit in Illustrator | 445 KB |
-| `"hex"` | Hexagons that hold the cells of a small area | 15 KB |
+| `"raster"`, the default | One dot per cell. In a PDF all dots are one sharp picture, the text stays text | 301 KB |
+| `"points"` | The same dots, each a shape of its own that you can edit in Illustrator | 451 KB |
+| `"hex"` | Hexagons that hold the cells of a small area | 11 KB |
 
 ```python
 bp.pl.embedding_plot(
-    sc, embedding="umap", colour_by="cell_type", geom="hex"
+    sc,
+    embedding="umap",
+    colour_by="cell_type",
+    geom="hex",
 )
 ```
 
@@ -157,8 +166,6 @@ use dots to see whether groups mix, for example two conditions.
 ## Gene on the map { #feature_plot }
 
 Which cells express a gene? Like `FeaturePlot` in Seurat.
-
-### Basic
 
 ```python
 bp.pl.feature_plot(sc, features="LYZ")
@@ -186,7 +193,9 @@ Give a list. Every gene gets its own colour scale, with the numbers beside the m
 compare cells within a map, not one map with the next.
 
 ```python
-bp.pl.feature_plot(sc, features=["CD3D", "MS4A1", "LYZ"])
+bp.pl.feature_plot(
+    sc, features=["CD3D", "MS4A1", "LYZ"]
+)
 ```
 
 ![CD3D, MS4A1 and LYZ, each on its own map](../img/feature.png){ width="700" height="253" }
@@ -194,14 +203,19 @@ bp.pl.feature_plot(sc, features=["CD3D", "MS4A1", "LYZ"])
 #### One scale for all genes
 
 With `scale_mode="shared"` yellow means the same in every map, so genes can be compared.
-`ncol` is the number of maps in a row, and `feature_labels` renames a gene.
+`feature_labels` renames a gene. There are three maps to a row, and four stand two by two.
+`ncol` sets another number.
 
 ```python
 bp.pl.feature_plot(
     sc,
-    features=["ISG15", "IFIT1", "CXCL10", "LYZ"],
+    features=[
+        "ISG15",
+        "IFIT1",
+        "CXCL10",
+        "LYZ",
+    ],
     scale_mode="shared",
-    ncol=2,
     feature_labels={"CXCL10": "CXCL10 (IP-10)"},
 )
 ```
@@ -232,7 +246,9 @@ stray count no longer stand out, and the islands that really use the gene do.
 
 ```python
 bp.pl.feature_plot(
-    sc, features=["CD3D", "MS4A1", "LYZ"], geom="hex"
+    sc,
+    features=["CD3D", "MS4A1", "LYZ"],
+    geom="hex",
 )
 ```
 
@@ -262,8 +278,6 @@ The scale begins at zero. For scores that go below it, use `embedding_plot` with
 Which cell types are connected? PAGA counts how often the cells of two groups are
 neighbours, compared with what chance would give.
 
-### Basic
-
 ```python
 bp.pl.paga_plot(sc, paga_res=k.paga)
 ```
@@ -290,7 +304,10 @@ these are blood cells that finished developing, and most types are still joined.
 
 ```python
 bp.pl.paga_plot(
-    sc, paga_res=k.paga, threshold=0.5, lineages=lineages
+    sc,
+    paga_res=k.paga,
+    threshold=0.5,
+    lineages=lineages,
 )
 ```
 

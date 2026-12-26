@@ -340,3 +340,23 @@ def test_programmes_that_share_every_gene_are_drawn_as_usual() -> None:
     names = [t for ax in axes for t in ax.get_yticklabels()]
     assert {to_hex(t.get_color()) for t in names} == {INK}
     assert not _figure(axes[0]).legends  # nothing to tell apart
+
+
+def test_genes_with_numbers_for_ids_are_not_a_programme() -> None:
+    weights = pl.DataFrame({"gene_id": [7157, 672], "comp_01": [0.2, 0.9]})
+    (ax,) = program_plot(weights).ax
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["672", "7157"]
+
+
+@pytest.mark.parametrize("width", [None, 3.5, 2])
+def test_a_legend_of_long_branch_names_stays_inside(trends, width) -> None:
+    long = "{} progenitor and precursor lineage of the bone marrow (1,361 cells)"
+    names = {b: long.format(b) for b in ("Mono", "Ery")}
+    frame = trends.with_columns(pl.col("branch").cast(pl.String).replace(names))
+    genes = "g1" if width is None else ["g1", "g2", "g3"]
+    plot = gene_trend_plot(frame, genes)
+    figure = _figure((plot if width is None else plot.size(width)).ax[0])
+    figure.canvas.draw()
+    (legend,) = figure.legends
+    box = legend.get_window_extent()
+    assert box.x0 >= 0 and box.x1 <= figure.bbox.x1

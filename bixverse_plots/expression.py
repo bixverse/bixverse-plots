@@ -6,19 +6,16 @@ The numbers come from `bixverse.pl`; nothing is normalised or tested here.
 import re
 from collections.abc import Mapping, Sequence
 from itertools import pairwise
+from textwrap import fill as fill_lines
 from typing import TYPE_CHECKING, Any, cast
 
 import bixverse as bv
 import numpy as np
 import polars as pl
 from beartype import beartype
-
-# shortcut: private, but it keeps the densities those of `bv.pl`
 from matplotlib import colormaps
 from matplotlib.axes import Axes
 from matplotlib.collections import QuadMesh
-from matplotlib.font_manager import FontProperties
-from matplotlib.textpath import TextPath
 from matplotlib.ticker import FuncFormatter
 
 from bixverse_plots.dotplot import _found, _genes, _labelled, _unit
@@ -33,6 +30,7 @@ from bixverse_plots.look import (
     _listed,
     _short,
     _titled,
+    _width,
 )
 from bixverse_plots.panels import atomic
 from bixverse_plots.trends import _apart
@@ -43,13 +41,6 @@ if TYPE_CHECKING:
 _WIDTH = 4.2  # inches of the cells of a heatmap
 _LINE = 7.5  # points between two names written upwards
 _LEAST = 10  # cells for the mean of a sample
-
-
-def _length(text: str) -> float:
-    """Points that the longest line of a 6 pt text takes."""
-    font = FontProperties(size=6)
-    lines = text.split("\n")
-    return max(TextPath((0, 0), t, prop=font).get_extents().width for t in lines)
 
 
 def _layout(
@@ -80,7 +71,7 @@ def _layout(
     starts = np.concatenate([[0.0], np.cumsum(blocks[:-1] + np.array(gaps) * total)])
     middles = starts + blocks / 2
     for named in (one, [f"{g}\n{n}".rstrip() for g, n in pairs], halves):
-        half = np.array([_length(t) for t in named]) / 2
+        half = np.array([_width(t.split("\n")) for t in named]) * 36  # points
         apart = np.all(half[:-1] + half[1:] + 3 <= np.diff(middles))
         if apart and middles[0] - half[0] >= -4 and middles[-1] + half[-1] <= total + 8:
             return named, False
@@ -270,6 +261,8 @@ def heatmap_plot(
     features = _listed(features)
     if not features:
         raise ValueError("features are needed")
+    if sample_key == groupby:
+        raise ValueError("`sample_key` and `groupby` must be two columns")
     if max_cells_per_group is not None and max_cells_per_group < 1:
         raise ValueError("max_cells_per_group must be at least 1")
     genes, blocks = _genes(features, feature_grouping)
@@ -378,7 +371,7 @@ def heatmap_plot(
         width = max(_WIDTH + wider, 1.0)
         named, upright = _layout(order, sizes.tolist(), gaps, width, counts)
         if upright:
-            head = (max(map(_length, named)) + 13) / 72
+            head = _width("\n".join(named).split("\n")) + 13 / 72
         else:
             head = 0.23 if any("\n" in n for n in named) else 0.13
         board = ma.Heatmap(
@@ -431,7 +424,8 @@ def heatmap_plot(
             note = f"{most}{max_cells_per_group:,} random {_unit(x)} per group"
         if lost:
             note += f"; none for {', '.join(lost)}"
-        if note:
+        if note:  # in lines no wider than the tiles: many lost types make it long
+            note = fill_lines(note, max(int(width * 23), 20), break_long_words=False)
             board.add_title(bottom=note, fontsize=5.5, color=GREY, pad=0.03)
         return board
 
