@@ -1198,7 +1198,6 @@ the <a href="../../data/">Data</a> page. Run this block once, then the others fr
 <h2 id="fragment_length_plot">Fragment length<a class="headerlink" href="#fragment_length_plot" title="Permanent link">&para;</a></h2>
 <p>Did the ATAC-seq work? DNA is wound around nucleosomes, 147 base pairs (bp) each, and the
 enzyme cuts between them. So the pieces should come in steps.</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">fragment_length_plot</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">lengths</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_fragment_length.png"><img alt="Distribution of fragment lengths, highest below 147 bp" height="308" src="../../img/basic_fragment_length.png" width="490" /></a></p>
@@ -1322,7 +1321,6 @@ has a fragment.</p>
 <h2 id="tss_profile_plot">TSS profile<a class="headerlink" href="#tss_profile_plot" title="Permanent link">&para;</a></h2>
 <p>Are the cuts where they should be? The start of an active gene, its transcription start site
 (TSS), is open. So the cuts should pile up there.</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">tss_profile_plot</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">tss</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_tss_profile.png"><img alt="Cuts around the transcription start sites with a sharp peak" height="308" src="../../img/basic_tss_profile.png" width="490" /></a></p>
@@ -1439,7 +1437,6 @@ cutoffs from it. Up to eight groups share the axes; more get a panel each.</p>
 </div></details>
 <h2 id="peak_to_gene_plot">Peaks and a gene<a class="headerlink" href="#peak_to_gene_plot" title="Permanent link">&para;</a></h2>
 <p>Which open places near a gene go with its expression? They may be its switches.</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">peak_to_gene_plot</span><span class="p">(</span><span class="n">links</span><span class="p">,</span> <span class="n">gene</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_peak_to_gene.png"><img alt="Peaks around LYZ, each a stem with its correlation" height="285" src="../../img/basic_peak_to_gene.png" width="640" /></a></p>
@@ -1528,7 +1525,7 @@ those out by default, so give it <code>fdr=None</code> to see them.</p>
           –
           <div class="doc-md-description">
             <p>Write the <code>peak_id</code> beside this many linked peaks, those with
-the lowest FDR. Ask for at most four, more do not fit.</p>
+the lowest FDR. A few read best: with many the names crowd each other.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">

@@ -1306,8 +1306,7 @@
 <h1 id="p-values-on-a-plot">p-values on a plot<a class="headerlink" href="#p-values-on-a-plot" title="Permanent link">&para;</a></h1>
 <p>Four plots can write p-values over their groups: <code>violin_plot</code>, <code>box_plot</code>,
 <code>violin_box_plot</code> and <code>raincloud_plot</code>. This page is about which test to ask for and what
-the answer means. The arguments and their defaults are those of ggpubr in R, and the names
-of the tests those of scanpy.</p>
+the answer means. The arguments are named as in ggpubr in R.</p>
 <h2 id="the-data">The data<a class="headerlink" href="#the-data" title="Permanent link">&para;</a></h2>
 <p>Blood cells of eight donors. Half of the cells of each donor are untreated (<code>ctrl</code>), the
 other half got interferon beta (<code>stim</code>).</p>
@@ -1317,7 +1316,9 @@ other half got interferon beta (<code>stim</code>).</p>
 
 <span class="c1"># 218 MB, the first time only</span>
 <span class="n">file</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">download_kang_pbmc</span><span class="p">()</span>
-<span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="s2">"kang"</span><span class="p">,</span> <span class="n">h5_path</span><span class="o">=</span><span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span>
+    <span class="n">directory</span><span class="o">=</span><span class="s2">"kang"</span><span class="p">,</span> <span class="n">h5_path</span><span class="o">=</span><span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
+<span class="p">)</span>
 
 <span class="c1"># one row per cell</span>
 <span class="n">names</span> <span class="o">=</span> <span class="p">{</span>

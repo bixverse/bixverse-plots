@@ -1167,18 +1167,15 @@ on the <a href="../../data/">Data</a> page. Run this block once, then the others
 <span class="kn">from</span><span class="w"> </span><span class="nn">data</span><span class="w"> </span><span class="kn">import</span> <span class="n">kang</span><span class="p">,</span> <span class="n">kang_by_type</span>
 
 <span class="n">k</span> <span class="o">=</span> <span class="n">kang</span><span class="p">()</span>
-<span class="n">sc</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">sc</span>
-
-<span class="n">results</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">res</span>  <span class="c1"># a row per gene, from edgeR</span>
-<span class="n">log_cpm</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">log_cpm</span>  <span class="c1"># a row per sample</span>
-<span class="n">by_cell_type</span> <span class="o">=</span> <span class="n">kang_by_type</span><span class="p">()</span>  <span class="c1"># the same test in every cell type</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">res</span>  <span class="c1"># a row per gene</span>
+<span class="c1"># the same test in every cell type</span>
+<span class="n">by_cell_type</span> <span class="o">=</span> <span class="n">kang_by_type</span><span class="p">()</span>
 </code></pre></div>
 <p><code>results</code> has the columns <code>feature_id</code> (the gene), <code>log_fc</code> and <code>fdr</code>. <a href="../../learn/whole_analysis/#which-genes-respond">A whole
 analysis</a> shows how to get there.</p>
 </details>
 <h2 id="volcano_plot">Volcano<a class="headerlink" href="#volcano_plot" title="Permanent link">&para;</a></h2>
 <p>Which genes change, by how much, and how certain is it?</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_volcano.png"><img alt="Volcano plot of 5,125 genes with five named on each side" height="578" src="../../img/basic_volcano.png" width="660" /></a></p>
@@ -1431,7 +1428,8 @@ smaller only with about 15,000 genes or more.</p>
               <code><span title="ValueError">ValueError</span></code>
             –
           <div class="doc-md-description">
-            <p>If a column or a highlighted gene is missing.</p>
+            <p>If a column or a highlighted gene is missing, or <code>n_genes</code> is
+below 0.</p>
           </div>
         </li>
     </ul>
@@ -1450,12 +1448,15 @@ smaller only with about 15,000 genes or more.</p>
 </div></details>
 <h2 id="volcano_heatmap_plot">Volcano and heatmap<a class="headerlink" href="#volcano_heatmap_plot" title="Permanent link">&para;</a></h2>
 <p>Which genes change the most surely, and do they change in every cell type?</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <p><code>by_group</code> has the same test done in every cell type, one row per gene and cell type, with a
 <code>cell_type</code> column.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">by_group</span><span class="o">=</span><span class="n">by_cell_type</span><span class="p">,</span> <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span>
+    <span class="n">results</span><span class="p">,</span>
+    <span class="n">by_group</span><span class="o">=</span><span class="n">by_cell_type</span><span class="p">,</span>
+    <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"CD14 monocytes"</span><span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/volcano_heatmap.png"><img alt="A volcano plot with a line from each of twenty genes to its row of a heatmap over eight cell types" height="576" src="../../img/volcano_heatmap.png" width="900" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/volcano_heatmap.png"><img alt="A volcano plot with a line from each of twenty genes to its row of a heatmap over eight cell types" height="600" src="../../img/volcano_heatmap.png" width="900" /></a></p>
 <h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The volcano is the test in CD14 monocytes, read as <a href="#volcano_plot">above</a>.</li>
@@ -1470,22 +1471,38 @@ smaller only with about 15,000 genes or more.</p>
 <h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
 <h4 id="your-own-genes">Your own genes<a class="headerlink" href="#your-own-genes" title="Permanent link">&para;</a></h4>
 <p><code>highlight</code> names exactly the genes you give. A gene that does not pass the cutoffs is grey.</p>
-<div class="highlight"><pre><span></span><code><span class="n">genes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="s2">"CXCL10"</span><span class="p">,</span> <span class="s2">"CCL8"</span><span class="p">,</span> <span class="s2">"ACTB"</span><span class="p">,</span> <span class="s2">"CD14"</span><span class="p">,</span> <span class="s2">"IL1B"</span><span class="p">]</span>
+<div class="highlight"><pre><span></span><code><span class="n">genes</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"ISG15"</span><span class="p">,</span>
+    <span class="s2">"CXCL10"</span><span class="p">,</span>
+    <span class="s2">"CCL8"</span><span class="p">,</span>
+    <span class="s2">"ACTB"</span><span class="p">,</span>
+    <span class="s2">"CD14"</span><span class="p">,</span>
+    <span class="s2">"IL1B"</span><span class="p">,</span>
+<span class="p">]</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span>
-    <span class="n">results</span><span class="p">,</span> <span class="n">by_group</span><span class="o">=</span><span class="n">by_cell_type</span><span class="p">,</span> <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">highlight</span><span class="o">=</span><span class="n">genes</span>
-<span class="p">)</span>
+    <span class="n">results</span><span class="p">,</span>
+    <span class="n">by_group</span><span class="o">=</span><span class="n">by_cell_type</span><span class="p">,</span>
+    <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">highlight</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"CD14 monocytes"</span><span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/volcano_heatmap_genes.png"><img alt="The same plot for six chosen genes" height="467" src="../../img/volcano_heatmap_genes.png" width="900" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/volcano_heatmap_genes.png"><img alt="The same plot for six chosen genes" height="492" src="../../img/volcano_heatmap_genes.png" width="900" /></a></p>
 <h4 id="dots-for-the-percent-of-cells">Dots for the percent of cells<a class="headerlink" href="#dots-for-the-percent-of-cells" title="Permanent link">&para;</a></h4>
 <p><code>pct</code> is a column of <code>by_group</code> with the percent of cells that express the gene, 0 to 100.
 The tiles become dots of that size.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span>
-    <span class="n">results</span><span class="p">,</span> <span class="n">by_group</span><span class="o">=</span><span class="n">by_cell_type</span><span class="p">,</span> <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">pct</span><span class="o">=</span><span class="s2">"pct_exp"</span><span class="p">,</span> <span class="n">n_genes</span><span class="o">=</span><span class="mi">5</span>
-<span class="p">)</span>
+    <span class="n">results</span><span class="p">,</span>
+    <span class="n">by_group</span><span class="o">=</span><span class="n">by_cell_type</span><span class="p">,</span>
+    <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">pct</span><span class="o">=</span><span class="s2">"pct_exp"</span><span class="p">,</span>
+    <span class="n">n_genes</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"CD14 monocytes"</span><span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/volcano_heatmap_dots.png"><img alt="Dots sized by the percent of cells that express each gene" height="465" src="../../img/volcano_heatmap_dots.png" width="900" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/volcano_heatmap_dots.png"><img alt="Dots sized by the percent of cells that express each gene" height="490" src="../../img/volcano_heatmap_dots.png" width="900" /></a></p>
 <h4 id="names-without-the-heatmap">Names without the heatmap<a class="headerlink" href="#names-without-the-heatmap" title="Permanent link">&para;</a></h4>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="p">(</span><span class="s2">"ctrl"</span><span class="p">,</span> <span class="s2">"stim"</span><span class="p">))</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_heatmap_plot</span><span class="p">(</span>
+    <span class="n">results</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="p">(</span><span class="s2">"ctrl"</span><span class="p">,</span> <span class="s2">"stim"</span><span class="p">)</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/volcano_names.png"><img alt="A volcano plot with its genes named in a column beside it" height="615" src="../../img/volcano_names.png" width="660" /></a></p>
 <details class="info">
@@ -1683,9 +1700,9 @@ or SVG, as in <code>volcano_plot</code>.</p>
               <code><span title="ValueError">ValueError</span></code>
             –
           <div class="doc-md-description">
-            <p>If a column or a highlighted gene is missing, there is no
-gene to name, <code>by_group</code> has none of the genes, a gene has more than
-one row in a group, or <code>pct</code> is outside 0 to 100.</p>
+            <p>If a column or a highlighted gene is missing, <code>n_genes</code> is
+below 0, there is no gene to name, <code>by_group</code> has none of the genes,
+a gene has more than one row in a group, or <code>pct</code> is outside 0 to 100.</p>
           </div>
         </li>
     </ul>

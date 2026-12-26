@@ -1230,7 +1230,6 @@ block once, then the others from top to bottom.</p>
 </ul>
 <h2 id="trajectory_plot">Branches<a class="headerlink" href="#trajectory_plot" title="Permanent link">&para;</a></h2>
 <p>Where do the cells start, and where do they go?</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">trajectory_plot</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">sc</span><span class="p">,</span> <span class="n">fate</span><span class="o">=</span><span class="n">fate</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_trajectory.png"><img alt="UMAP of bone marrow coloured by pseudotime with three arrows" height="451" src="../../img/basic_trajectory.png" width="620" /></a></p>
@@ -1238,6 +1237,8 @@ block once, then the others from top to bottom.</p>
 <ul>
 <li>Each dot is a cell. Its colour is the pseudotime: dark cells are young, yellow ones have
   come far.</li>
+<li>With <code>colour_by="entropy"</code> the colour is how undecided a cell is. The number at the top of
+  the colour bar is the value where all branches are equally likely.</li>
 <li>The ring is the start cell. You choose it: it is the second argument of
   <code>bv.traj.run_palantir</code>, and everything else depends on it.</li>
 <li>Each arrow is a branch and ends at its last cell. Where branches still run together, the
@@ -1417,9 +1418,13 @@ not in it, or <code>lineages</code> or <code>colours</code> misses a branch.</p>
 <p>How likely is it for each cell to end in each branch? The <a href="../embeddings/#feature_plot">gene
 map</a> draws any number from zero up. Give it a table with the
 place of every cell and a column per branch.</p>
-<div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">extract_embedding_data</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">extract_embedding_data</span><span class="p">(</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span>
+<span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span>
-    <span class="n">x</span><span class="o">=</span><span class="n">umap</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">fate</span><span class="o">.</span><span class="n">branch_probs</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"cell_id"</span><span class="p">),</span>
+    <span class="n">x</span><span class="o">=</span><span class="n">umap</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="n">fate</span><span class="o">.</span><span class="n">branch_probs</span><span class="p">,</span> <span class="n">on</span><span class="o">=</span><span class="s2">"cell_id"</span>
+    <span class="p">),</span>
     <span class="n">features</span><span class="o">=</span><span class="n">fate</span><span class="o">.</span><span class="n">branches</span><span class="p">,</span>
     <span class="n">value</span><span class="o">=</span><span class="s2">"probability"</span><span class="p">,</span>
     <span class="n">scale_mode</span><span class="o">=</span><span class="s2">"shared"</span><span class="p">,</span>
@@ -1435,7 +1440,10 @@ place of every cell and a column per branch.</p>
 <h3 id="fate_bars">Fates of a few cells<a class="headerlink" href="#fate_bars" title="Permanent link">&para;</a></h3>
 <p>Stacked bars are three lines of matplotlib. These are the cells marked in the map above.</p>
 <div class="highlight"><pre><span></span><code><span class="n">names</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-    <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">cells</span><span class="p">),</span> <span class="s2">"cell_id"</span><span class="p">:</span> <span class="n">cells</span><span class="o">.</span><span class="n">values</span><span class="p">()}</span>
+    <span class="p">{</span>
+        <span class="s2">"name"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">cells</span><span class="p">),</span>
+        <span class="s2">"cell_id"</span><span class="p">:</span> <span class="n">cells</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span>
+    <span class="p">}</span>
 <span class="p">)</span>
 <span class="n">some</span> <span class="o">=</span> <span class="n">names</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
     <span class="n">fate</span><span class="o">.</span><span class="n">branch_probs</span><span class="p">,</span>
@@ -1462,10 +1470,16 @@ place of every cell and a column per branch.</p>
     <span class="n">ax</span><span class="o">.</span><span class="n">invert_yaxis</span><span class="p">()</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Fate probability"</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+        <span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">,</span>
+        <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+        <span class="n">ncols</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="p">)</span>
 
 
-<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mf">3.1</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.6</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">bars</span><span class="p">,</span> <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span>
+    <span class="n">width</span><span class="o">=</span><span class="mf">3.1</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.6</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_fate.png"><img alt="Fate probabilities of four cells as stacked bars" height="227" src="../../img/basic_fate.png" width="440" /></a></p>
 <p>The start cell still has all three. Cell C has almost lost the blue one, Erythroid. A bar of
@@ -1517,7 +1531,6 @@ the trend is fitted on these cells.</p>
 </ul>
 <h2 id="gene_trend_plot">Gene trends<a class="headerlink" href="#gene_trend_plot" title="Permanent link">&para;</a></h2>
 <p>When does a gene go up or down, and in which branch?</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">gene_trend_plot</span><span class="p">(</span><span class="n">trends</span><span class="p">,</span> <span class="n">genes</span><span class="o">=</span><span class="s2">"GATA1"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_gene_trend.png"><img alt="GATA1 along pseudotime, one line per branch" height="264" src="../../img/basic_gene_trend.png" width="340" /></a></p>
@@ -1534,7 +1547,8 @@ ends in red blood cells.</p>
 <h4 id="several-genes">Several genes<a class="headerlink" href="#several-genes" title="Permanent link">&para;</a></h4>
 <p>Each gene has its own y axis, so compare the lines within a box.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">gene_trend_plot</span><span class="p">(</span>
-    <span class="n">trends</span><span class="p">,</span> <span class="n">genes</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD34"</span><span class="p">,</span> <span class="s2">"GATA1"</span><span class="p">,</span> <span class="s2">"MPO"</span><span class="p">,</span> <span class="s2">"IRF8"</span><span class="p">]</span>
+    <span class="n">trends</span><span class="p">,</span>
+    <span class="n">genes</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD34"</span><span class="p">,</span> <span class="s2">"GATA1"</span><span class="p">,</span> <span class="s2">"MPO"</span><span class="p">,</span> <span class="s2">"IRF8"</span><span class="p">],</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/gene_trend.png"><img alt="Trends of four genes along three branches" height="160" src="../../img/gene_trend.png" width="700" /></a></p>
@@ -1669,10 +1683,10 @@ colours.</p>
               <code><span title="ValueError">ValueError</span></code>
             –
           <div class="doc-md-description">
-            <p>If a column or gene is missing, nothing is finite, or
-<code>lineages</code> or <code>colours</code> misses a branch. With cells: if only one of
-<code>x</code> and <code>fate</code> is given, <code>trends</code> is a frame or was fitted on imputed
-values, or <code>x</code>, <code>fate</code> and <code>trends</code> share no cell.</p>
+            <p>If a column or gene is missing, <code>genes</code> is empty, nothing is
+finite, or <code>lineages</code> or <code>colours</code> misses a branch. With cells: if only
+one of <code>x</code> and <code>fate</code> is given, <code>trends</code> is a frame or was fitted on
+imputed values, or <code>x</code>, <code>fate</code> and <code>trends</code> share no cell.</p>
           </div>
         </li>
     </ul>
@@ -1694,7 +1708,6 @@ values, or <code>x</code>, <code>fate</code> and <code>trends</code> share no ce
 <h2 id="gene_trend_heatmap_plot">Heatmap of trends<a class="headerlink" href="#gene_trend_heatmap_plot" title="Permanent link">&para;</a></h2>
 <p>Which genes mark the start and each end? It needs the <code>heatmap</code> extra, see
 <a href="../../learn/first_plot/#install">Install</a>.</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">gene_trend_heatmap_plot</span><span class="p">(</span><span class="n">trends</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_gene_trend_heatmap.png"><img alt="Forty genes along three branches, in blocks" height="640" src="../../img/basic_gene_trend_heatmap.png" width="650" /></a></p>
@@ -1830,8 +1843,9 @@ beside its name, which the scaling hides.</p>
               <code><span title="ValueError">ValueError</span></code>
             –
           <div class="doc-md-description">
-            <p>If a column or gene is missing, <code>n_genes</code> is below 1, a gene
-has no fit in a branch, or <code>lineages</code> or <code>colours</code> misses a branch.</p>
+            <p>If a column or gene is missing, <code>genes</code> is empty, <code>n_genes</code>
+is below 1, a gene has no fit in a branch, or <code>lineages</code> or <code>colours</code>
+misses a branch.</p>
           </div>
         </li>
     </ul>

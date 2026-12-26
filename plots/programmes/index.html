@@ -1293,7 +1293,10 @@ compare. Two lines in matplotlib show the result.</p>
         <span class="n">table</span> <span class="o">=</span> <span class="n">sweep</span><span class="o">.</span><span class="n">frame</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"k"</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#d5d5d0"</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
-            <span class="n">table</span><span class="p">[</span><span class="s2">"k"</span><span class="p">],</span> <span class="n">table</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#33383b"</span>
+            <span class="n">table</span><span class="p">[</span><span class="s2">"k"</span><span class="p">],</span>
+            <span class="n">table</span><span class="p">[</span><span class="n">column</span><span class="p">],</span>
+            <span class="s2">"o-"</span><span class="p">,</span>
+            <span class="n">color</span><span class="o">=</span><span class="s2">"#33383b"</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Programmes (k)"</span><span class="p">)</span>
         <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
@@ -1303,7 +1306,10 @@ compare. Two lines in matplotlib show the result.</p>
 
 <span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span>
     <span class="n">curve</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"stability"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Stability"</span><span class="p">),</span>
-    <span class="n">curve</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">"best_error"</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Relative error"</span><span class="p">),</span>
+    <span class="n">curve</span><span class="p">(</span>
+        <span class="n">column</span><span class="o">=</span><span class="s2">"best_error"</span><span class="p">,</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"Relative error"</span><span class="p">,</span>
+    <span class="p">),</span>
     <span class="n">ncol</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
     <span class="n">share</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span>
     <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -1321,7 +1327,6 @@ compare. Two lines in matplotlib show the result.</p>
 start, not the only right answer.</p>
 <h2 id="program_plot">Top genes<a class="headerlink" href="#program_plot" title="Permanent link">&para;</a></h2>
 <p>What is each programme about?</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">program_plot</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_program.png"><img alt="Top ten genes of six programmes" height="527" src="../../img/basic_program.png" width="700" /></a></p>
@@ -1472,7 +1477,9 @@ from zero up. Give it a table with the place of every cell and a column per prog
     <span class="n">bv</span><span class="o">.</span><span class="n">nmf</span><span class="o">.</span><span class="n">get_data</span><span class="p">(</span><span class="n">res</span><span class="p">),</span> <span class="n">on</span><span class="o">=</span><span class="s2">"cell_idx"</span>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span>
-    <span class="n">cells</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">weights</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">value</span><span class="o">=</span><span class="s2">"score"</span>
+    <span class="n">cells</span><span class="p">,</span>
+    <span class="n">features</span><span class="o">=</span><span class="n">weights</span><span class="o">.</span><span class="n">columns</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span>
+    <span class="n">value</span><span class="o">=</span><span class="s2">"score"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_nmf_embedding.png"><img alt="Score of six programmes on the UMAP" height="507" src="../../img/basic_nmf_embedding.png" width="700" /></a></p>
@@ -1483,22 +1490,31 @@ from zero up. Give it a table with the place of every cell and a column per prog
 </ul>
 <h2 id="nmf_usage_plot">Score by cell<a class="headerlink" href="#nmf_usage_plot" title="Permanent link">&para;</a></h2>
 <p>Which programmes make up the cells of each type?</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">nmf_usage_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">usage</span><span class="o">=</span><span class="n">res</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">nmf_usage_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">usage</span><span class="o">=</span><span class="n">res</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span>
+<span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_nmf_usage.png"><img alt="Stacked scores of six programmes in cells of every type" height="256" src="../../img/basic_nmf_usage.png" width="700" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/basic_nmf_usage.png"><img alt="Stacked scores of six programmes in cells of every type" height="311" src="../../img/basic_nmf_usage.png" width="700" /></a></p>
 <h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Each thin column is one cell, and each colour a programme.</li>
 <li>A column is always full. The colours are the shares of the programmes in the
   total score of that cell.</li>
-<li>Every type has the same number of columns, drawn at random, so the width does not say how
-  many cells there are.</li>
+<li>At most 200 cells of a type are drawn, taken at random. Every type here has more, so all
+  are equally wide: the width does not say how many cells there are.</li>
 </ul>
-<p>A type with one colour uses one programme. Where one colour gives way to another inside a
-type, its cells are in two states. Among the CD14 monocytes, untreated cells use programme 1
-and treated ones programme 6.</p>
+<p>A type with one colour uses one programme. Inside a type the cells are sorted by the
+programme that is largest there, so a sloping edge means that the cells differ in their mix.
+Some CD14 monocytes are mostly programme 1, others mostly programmes 6 and 2. The plot does
+not say which cells are treated. The next one does.</p>
 <h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
+<h4 id="the-key-under-the-bars">The key under the bars<a class="headerlink" href="#the-key-under-the-bars" title="Permanent link">&para;</a></h4>
+<p>Long names of programmes make the key wide. <code>.legend</code> puts it under the bars, in as many
+rows as the width needs, programme 1 first.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">nmf_usage_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">usage</span><span class="o">=</span><span class="n">res</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span>
+<span class="p">)</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">)</span>
+</code></pre></div>
 <h4 id="one-column-per-sample">One column per sample<a class="headerlink" href="#one-column-per-sample" title="Permanent link">&para;</a></h4>
 <p>The score is one number per cell, so the plots for genes can draw it. Here the
 <a href="../expression/#heatmap_plot">heatmap</a> takes the mean of every sample.</p>
@@ -1526,7 +1542,8 @@ and treated ones programme 6.</p>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/nmf_usage_samples.png"><img alt="Mean score of six programmes in every sample" height="210" src="../../img/nmf_usage_samples.png" width="700" /></a></p>
-<p>Programme 2 is higher in the treated samples of every cell type.</p>
+<p>Programme 2 is higher in the treated samples of every cell type. In CD14 monocytes,
+programme 1 is high in the untreated samples and programme 6 in the treated ones.</p>
 <details class="info">
 <summary>All arguments of <code>nmf_usage_plot</code></summary>
 
@@ -1675,7 +1692,6 @@ same length, so that their scores compare. Or a table with <code>cell_idx</code>
 <h2 id="program_heatmap_plot">Weights<a class="headerlink" href="#program_heatmap_plot" title="Permanent link">&para;</a></h2>
 <p>Does a gene belong to one programme or to several? It needs the <code>heatmap</code> extra, see
 <a href="../../learn/first_plot/#install">Install</a>.</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">program_heatmap_plot</span><span class="p">(</span><span class="n">weights</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_program_heatmap.png"><img alt="Weight of the top genes in every programme" height="197" src="../../img/basic_program_heatmap.png" width="700" /></a></p>
@@ -1702,7 +1718,7 @@ same length, so that their scores compare. Or a table with <code>cell_idx</code>
 <p>One row per programme, one column per gene. A gene is dark where its weight is
 highest, so a gene that belongs to one programme is dark once and a shared one
 several times. A gene in several tops is shown in the programme that weighs it
-most, so a programme can have fewer than <code>n_genes</code> of its own.</p>
+most, so a programme can have fewer than <code>n_genes</code> of its own, or more.</p>
 <p>The names never touch, so many programmes need a smaller <code>n_genes</code> to stay on
 a page: 20 programmes with 8 genes are about 16 inches wide.</p>
 
@@ -1807,7 +1823,6 @@ not finite, <code>n_genes</code> is below 1, or <code>colours</code> misses a pr
 <h2 id="program_similarity_plot">Similarity<a class="headerlink" href="#program_similarity_plot" title="Permanent link">&para;</a></h2>
 <p>Do the same programmes come back in every sample? Here NMF ran on each of the 16 samples by
 itself, with six programmes each. That gives 96. It needs the <code>heatmap</code> extra.</p>
-<h3 id="basic_3">Basic<a class="headerlink" href="#basic_3" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># one column per programme: "101 ctrl_01", ...</span>
 <span class="n">every</span> <span class="o">=</span> <span class="n">kang_programmes</span><span class="p">()</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">program_similarity_plot</span><span class="p">(</span><span class="n">every</span><span class="p">,</span> <span class="n">grouping</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>

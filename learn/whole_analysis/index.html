@@ -1341,7 +1341,9 @@ blood, and half of the cells of each were treated for six hours.</p>
 
 <span class="n">file</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">download_kang_pbmc</span><span class="p">()</span>
 <span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span>
-    <span class="n">directory</span><span class="o">=</span><span class="s2">"kang_analysis"</span><span class="p">,</span> <span class="n">h5_path</span><span class="o">=</span><span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
+    <span class="n">directory</span><span class="o">=</span><span class="s2">"kang_analysis"</span><span class="p">,</span>
+    <span class="n">h5_path</span><span class="o">=</span><span class="n">file</span><span class="p">,</span>
+    <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="c1"># shorter names for the cell types</span>
@@ -1395,7 +1397,9 @@ from the middle (MAD, a standard deviation that ignores outliers), and every sho
 is a cell beyond them. The red column on the right counts those cells.</p>
 <p>The hills lie above each other, so no sample failed. The check flags 534 of 24,576 cells. We
 keep the other 24,042.</p>
-<div class="highlight"><pre><span></span><code><span class="n">sc</span><span class="o">.</span><span class="n">set_cells_to_keep</span><span class="p">(</span><span class="n">cells</span><span class="o">=</span><span class="n">qc</span><span class="o">.</span><span class="n">cell_idx</span><span class="p">[</span><span class="o">~</span><span class="n">qc</span><span class="o">.</span><span class="n">combined</span><span class="p">])</span>
+<div class="highlight"><pre><span></span><code><span class="n">sc</span><span class="o">.</span><span class="n">set_cells_to_keep</span><span class="p">(</span>
+    <span class="n">cells</span><span class="o">=</span><span class="n">qc</span><span class="o">.</span><span class="n">cell_idx</span><span class="p">[</span><span class="o">~</span><span class="n">qc</span><span class="o">.</span><span class="n">combined</span><span class="p">]</span>
+<span class="p">)</span>
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Judge cells within a sample, not within a cell type</p>
@@ -1429,7 +1433,9 @@ which immune cells call others.</p>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Standard deviation"</span><span class="p">)</span>
 
 
-<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">elbow</span><span class="p">,</span> <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mf">2.4</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">elbow</span><span class="p">,</span> <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span>
+    <span class="n">width</span><span class="o">=</span><span class="mf">2.4</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.8</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_elbow.png"><img alt="Standard deviation of 30 principal components, falling and then flat" height="255" src="../../img/analysis_elbow.png" width="340" /></a></p>
 <p>This one is plain matplotlib: <code>bp.panel</code> takes any function that draws on an axes.</p>
@@ -1449,7 +1455,9 @@ appeared twice. Harmony shifts the components until the samples overlap.</p>
     <span class="n">sc</span><span class="p">,</span> <span class="n">embd_to_use</span><span class="o">=</span><span class="s2">"harmony"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
 <span class="p">)</span>
 <span class="n">bv</span><span class="o">.</span><span class="n">embed</span><span class="o">.</span><span class="n">umap</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"condition"</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"condition"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_condition.png"><img alt="UMAP after Harmony, control and stimulated cells mixed" height="446" src="../../img/analysis_condition.png" width="500" /></a></p>
 <p>Both colours are now in every island, so an island is a cell type and no longer a condition.
@@ -1461,7 +1469,10 @@ counts.</p>
     <span class="n">sc</span><span class="p">,</span> <span class="n">res</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"clusters"</span>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"clusters"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">True</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"clusters"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_clusters.png"><img alt="UMAP with 14 numbered clusters" height="452" src="../../img/analysis_clusters.png" width="480" /></a></p>
@@ -1470,7 +1481,9 @@ little. Known marker genes tell us what the clusters are:</p>
 <div class="highlight"><pre><span></span><code><span class="n">genes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"IL7R"</span><span class="p">,</span> <span class="s2">"CD8A"</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">]</span>
 <span class="n">genes</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"GNLY"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">,</span> <span class="s2">"CD14"</span><span class="p">]</span>
 <span class="n">genes</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"FCGR3A"</span><span class="p">,</span> <span class="s2">"FCER1A"</span><span class="p">,</span> <span class="s2">"PPBP"</span><span class="p">]</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"clusters"</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"clusters"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_markers.png"><img alt="Dot plot of eleven marker genes in 14 clusters" height="540" src="../../img/analysis_markers.png" width="580" /></a></p>
 <p>A large dot means that most cells of the cluster have the gene. Yellow marks the cluster
@@ -1480,7 +1493,9 @@ Cluster 3 has <em>NKG7</em> and <em>GNLY</em> but little <em>CD3D</em>: NK cells
 and <em>NKG7</em>: CD8 T cells. Cluster 7 has <em>PPBP</em>, the megakaryocytes.</p>
 <p>The authors of the data named the cells as well. Do we agree?</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"clusters"</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"clusters"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/analysis_names.png"><img alt="Share of each cell type in 14 clusters" height="367" src="../../img/analysis_names.png" width="700" /></a></p>
@@ -1521,7 +1536,7 @@ and every plot that gets it uses the same order and colours.</p>
 <p>Each bar is a sample, and its colours are the shares of the cell types. Compare the two bars
 of a donor: they are close. Donors differ far more from each other, for instance donor 1016
 with many CD8 T cells.</p>
-<p>A stacked bar cannot say whether a small change is real. edgeR's test for proportions can:</p>
+<p>A stacked bar cannot say whether a small change is real. A test for proportions can:</p>
 <div class="highlight"><pre><span></span><code><span class="n">shares</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">de</span><span class="o">.</span><span class="n">test_proportions</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
     <span class="n">sample_col</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
@@ -1571,7 +1586,7 @@ boxes, stay at zero. The p-values over the cell types compare the means of the e
 <a href="../statistics/">p-values on a plot</a> explains why it has to be donors.</p>
 <h2 id="which-genes-respond">Which genes respond?<a class="headerlink" href="#which-genes-respond" title="Permanent link">&para;</a></h2>
 <p>Now all genes, in CD14 monocytes. Add up the counts of the cells of each sample (a
-pseudobulk) and compare the 16 sums with edgeR, donor by donor.</p>
+pseudobulk) and compare the 16 sums, donor by donor.</p>
 <div class="highlight"><pre><span></span><code><span class="n">obs</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">mono</span> <span class="o">=</span> <span class="n">obs</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
     <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"cell_type"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"CD14 mono"</span>
@@ -1603,7 +1618,11 @@ pseudobulk) and compare the 16 sums with edgeR, donor by donor.</p>
     <span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"stim"</span><span class="p">),</span>
 <span class="p">)</span>
 <span class="n">results</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">de</span><span class="o">.</span><span class="n">pseudobulk_dge</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">cell_list</span><span class="o">=</span><span class="n">cells_of</span><span class="p">,</span> <span class="n">design</span><span class="o">=</span><span class="n">design</span><span class="p">,</span> <span class="n">coef</span><span class="o">=</span><span class="s2">"stim"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">cell_list</span><span class="o">=</span><span class="n">cells_of</span><span class="p">,</span>
+    <span class="n">design</span><span class="o">=</span><span class="n">design</span><span class="p">,</span>
+    <span class="n">coef</span><span class="o">=</span><span class="s2">"stim"</span><span class="p">,</span>
+    <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span>
     <span class="n">results</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="p">(</span><span class="s2">"ctrl"</span><span class="p">,</span> <span class="s2">"stim"</span><span class="p">)</span>
@@ -1638,7 +1657,10 @@ white column is a sample with fewer than ten cells of that type.</p>
 <p>Plots are put together with <code>|</code>, <code>/</code> or <code>bp.panel</code>. Each keeps its own code, and <code>design</code> is
 a sketch of the layout: A and B side by side, C below them.</p>
 <div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">bars</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
@@ -1654,8 +1676,12 @@ a sketch of the layout: A and B side by side, C below them.</p>
 
 <span class="n">figure</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span>
     <span class="n">umap</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Cell types"</span><span class="p">),</span>
-    <span class="n">volcano</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Response of CD14 monocytes"</span><span class="p">),</span>
-    <span class="n">bars</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Cell types in every sample"</span><span class="p">),</span>
+    <span class="n">volcano</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
+        <span class="n">title</span><span class="o">=</span><span class="s2">"Response of CD14 monocytes"</span>
+    <span class="p">),</span>
+    <span class="n">bars</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
+        <span class="n">title</span><span class="o">=</span><span class="s2">"Cell types in every sample"</span>
+    <span class="p">),</span>
     <span class="n">design</span><span class="o">=</span><span class="s2">"AB</span><span class="se">\n</span><span class="s2">CC"</span><span class="p">,</span>
     <span class="n">legend</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">,</span>
 <span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>

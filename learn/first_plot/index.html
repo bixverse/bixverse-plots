@@ -1321,7 +1321,9 @@ matplotlib older than 3.10 or SciPy older than 1.15, pip updates them.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">bixverse_plots</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
 <span class="n">file</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">download_kang_pbmc</span><span class="p">()</span>
-<span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span><span class="n">directory</span><span class="o">=</span><span class="s2">"kang"</span><span class="p">,</span> <span class="n">h5_path</span><span class="o">=</span><span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">sc</span> <span class="o">=</span> <span class="n">bv</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">load_h5ad</span><span class="p">(</span>
+    <span class="n">directory</span><span class="o">=</span><span class="s2">"kang"</span><span class="p">,</span> <span class="n">h5_path</span><span class="o">=</span><span class="n">file</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="mi">0</span>
+<span class="p">)</span>
 </code></pre></div>
 <p>These are immune cells from the blood of eight people (<a href="https://doi.org/10.1038/nbt.4042">Kang et al.
 2018</a>). Half of the cells of each person were treated with
@@ -1370,7 +1372,9 @@ same four as in Seurat, whose names are in the comments:</p>
 <span class="n">bv</span><span class="o">.</span><span class="n">embed</span><span class="o">.</span><span class="n">umap</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="draw-it">Draw it<a class="headerlink" href="#draw-it" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/first_types.png"><img alt="UMAP of 28,896 cells coloured by cell type" height="448" src="../../img/first_types.png" width="650" /></a></p>
 <p>The three arguments are the data, the map and the column of <code>obs</code> that colours the cells. In
@@ -1386,7 +1390,9 @@ a notebook the plot shows itself. In a script, add <code>.save(path="umap.png")<
 <p>Most cell types appear twice, once at the top and once at the bottom. Why?</p>
 <h2 id="change-one-thing">Change one thing<a class="headerlink" href="#change-one-thing" title="Permanent link">&para;</a></h2>
 <p>Colour the same map by treatment:</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"stim"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"stim"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/first_stim.png"><img alt="The same UMAP coloured by control and stimulated" height="448" src="../../img/first_stim.png" width="570" /></a></p>
 <p>One half of the map is control and the other half is treated. Interferon changes so many
@@ -1402,8 +1408,12 @@ cells have the most. The treated half is green and yellow. The control half is g
 some dark blue.</p>
 <h2 id="save-it">Save it<a class="headerlink" href="#save-it" title="Permanent link">&para;</a></h2>
 <p>Give the plot a name, then add a title and save:</p>
-<div class="highlight"><pre><span></span><code><span class="n">plot</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span>
-<span class="n">plot</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Blood cells of eight donors"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">plot</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell"</span>
+<span class="p">)</span>
+<span class="n">plot</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"Blood cells of eight donors"</span>
+<span class="p">)</span>
 <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"umap.pdf"</span><span class="p">)</span>  <span class="c1"># for a paper</span>
 <span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"umap.png"</span><span class="p">)</span>  <span class="c1"># for slides</span>
 </code></pre></div>

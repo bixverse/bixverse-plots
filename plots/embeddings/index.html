@@ -1205,8 +1205,9 @@ is the usual one, and every plot here takes any other that the object holds.</p>
 </details>
 <h2 id="embedding_plot">Map of cells<a class="headerlink" href="#embedding_plot" title="Permanent link">&para;</a></h2>
 <p>Which groups of cells are there, and where do they lie? Like <code>DimPlot</code> in Seurat.</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_embedding.png"><img alt="UMAP of 24,673 cells, one colour per cell type" height="448" src="../../img/basic_embedding.png" width="520" /></a></p>
 <p>The arguments are the object, the name of the embedding, and the column of <code>obs</code> that
@@ -1218,6 +1219,9 @@ colours the cells.</p>
 <li>Cells that lie close have similar expression. The distance between two islands and the
   size of an island say little, because a UMAP stretches and squeezes them.</li>
 <li>The arrows name the axes. There are no numbers on them, since they have no unit.</li>
+<li>Long names or many groups can make the legend as wide as the map. Then put it below, with
+  <code>.legend(loc="outside lower center")</code> on the plot. It folds into as many columns as fit, and
+  <code>ncols=</code> sets the most.</li>
 </ul>
 <h3 id="go-further">Go further<a class="headerlink" href="#go-further" title="Permanent link">&para;</a></h3>
 <h4 id="names-on-the-map-and-related-colours">Names on the map, and related colours<a class="headerlink" href="#names-on-the-map-and-related-colours" title="Permanent link">&para;</a></h4>
@@ -1234,6 +1238,8 @@ of one colour, and puts them together in the legend.</p>
 <p><a class="glightbox" data-type="image" href="../../img/embedding.png"><img alt="UMAP with boxed names, related cell types in shades of one colour" height="448" src="../../img/embedding.png" width="520" /></a></p>
 <h4 id="your-own-colours">Your own colours<a class="headerlink" href="#your-own-colours" title="Permanent link">&para;</a></h4>
 <p>Name a colour for every value. This works for any text column.</p>
+<p>In the default colours, B cell and NK look alike to some colour-blind readers. Change them
+with <code>colours=</code>, a colour for every value, or group the types with <code>lineages=</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
     <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
@@ -1277,22 +1283,25 @@ table.</p>
 <tr>
 <td><code>"raster"</code>, the default</td>
 <td>One dot per cell. In a PDF all dots are one sharp picture, the text stays text</td>
-<td>256 KB</td>
+<td>301 KB</td>
 </tr>
 <tr>
 <td><code>"points"</code></td>
 <td>The same dots, each a shape of its own that you can edit in Illustrator</td>
-<td>445 KB</td>
+<td>451 KB</td>
 </tr>
 <tr>
 <td><code>"hex"</code></td>
 <td>Hexagons that hold the cells of a small area</td>
-<td>15 KB</td>
+<td>11 KB</td>
 </tr>
 </tbody>
 </table>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/embedding_hex.png"><img alt="The UMAP in hexagons, each in the colour of its most common cell type" height="448" src="../../img/embedding_hex.png" width="520" /></a></p>
@@ -1445,8 +1454,8 @@ the colour of its most common group, or of its mean for a decimal column.</p>
               <code><span title="ValueError">ValueError</span></code>
             –
           <div class="doc-md-description">
-            <p>If there is no such column, the column is empty, <code>bins</code> is
-below one, or <code>lineages</code> or <code>colours</code> misses a value.</p>
+            <p>If there is no such column, the column is empty, a cell has
+no place, <code>bins</code> is below one, or <code>lineages</code> or <code>colours</code> misses a value.</p>
           </div>
         </li>
     </ul>
@@ -1463,7 +1472,6 @@ below one, or <code>lineages</code> or <code>colours</code> misses a value.</p>
 </div></details>
 <h2 id="feature_plot">Gene on the map<a class="headerlink" href="#feature_plot" title="Permanent link">&para;</a></h2>
 <p>Which cells express a gene? Like <code>FeaturePlot</code> in Seurat.</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_feature.png"><img alt="UMAP coloured by the expression of LYZ" height="290" src="../../img/basic_feature.png" width="290" /></a></p>
@@ -1482,17 +1490,24 @@ below one, or <code>lineages</code> or <code>colours</code> misses a value.</p>
 <h4 id="several-genes">Several genes<a class="headerlink" href="#several-genes" title="Permanent link">&para;</a></h4>
 <p>Give a list. Every gene gets its own colour scale, with the numbers beside the map. So
 compare cells within a map, not one map with the next.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">])</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">]</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/feature.png"><img alt="CD3D, MS4A1 and LYZ, each on its own map" height="253" src="../../img/feature.png" width="700" /></a></p>
 <h4 id="one-scale-for-all-genes">One scale for all genes<a class="headerlink" href="#one-scale-for-all-genes" title="Permanent link">&para;</a></h4>
 <p>With <code>scale_mode="shared"</code> yellow means the same in every map, so genes can be compared.
-<code>ncol</code> is the number of maps in a row, and <code>feature_labels</code> renames a gene.</p>
+<code>feature_labels</code> renames a gene. There are three maps to a row, and four stand two by two.
+<code>ncol</code> sets another number.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
-    <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"ISG15"</span><span class="p">,</span> <span class="s2">"IFIT1"</span><span class="p">,</span> <span class="s2">"CXCL10"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span>
+    <span class="n">features</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"ISG15"</span><span class="p">,</span>
+        <span class="s2">"IFIT1"</span><span class="p">,</span>
+        <span class="s2">"CXCL10"</span><span class="p">,</span>
+        <span class="s2">"LYZ"</span><span class="p">,</span>
+    <span class="p">],</span>
     <span class="n">scale_mode</span><span class="o">=</span><span class="s2">"shared"</span><span class="p">,</span>
-    <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
     <span class="n">feature_labels</span><span class="o">=</span><span class="p">{</span><span class="s2">"CXCL10"</span><span class="p">:</span> <span class="s2">"CXCL10 (IP-10)"</span><span class="p">},</span>
 <span class="p">)</span>
 </code></pre></div>
@@ -1513,7 +1528,9 @@ use a <a href="../distributions/#statistical-tests">violin plot with donors</a>.
 a hexagon has the mean of all its cells, with and without the gene. A few cells with a
 stray count no longer stand out, and the islands that really use the gene do.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span> <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">features</span><span class="o">=</span><span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">],</span>
+    <span class="n">geom</span><span class="o">=</span><span class="s2">"hex"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/feature_hex.png"><img alt="CD3D, MS4A1 and LYZ in hexagons coloured by the mean" height="253" src="../../img/feature_hex.png" width="700" /></a></p>
@@ -1609,12 +1626,13 @@ one for all, so that genes compare.</p>
         </li>
         <li class="doc-section-item field-body">
             <b><code>ncol</code></b>
-              (<code><span title="int">int</span></code>, default:
-                  <code>3</code>
+              (<code><span title="int">int</span> | None</code>, default:
+                  <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>Panels per row.</p>
+            <p>Panels per row. By default three, and two for four genes, which
+then stand two by two.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1708,7 +1726,6 @@ or <code>bins</code> is below one, or a frame lacks the <code>split_by</code> co
 <h2 id="paga_plot">PAGA graph<a class="headerlink" href="#paga_plot" title="Permanent link">&para;</a></h2>
 <p>Which cell types are connected? PAGA counts how often the cells of two groups are
 neighbours, compared with what chance would give.</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">paga_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">paga_res</span><span class="o">=</span><span class="n">k</span><span class="o">.</span><span class="n">paga</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_paga.png"><img alt="PAGA graph of eight cell types over the UMAP" height="448" src="../../img/basic_paga.png" width="520" /></a></p>
@@ -1727,7 +1744,10 @@ these are blood cells that finished developing, and most types are still joined.
 <h3 id="go-further_2">Go further<a class="headerlink" href="#go-further_2" title="Permanent link">&para;</a></h3>
 <h4 id="only-the-strong-connections">Only the strong connections<a class="headerlink" href="#only-the-strong-connections" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">paga_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">paga_res</span><span class="o">=</span><span class="n">k</span><span class="o">.</span><span class="n">paga</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">paga_res</span><span class="o">=</span><span class="n">k</span><span class="o">.</span><span class="n">paga</span><span class="p">,</span>
+    <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/paga_strong.png"><img alt="PAGA graph with connections of 0.5 and more" height="448" src="../../img/paga_strong.png" width="520" /></a></p>
@@ -1743,7 +1763,7 @@ these are blood cells that finished developing, and most types are still joined.
     <div class="doc doc-contents first">
 
         <p>How strongly the cell types connect, over the cells.</p>
-<p>A node sits at the median of its cells and is as large as their number; a
+<p>A node sits at the median of its cells and grows with their number; a
 line is as thick as the connectivity, and bows round a node it does not
 join.</p>
 

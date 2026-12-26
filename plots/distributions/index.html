@@ -1231,30 +1231,25 @@ can write <a href="#statistical-tests">p-values</a>.</p>
 <thead>
 <tr>
 <th>Plot</th>
-<th>Shows</th>
 <th>Use it for</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Violin</td>
-<td>Shape and quartiles</td>
 <td>A gene in many cells</td>
 </tr>
 <tr>
 <td>Box plot</td>
-<td>Quartiles, whiskers, outliers</td>
 <td>Many groups, or one value per donor</td>
 </tr>
 <tr>
 <td>Violin and box</td>
-<td>Shape and an exact box</td>
-<td>When readers compare the quartiles too</td>
+<td>The shape and exact quartiles</td>
 </tr>
 <tr>
 <td>Raincloud</td>
-<td>Shape, box and some cells</td>
-<td>When readers want to see the cells</td>
+<td>The shape and the cells themselves</td>
 </tr>
 </tbody>
 </table>
@@ -1300,14 +1295,15 @@ can write <a href="#statistical-tests">p-values</a>.</p>
     <span class="s2">"Megakaryocyte"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Megakaryocyte"</span><span class="p">],</span>
 <span class="p">}</span>
 </code></pre></div>
-</details>
 <p>The first argument can also be the object itself: <code>bp.pl.violin_plot(sc, groupby="cell_type",
 variable="CD74")</code> draws all eight cell types. The table is there to show five.</p>
+</details>
 <h2 id="violin_plot">Violin<a class="headerlink" href="#violin_plot" title="Permanent link">&para;</a></h2>
 <p>How high is a gene in each group, and is it so in all cells or only in some? Like <code>VlnPlot</code>
 in Seurat or <code>geom_violin</code> in ggplot2.</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_violin.png"><img alt="Violins of CD74 in five cell types" height="267" src="../../img/basic_violin.png" width="470" /></a></p>
 <p>The arguments are the data, the column with the groups and the column with the numbers.</p>
@@ -1335,7 +1331,7 @@ numbers on top count the cells of each half.</p>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/violin_split.png"><img alt="Violins of ISG15, control on the left half and stimulated on the right" height="267" src="../../img/violin_split.png" width="470" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/violin_split.png"><img alt="Violins of ISG15, control on the left half and stimulated on the right" height="266" src="../../img/violin_split.png" width="560" /></a></p>
 <h4 id="how-many-cells-have-the-gene-at-all">How many cells have the gene at all?<a class="headerlink" href="#how-many-cells-have-the-gene-at-all" title="Permanent link">&para;</a></h4>
 <p>A median of zero does not tell you whether 10% or 40% of the cells have the gene.
 <code>detected=True</code> writes that share under the plot.</p>
@@ -1348,7 +1344,7 @@ numbers on top count the cells of each half.</p>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/violin_detected.png"><img alt="Violins of ISG15 with the share of cells above zero" height="267" src="../../img/violin_detected.png" width="470" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/violin_detected.png"><img alt="Violins of ISG15 with the share of cells above zero" height="266" src="../../img/violin_detected.png" width="560" /></a></p>
 <details class="info">
 <summary>All arguments of <code>violin_plot</code></summary>
 
@@ -1588,8 +1584,9 @@ or a log scale, or the <code>method</code> cannot be run.</p>
 <h2 id="box_plot">Box plot<a class="headerlink" href="#box_plot" title="Permanent link">&para;</a></h2>
 <p>Where is the middle of each group, and how far do the values spread? Like <code>geom_boxplot</code> in
 ggplot2.</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_box.png"><img alt="Box plots of CD74 in five cell types" height="267" src="../../img/basic_box.png" width="470" /></a></p>
 <h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
@@ -1607,7 +1604,9 @@ For a gene in single cells, take the violin.</p>
 <h4 id="many-groups">Many groups<a class="headerlink" href="#many-groups" title="Permanent link">&para;</a></h4>
 <p>This is where a box plot is at its best. Here are the counts per cell in all 16 samples.
 <code>lib_size</code> gets a log axis without asking.</p>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"lib_size"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">box_plot</span><span class="p">(</span>
+    <span class="n">sc</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"lib_size"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/box_samples.png"><img alt="Box plots of the counts per cell in 16 samples" height="227" src="../../img/box_samples.png" width="700" /></a></p>
 <h4 id="one-value-per-donor">One value per donor<a class="headerlink" href="#one-value-per-donor" title="Permanent link">&para;</a></h4>
@@ -1631,7 +1630,7 @@ all of them as dots.</p>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/box_donor.png"><img alt="Mean ISG15 of eight donors in five cell types" height="267" src="../../img/box_donor.png" width="470" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/box_donor.png"><img alt="Mean ISG15 of eight donors in five cell types" height="266" src="../../img/box_donor.png" width="550" /></a></p>
 <h4 id="join-the-dots-of-a-donor">Join the dots of a donor<a class="headerlink" href="#join-the-dots-of-a-donor" title="Permanent link">&para;</a></h4>
 <p><code>paired=True</code> draws a line between the two dots of each donor, and <code>sample_key</code> is the column that
 says who is who. It shows whether the change goes the same way in everybody. The table must
@@ -1658,7 +1657,7 @@ themselves.</p>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/box_pair.png"><img alt="Share of five cell types per donor, the two conditions joined" height="267" src="../../img/box_pair.png" width="470" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/box_pair.png"><img alt="Share of five cell types per donor, the two conditions joined" height="266" src="../../img/box_pair.png" width="550" /></a></p>
 <details class="info">
 <summary>All arguments of <code>box_plot</code></summary>
 
@@ -1890,7 +1889,6 @@ value per donor in a box, or the <code>method</code> cannot be run.</p>
 </div></details>
 <h2 id="violin_box_plot">Violin and box<a class="headerlink" href="#violin_box_plot" title="Permanent link">&para;</a></h2>
 <p>What is the shape, and where exactly are the quartiles?</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">violin_box_plot</span><span class="p">(</span>
     <span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span>
 <span class="p">)</span>
@@ -1913,7 +1911,7 @@ value per donor in a box, or the <code>method</code> cannot be run.</p>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/violin_box_split.png"><img alt="Split violins with a box in each half, ISG15 in control and stimulated cells" height="267" src="../../img/violin_box_split.png" width="470" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/violin_box_split.png"><img alt="Split violins with a box in each half, ISG15 in control and stimulated cells" height="266" src="../../img/violin_box_split.png" width="560" /></a></p>
 <details class="info">
 <summary>All arguments of <code>violin_box_plot</code></summary>
 
@@ -2154,8 +2152,9 @@ or a log scale, or the <code>method</code> cannot be run.</p>
 </div></details>
 <h2 id="raincloud_plot">Raincloud<a class="headerlink" href="#raincloud_plot" title="Permanent link">&para;</a></h2>
 <p>What do the cells themselves look like?</p>
-<h3 id="basic_3">Basic<a class="headerlink" href="#basic_3" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">raincloud_plot</span><span class="p">(</span><span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">raincloud_plot</span><span class="p">(</span>
+    <span class="n">cells</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"CD74"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_raincloud.png"><img alt="Rainclouds of CD74 in five cell types" height="267" src="../../img/basic_raincloud.png" width="470" /></a></p>
 <h3 id="how-to-read-it_3">How to read it<a class="headerlink" href="#how-to-read-it_3" title="Permanent link">&para;</a></h3>
@@ -2176,7 +2175,7 @@ or a log scale, or the <code>method</code> cannot be run.</p>
     <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/raincloud_split.png"><img alt="Rainclouds of ISG15, one for control and one for stimulated cells in each type" height="268" src="../../img/raincloud_split.png" width="600" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/raincloud_split.png"><img alt="Rainclouds of ISG15, one for control and one for stimulated cells in each type" height="267" src="../../img/raincloud_split.png" width="680" /></a></p>
 <p>A raincloud also takes the result of a quality control and draws its cutoffs, see <a href="../qc/#raincloud_plot">Cutoffs
 on any distribution</a>.</p>
 <details class="info">
@@ -2404,9 +2403,9 @@ a group, there is nothing to draw, or the <code>method</code> cannot be run.</p>
 
 </div></details>
 <h2 id="statistical-tests">Add p-values<a class="headerlink" href="#statistical-tests" title="Permanent link">&para;</a></h2>
-<p>Is the difference more than chance? <code>method=</code> writes p-values over either plot.
-The arguments and their defaults are those of ggpubr in R, the names of the tests those of
-scanpy, and SciPy does the computing. <a href="../../learn/statistics/">p-values on a plot</a> explains
+<p>Is the difference more than chance? <code>method=</code> writes p-values over any of the four.
+The arguments are named as in ggpubr in R, and SciPy does the computing. Without <code>method</code>
+nothing is tested. <a href="../../learn/statistics/">p-values on a plot</a> explains
 which test to take and why.</p>
 <table>
 <thead>

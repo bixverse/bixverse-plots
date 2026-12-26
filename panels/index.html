@@ -1032,10 +1032,21 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-legend-for-all" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One legend for all
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-right-size" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The right size
+        Size for a journal
       </span>
     </span>
   </a>
@@ -1046,7 +1057,7 @@
   <a href="#save-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Save it
+        Save to a file
       </span>
     </span>
   </a>
@@ -1090,7 +1101,7 @@
   <a href="#small-changes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Small changes
+        Titles and other changes
       </span>
     </span>
   </a>
@@ -1216,10 +1227,21 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-legend-for-all" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One legend for all
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-right-size" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        The right size
+        Size for a journal
       </span>
     </span>
   </a>
@@ -1230,7 +1252,7 @@
   <a href="#save-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Save it
+        Save to a file
       </span>
     </span>
   </a>
@@ -1274,7 +1296,7 @@
   <a href="#small-changes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Small changes
+        Titles and other changes
       </span>
     </span>
   </a>
@@ -1321,7 +1343,7 @@
 
 
 <h1 id="panels-and-saving">Panels and saving<a class="headerlink" href="#panels-and-saving" title="Permanent link">&para;</a></h1>
-<p>Several plots in one figure, with letters, as patchwork does in R. Then the file for the
+<p>Put several plots in one lettered figure, as patchwork does in R. Then save the file for the
 journal.</p>
 <details>
 <summary>The data on this page</summary>
@@ -1345,34 +1367,62 @@ journal.</p>
 </code></pre></div>
 </details>
 <h2 id="side-by-side">Side by side<a class="headerlink" href="#side-by-side" title="Permanent link">&para;</a></h2>
-<p>Give each plot a name, then join them. <code>|</code> or <code>+</code> puts them side by side, <code>/</code> one above the
-other. Every plot gets a place of the same size. A map keeps its square shape, so beside a
-wide plot it leaves part of its place empty; <code>widths</code> fixes that.</p>
+<p>Give each plot a name, then join them.</p>
 <div class="highlight"><pre><span></span><code><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">gene</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">feature_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="s2">"LYZ"</span><span class="p">)</span>
 <span class="n">umap</span> <span class="o">|</span> <span class="n">gene</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../img/panel_basic.png"><img alt="A map of the cells beside a map of LYZ" height="319" src="../img/panel_basic.png" width="700" /></a></p>
-<p>The letters <strong>a</strong> and <strong>b</strong> come by themselves. <code>a | b | c</code> is one row of three. Brackets
-work as in arithmetic: <code>(umap | gene) / dots</code> has two plots above and one below.</p>
+<p><a class="glightbox" data-type="image" href="../img/panel_basic.png"><img alt="A map of the cells beside a map of LYZ" height="343" src="../img/panel_basic.png" width="700" /></a></p>
+<table>
+<thead>
+<tr>
+<th>Write</th>
+<th>You get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>a | b</code> or <code>a + b</code></td>
+<td>Side by side</td>
+</tr>
+<tr>
+<td><code>a / b</code></td>
+<td>One above the other</td>
+</tr>
+<tr>
+<td><code>a | b | c</code></td>
+<td>One row of three</td>
+</tr>
+<tr>
+<td><code>(a | b) / c</code></td>
+<td>Two above, one below</td>
+</tr>
+</tbody>
+</table>
+<p>The letters <strong>a</strong>, <strong>b</strong> come by themselves, and frames in one row or column line up.</p>
+<p>Every plot gets a place of the same size. A map keeps its shape, so it gets no more room than
+it can fill.</p>
 <h2 id="one-plot-smaller">One plot smaller<a class="headerlink" href="#one-plot-smaller" title="Permanent link">&para;</a></h2>
-<p>To give a plot less room, use <code>bp.panel</code> with <code>widths</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="n">volcano</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">res</span><span class="p">)</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">umap</span><span class="p">,</span> <span class="n">volcano</span><span class="p">,</span> <span class="n">widths</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
-</code></pre></div>
-<p><a class="glightbox" data-type="image" href="../img/panel_widths.png"><img alt="A map of the cells beside a narrower volcano plot" height="321" src="../img/panel_widths.png" width="700" /></a></p>
-<p>The numbers are shares, as <code>width_ratios</code> in matplotlib; <code>heights</code> does it for rows.
-<code>.size</code> on a plot inside a panel does not make its place smaller.</p>
-<h2 id="a-layout-of-your-own">A layout of your own<a class="headerlink" href="#a-layout-of-your-own" title="Permanent link">&para;</a></h2>
-<p><code>bp.panel</code> does the same with more control. <code>design</code> is a sketch of the figure in text: one
-letter for each plot, and <code>\n</code> starts a new row.</p>
 <div class="highlight"><pre><span></span><code><span class="n">genes</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"CD3D"</span><span class="p">,</span> <span class="s2">"NKG7"</span><span class="p">,</span> <span class="s2">"MS4A1"</span><span class="p">,</span> <span class="s2">"LYZ"</span><span class="p">]</span>
 <span class="n">dots</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span>
-    <span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span>
+    <span class="n">sc</span><span class="p">,</span>
+    <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="n">bars</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
+<span class="n">volcano</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">res</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">dots</span><span class="p">,</span> <span class="n">volcano</span><span class="p">,</span> <span class="n">widths</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" href="../img/panel_widths.png"><img alt="A dot plot of marker genes beside a narrower volcano plot" height="321" src="../img/panel_widths.png" width="700" /></a></p>
+<p><code>widths=[2, 1]</code> makes the first plot twice as wide as the second. <code>heights</code> does the same for
+rows. <code>.size</code> on a single plot does not set its place in a panel.</p>
+<h2 id="a-layout-of-your-own">A layout of your own<a class="headerlink" href="#a-layout-of-your-own" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="n">bars</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
     <span class="n">sc</span><span class="p">,</span>
     <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
@@ -1391,59 +1441,48 @@ letter for each plot, and <code>\n</code> starts a new row.</p>
 <span class="n">figure</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../img/panel.png"><img alt="A figure of three plots with letters and titles" height="632" src="../img/panel.png" width="700" /></a></p>
+<p><code>bp.panel</code> also takes:</p>
 <table>
 <thead>
 <tr>
 <th>Argument</th>
-<th>Does</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>design="AAB\nCC."</code></td>
-<td>Sets the layout; a dot leaves a place empty</td>
+<td>The layout: a letter per plot, <code>\n</code> for a new row, a dot for an empty place</td>
 </tr>
 <tr>
 <td><code>ncol=2</code></td>
-<td>Without a design: plots in a row</td>
-</tr>
-<tr>
-<td><code>widths=[2, 1]</code></td>
-<td>Makes the first column twice as wide as the second; <code>heights</code> does it for rows</td>
+<td>Without a design: two plots per row</td>
 </tr>
 <tr>
 <td><code>letters="A"</code></td>
-<td>Capital letters, or <code>None</code> for no letters</td>
-</tr>
-<tr>
-<td><code>legend="bottom"</code></td>
-<td>One legend for all, or <code>"right"</code></td>
+<td>Capital letters, or <code>None</code> for none</td>
 </tr>
 <tr>
 <td><code>share="y"</code></td>
-<td>One y axis for each row; <code>"x"</code> for one x axis for each column</td>
+<td>One y axis per row, or <code>"x"</code> for one x axis per column</td>
 </tr>
 </tbody>
 </table>
-<p>A shared legend needs the same colours in every plot. So pass the same <code>lineages</code> to all of
-them, as here.</p>
-<h2 id="the-right-size">The right size<a class="headerlink" href="#the-right-size" title="Permanent link">&para;</a></h2>
-<p>A journal column is 3.5 inches wide and a page 7.2. <code>.size(width="column")</code> and <code>.size(width="page")</code>
-set the width, and a second number the height in inches.</p>
-<p>The plots shrink, but the text keeps its size, so it can still be read. If a plot has no
-room left, an error names the plots that lack room. Without <code>.size</code>, every place is as large as the largest
-plot needs.</p>
-<h2 id="save-it">Save it<a class="headerlink" href="#save-it" title="Permanent link">&para;</a></h2>
-<p>The ending of the file name sets the format:</p>
+<h2 id="one-legend-for-all">One legend for all<a class="headerlink" href="#one-legend-for-all" title="Permanent link">&para;</a></h2>
+<p><code>legend="bottom"</code> or <code>legend="right"</code> writes one legend for the whole panel. Dot sizes and
+colour bars stay with their plot.</p>
+<p>Give every plot the same <code>lineages</code> or <code>colours</code>. One name with two colours is an error.</p>
+<h2 id="the-right-size">Size for a journal<a class="headerlink" href="#the-right-size" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="n">umap</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"column"</span><span class="p">)</span>  <span class="c1"># 3.5 inches</span>
+<span class="n">figure</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">6.5</span><span class="p">)</span>  <span class="c1"># 7.2</span>
+</code></pre></div>
+<p><code>width</code> can also be a number of inches. <code>height</code> is in inches.</p>
+<p>The text keeps its size, so a small figure can still be read. A legend that would crowd its
+plot moves below it. If a plot in a panel has no room left, an error names it.</p>
+<h2 id="save-it">Save to a file<a class="headerlink" href="#save-it" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
 </code></pre></div>
-<p>To get a file of an exact size, say it when you save. <code>width</code> and <code>height</code> are inches, and
-a title is included. <code>layout</code> hands the arranging to matplotlib: <code>"tight"</code>, <code>"constrained"</code> or
-<code>"compressed"</code>. Without it the plot keeps its own layout. <code>"tight"</code> is for single plots:
-it cuts off parts of a panel, so there it is an error.</p>
-<div class="highlight"><pre><span></span><code><span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<span class="n">umap</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"umap.pdf"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">)</span>  <span class="c1"># one plot</span>
-</code></pre></div>
+<p>The ending of the file name sets the format:</p>
 <table>
 <thead>
 <tr>
@@ -1462,7 +1501,7 @@ it cuts off parts of a panel, so there it is an error.</p>
 </tr>
 <tr>
 <td><code>.png</code></td>
-<td>Slides and Word. For a journal add <code>dpi=300</code> or what it asks for</td>
+<td>Slides and Word. It has 450 dpi; <code>dpi=</code> sets another</td>
 </tr>
 <tr>
 <td><code>.jxl</code></td>
@@ -1470,23 +1509,41 @@ it cuts off parts of a panel, so there it is an error.</p>
 </tr>
 </tbody>
 </table>
-<p>In a PDF of a map, the thousands of dots are one picture inside the file, and the text and
-lines around them stay sharp. So the file stays small. To edit single dots, draw the map
-with <a href="../plots/embeddings/#geom"><code>geom="points"</code></a>.</p>
+<p>In a PDF, the dots of a map are one picture, so the file stays small. Text and lines stay
+sharp. To edit single dots, draw the map with <a href="../plots/embeddings/#geom"><code>geom="points"</code></a>.</p>
+<h3 id="a-file-of-an-exact-size">A file of an exact size<a class="headerlink" href="#a-file-of-an-exact-size" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">figure</span><span class="o">.</span><span class="n">save</span><span class="p">(</span>
+    <span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">8</span>
+<span class="p">)</span>
+<span class="c1"># one plot</span>
+<span class="n">umap</span><span class="o">.</span><span class="n">save</span><span class="p">(</span>
+    <span class="n">path</span><span class="o">=</span><span class="s2">"umap.pdf"</span><span class="p">,</span>
+    <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+    <span class="n">height</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+    <span class="n">layout</span><span class="o">=</span><span class="s2">"tight"</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+<p><code>width</code> and <code>height</code> are the inches of the file, title included. <code>width</code> also takes
+<code>"column"</code> or <code>"page"</code>.</p>
+<p><code>layout</code> lets matplotlib arrange the plot: <code>"tight"</code>, <code>"constrained"</code> or <code>"compressed"</code>.
+<code>"tight"</code> is for single plots. It cuts off parts of a panel, so there it is an error.</p>
 <h2 id="move-the-legend">Move the legend<a class="headerlink" href="#move-the-legend" title="Permanent link">&para;</a></h2>
-<p><code>.legend</code> takes a <code>loc</code> and the other options of matplotlib's <code>legend</code>, such as <code>ncols</code> and
-<code>bbox_to_anchor</code>. A <code>loc</code> that starts with <code>outside</code> puts the legend beside the plot:</p>
-<div class="highlight"><pre><span></span><code><span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside upper center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># above</span>
-<span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># below</span>
+<div class="highlight"><pre><span></span><code><span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside upper center"</span><span class="p">)</span>  <span class="c1"># above</span>
+<span class="c1"># below, in two columns</span>
+<span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+    <span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span>
+<span class="p">)</span>
 <span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside left center"</span><span class="p">)</span>
 <span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside right center"</span><span class="p">)</span>
 <span class="n">umap</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"lower left"</span><span class="p">)</span>  <span class="c1"># inside the axes</span>
 </code></pre></div>
-<p>Colour bars, keys to sizes beside another legend, and the legends of heatmaps stay where
-they are. A legend you move stays with its plot in a panel with a shared legend.</p>
+<p><code>.legend</code> takes a <code>loc</code> and the other options of matplotlib's <code>legend</code>, such as <code>ncols</code> and
+<code>bbox_to_anchor</code>. A <code>loc</code> that starts with <code>outside</code> puts the legend beside the plot.</p>
+<p>Below or above, the legend folds into as many rows as it needs to fit the plot. <code>ncols</code> sets
+the most columns.</p>
+<p>Colour bars, heatmap legends, and size keys beside another legend stay where they are. A
+legend you move stays with its plot in a panel with a shared legend.</p>
 <h2 id="your-own-drawing-beside-a-plot">Your own drawing beside a plot<a class="headerlink" href="#your-own-drawing-beside-a-plot" title="Permanent link">&para;</a></h2>
-<p>A function that draws on an axes, the frame of matplotlib, is a plot too. So code from
-matplotlib or seaborn fits in.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">genes_per_cell</span><span class="p">(</span><span class="n">ax</span><span class="p">):</span>
     <span class="n">genes</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"nnz"</span><span class="p">]</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">genes</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#9aa5ab"</span><span class="p">)</span>
@@ -1494,32 +1551,41 @@ matplotlib or seaborn fits in.</p>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Cells"</span><span class="p">)</span>
 
 
-<span class="p">(</span><span class="n">umap</span> <span class="o">|</span> <span class="n">genes_per_cell</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">3.2</span><span class="p">)</span>
+<span class="p">(</span><span class="n">umap</span> <span class="o">|</span> <span class="n">genes_per_cell</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span>
+    <span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">3.2</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../img/panel_own.png"><img alt="A map of the cells beside a histogram" height="311" src="../img/panel_own.png" width="700" /></a></p>
-<p>To give your own drawing the colours of the cell types, take them from
-<code>bp.lineage_colours(lineages)</code>. For the samples there is <code>bp.sample_colours(obs["sample"])</code>.
-Both give a dictionary from name to colour.</p>
+<p>A function that draws on a matplotlib axes goes into a panel like any plot. So matplotlib and
+seaborn code fits in.</p>
+<p>For the colours of the package in your drawing, use these. Each gives a dictionary from name
+to colour.</p>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">lineage_colours</span><span class="p">(</span><span class="n">lineages</span><span class="o">=</span><span class="n">lineages</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">sample_colours</span><span class="p">(</span>
+    <span class="n">samples</span><span class="o">=</span><span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"sample"</span><span class="p">]</span>
+<span class="p">)</span>
+</code></pre></div>
 <h2 id="a-plot-in-your-own-figure">A plot in your own figure<a class="headerlink" href="#a-plot-in-your-own-figure" title="Permanent link">&para;</a></h2>
-<p>If you already have a matplotlib figure, pass one of its axes as <code>ax</code>. The <code>with</code> line gives
-the figure the look of this package, so make, draw and save inside it.</p>
+<p>Pass an axes of your matplotlib figure as <code>ax</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="k">with</span> <span class="n">plt</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">context</span><span class="p">(</span><span class="s2">"bixverse_plots.nature"</span><span class="p">):</span>
     <span class="n">own</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">3.5</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">))</span>
     <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">volcano_plot</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">res</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">)</span>
     <span class="n">own</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s2">"own_axes.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../img/own_axes.png"><img alt="A volcano plot on an axes made with matplotlib" height="490" src="../img/own_axes.png" width="490" /></a></p>
-<p>Plots with several frames, such as the feature plot, and the heatmaps have no <code>ax</code>. For
-those use a panel.</p>
-<h2 id="small-changes">Small changes<a class="headerlink" href="#small-changes" title="Permanent link">&para;</a></h2>
+<p>The <code>with</code> line gives the figure the look of this package, so make, draw and save inside it.</p>
+<p>Violin, box and feature plots, heatmaps and other plots that can draw several frames have no
+<code>ax</code>. For those, use a panel.</p>
+<h2 id="small-changes">Titles and other changes<a class="headerlink" href="#small-changes" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>.title(title="Cell types", subtitle="24,673 cells")</code> writes a title and a grey line under it.</li>
-<li><code>.each(change=lambda ax: ax.set_xlim(0, 5))</code> makes the same change to every plot of a panel.</li>
-<li><code>.edit(change=lambda ax: ...)</code> changes one plot, also inside a panel.</li>
-<li><code>.ax</code> and <code>.figure</code> give you the objects of matplotlib.</li>
+<li><code>.title(title="Cell types", subtitle="24,673 cells")</code>: a title with a grey line under it.
+  Break a long one with <code>\n</code>.</li>
+<li><code>.edit(change=lambda ax: ...)</code>: changes one plot, also inside a panel.</li>
+<li><code>.each(change=lambda ax: ax.set_xlim(0, 5))</code>: the same change to every plot of a panel.</li>
+<li><code>.ax</code> and <code>.figure</code>: the matplotlib objects.</li>
 </ul>
-<p>Frames in one row or column line up. Maps and other plots of a fixed shape are the
-exception.</p>
+<p>A panel, or a save with a size, draws the plot again. Changes you made by hand on <code>.ax</code> are
+then lost, so use <code>.edit</code> to keep them.</p>
 <h2 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h2>
 
 
@@ -1548,9 +1614,13 @@ exception.</p>
         <p>Put plots, or other panels, together in one figure.</p>
 <p>Frames of plots in one column or row line up. The places are equally large
 unless <code>widths</code>, <code>heights</code> or <code>design</code> say otherwise, and the figure is as
-large as its largest plot needs in every place. <code>.size</code> on a plot inside says
-what that plot needs; the panel sets the places. Text keeps its size in
-points, so a figure can be too small for its plots: the error then names them.</p>
+large as its largest plot needs in every place. A plot of a fixed shape, such
+as a map, gets no wider or taller place than it can fill or has alone;
+<code>widths</code> and <code>heights</code> are taken as they are. Maps are drawn at one size,
+whatever their legends take, and the figure grows for a legend. <code>.size</code> on a
+plot inside says what that plot needs; the panel sets the places. Text keeps
+its size in points, so a figure can be too small for its plots: the error then
+names them.</p>
 <p><code>a | b</code> and <code>a + b</code> are <code>panel(a, b)</code>, <code>a / b</code> has <code>ncol=1</code>, and a chain such
 as <code>a | b | c</code> is one row.</p>
 
@@ -1617,7 +1687,8 @@ and the third a row of its own.</p>
 )
           –
           <div class="doc-md-description">
-            <p><code>"a"</code> or <code>"A"</code> to letter the plots, <code>None</code> for no letters.</p>
+            <p><code>"a"</code> or <code>"A"</code> to letter the plots, <code>None</code> for no letters. The
+outermost panel letters the plots of all panels in it.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1629,7 +1700,10 @@ and the third a row of its own.</p>
           <div class="doc-md-description">
             <p>One legend for all plots, <code>"right"</code> of them or at the <code>"bottom"</code>.
 Names that repeat show once, without counts. Dot sizes and colour
-bars stay with their plot.</p>
+bars stay with their plot. Left out, a legend that another plot says
+too is still written once, and in a panel made narrower than it wants,
+a single legend that would leave a map less than half its place goes
+to the bottom.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1639,8 +1713,10 @@ bars stay with their plot.</p>
 )
           –
           <div class="doc-md-description">
-            <p><code>"y"</code> for one y scale per row, <code>"x"</code> for one x scale per column,
-labelled once. Plots of panels in it count too.</p>
+            <p><code>"y"</code> for one y scale per row, <code>"x"</code> for one x scale per column.
+The numbers or names are written once, and so is an axis title that
+is the same. Plots of panels in it count too; maps, which have no
+axes to see, do not.</p>
           </div>
         </li>
     </ul>
@@ -1678,12 +1754,31 @@ two colours in a shared legend, or shared axes differ in scale or names.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">dots</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">umap</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">sc</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dots</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">dot_plot</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">sc</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">features</span><span class="o">=</span><span class="n">genes</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">umap</span> <span class="o">|</span> <span class="n">dots</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">umap</span><span class="p">,</span> <span class="n">composition</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"bottom"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">umap</span> <span class="o">|</span> <span class="p">(</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">seaborn</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">obs</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">umap</span><span class="p">,</span> <span class="n">dots</span><span class="p">,</span> <span class="n">widths</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">letters</span><span class="o">=</span><span class="s2">"A"</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">umap</span><span class="p">,</span> <span class="n">composition</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="s2">"bottom"</span>
+<span class="gp">... </span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="s2">"page"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">umap</span> <span class="o">|</span> <span class="p">(</span>
+<span class="gp">... </span>    <span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">seaborn</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="n">obs</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">umap</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">dots</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">widths</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="n">letters</span><span class="o">=</span><span class="s2">"A"</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure_1.pdf"</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1807,7 +1902,9 @@ and editable PDF text, only inside
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">volcano_1</span> <span class="o">|</span> <span class="n">volcano_2</span><span class="p">)</span><span class="o">.</span><span class="n">each</span><span class="p">(</span><span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">volcano_1</span> <span class="o">|</span> <span class="n">volcano_2</span><span class="p">)</span><span class="o">.</span><span class="n">each</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">a</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1845,7 +1942,11 @@ and editable PDF text, only inside
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">edit</span><span class="p">(</span><span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"log2 FC, stim over ctrl"</span><span class="p">))</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">edit</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span>
+<span class="gp">... </span>        <span class="s2">"log2 FC, stim over ctrl"</span>
+<span class="gp">... </span>    <span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1869,6 +1970,10 @@ and editable PDF text, only inside
     <div class="doc doc-contents ">
 
         <p>The plot with its legend placed by the options of matplotlib's <code>legend</code>.</p>
+<p>A legend wider than its plot folds into more rows. Below or above the plot
+it takes as many columns as fit, and <code>ncols</code> is the most it gets. Without
+this, a legend at the right that would take more than half of the width of
+its plot, or be taller than a map beside it, goes below the plot.</p>
 <p>Colour bars and the keys of a heatmap stay where they are. A legend placed
 here stays with its plot in <code>bp.panel(legend=...)</code>, which places the
 shared one.</p>
@@ -1899,7 +2004,11 @@ shared one.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="c1"># in as many rows as needed</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">loc</span><span class="o">=</span><span class="s2">"outside lower center"</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1931,7 +2040,7 @@ shared one.</p>
     <div class="doc doc-contents ">
 
         <p>Write the plot to a file; the ending sets the format.</p>
-<p>A PNG is packed by oxipng, about 30% smaller with the same pixels. JPEG XL
+<p>A PNG is packed by oxipng, a third smaller or so with the same pixels. JPEG XL
 (<code>figure.jxl</code>) is lossless too, but few programs and no journals take it
 yet; it needs <code>pip install imagecodecs</code>.</p>
 
@@ -1993,7 +2102,11 @@ with <code>.edit</code>: those made by hand on <code>.ax</code> are not in that 
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="o">=</span><span class="s2">"figure.pdf"</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">plot</span><span class="o">.</span><span class="n">save</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">path</span><span class="o">=</span><span class="s2">"figure.pdf"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">width</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">height</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -2037,7 +2150,8 @@ with <code>.edit</code>: those made by hand on <code>.ax</code> are not in that 
 )
           –
           <div class="doc-md-description">
-            <p>Inches. Left out, the plot keeps the height it would have.</p>
+            <p>Inches. Left out, the plot keeps the height it would have, but
+maps of a panel that get narrower get lower too.</p>
           </div>
         </li>
     </ul>
@@ -2061,6 +2175,7 @@ with <code>.edit</code>: those made by hand on <code>.ax</code> are not in that 
     <div class="doc doc-contents ">
 
         <p>The plot with a bold title, and a grey line under it.</p>
+<p>Neither is wrapped: break a long one with <code>\n</code>.</p>
 
 
     </div>
@@ -2142,7 +2257,9 @@ with <code>.edit</code>: those made by hand on <code>.ax</code> are not in that 
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">volcano_1</span> <span class="o">|</span> <span class="n">volcano_2</span><span class="p">)</span><span class="o">.</span><span class="n">each</span><span class="p">(</span><span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">ax</span><span class="p">:</span> <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="p">(</span><span class="n">volcano_1</span> <span class="o">|</span> <span class="n">volcano_2</span><span class="p">)</span><span class="o">.</span><span class="n">each</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">change</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">a</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -2215,8 +2332,15 @@ six lineages.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">lineage_colours</span><span class="p">(</span><span class="n">lineages</span><span class="o">=</span><span class="p">{</span><span class="s2">"T and NK"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"NK"</span><span class="p">],</span> <span class="s2">"Myeloid"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"DC"</span><span class="p">]})</span>
-<span class="go">{'CD4 T': '#579cb5', 'NK': '#34677f', 'DC': '#d78a32'}</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">lineage_colours</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">lineages</span><span class="o">=</span><span class="p">{</span>
+<span class="gp">... </span>        <span class="s2">"T and NK"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"CD4 T"</span><span class="p">,</span> <span class="s2">"NK"</span><span class="p">],</span>
+<span class="gp">... </span>        <span class="s2">"Myeloid"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"DC"</span><span class="p">],</span>
+<span class="gp">... </span>    <span class="p">}</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="go">{'CD4 T': '#579cb5',</span>
+<span class="go"> 'NK': '#34677f',</span>
+<span class="go"> 'DC': '#d78a32'}</span>
 </code></pre></div>
 
 
@@ -2269,8 +2393,16 @@ order, text is sorted with s2 before s10.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
-    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">colours</span> <span class="o">=</span> <span class="n">sample_colours</span><span class="p">(</span><span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"sample"</span><span class="p">])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">embedding_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">colours</span><span class="o">=</span><span class="n">colours</span><span class="p">)</span>
+    <div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">obs</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="n">obs</span><span class="p">(</span><span class="n">filtered</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">colours</span> <span class="o">=</span> <span class="n">sample_colours</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">samples</span><span class="o">=</span><span class="n">obs</span><span class="p">[</span><span class="s2">"sample"</span><span class="p">]</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">embedding_plot</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">sc</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
+<span class="gp">... </span>    <span class="n">colours</span><span class="o">=</span><span class="n">colours</span><span class="p">,</span>
+<span class="gp">... </span><span class="p">)</span>
 </code></pre></div>
 
 

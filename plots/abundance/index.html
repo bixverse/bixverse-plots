@@ -1238,9 +1238,10 @@
 <h2 id="composition_plot">Composition<a class="headerlink" href="#composition_plot" title="Permanent link">&para;</a></h2>
 <p>What share of each sample does each cell type have? A stacked bar plot, like
 <code>geom_bar(position = "fill")</code> in ggplot2.</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">composition_plot</span><span class="p">(</span>
-    <span class="n">four</span><span class="p">,</span> <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span>
+    <span class="n">four</span><span class="p">,</span>
+    <span class="n">groupby</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_composition.png"><img alt="Share of eight cell types in four samples" height="366" src="../../img/basic_composition.png" width="360" /></a></p>
@@ -1253,6 +1254,8 @@
 <li>The shares depend on each other. If one type grows, the others shrink, even if their
   number of cells stayed the same.</li>
 <li>The lowest type is the easiest to compare, because it starts at zero in every bar.</li>
+<li>With many types or long names, <code>.legend(loc="outside lower center")</code> folds the legend into
+  rows under the bars. <code>ncols</code> sets the most columns.</li>
 </ul>
 <h3 id="go-further">Go further<a class="headerlink" href="#go-further" title="Permanent link">&para;</a></h3>
 <h4 id="conditions-side-by-side">Conditions side by side<a class="headerlink" href="#conditions-side-by-side" title="Permanent link">&para;</a></h4>
@@ -1410,17 +1413,17 @@ samples in one, or <code>lineages</code> or <code>colours</code> misses a cell t
 <p>Where on the map do cells become more or fewer? Milo does not need cell types. It takes a
 few thousand small groups of similar cells, called neighbourhoods, and tests in each: are
 there more cells of one condition than of the other?</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">milo_nhood_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">,</span> <span class="n">milo_res</span><span class="o">=</span><span class="n">k</span><span class="o">.</span><span class="n">milo</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_milo_nhood.png"><img alt="Milo neighbourhoods on the UMAP, red and blue where significant" height="453" src="../../img/basic_milo_nhood.png" width="440" /></a></p>
 <p><code>k.milo</code> comes from <code>bv.de.get_milor_abundances</code> and <code>bv.de.test_nhoods</code>.</p>
 <h3 id="how-to-read-it_1">How to read it<a class="headerlink" href="#how-to-read-it_1" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Each dot is a neighbourhood. Its size is its number of cells, see the key.</li>
+<li>Each coloured dot is a neighbourhood. Its size grows with its number of cells, see the key.</li>
 <li>Red ones have more treated cells, blue ones fewer. The darker, the larger the change. A
   log2 fold change of 1 is twice as many.</li>
-<li>Grey ones show no significant change.</li>
+<li>Grey neighbourhoods show no significant change and are all drawn small. The palest dots
+  behind are the cells.</li>
 <li>"1,294 of 2,974 neighbourhoods at spatial FDR ≤ 0.1" is the number of coloured ones and
   the cutoff. The spatial FDR is a p-value adjusted for thousands of tests that overlap,
   since a cell can be in several neighbourhoods.</li>
@@ -1576,7 +1579,6 @@ is the group higher where the fold change is negative.</p>
 </div></details>
 <h2 id="milo_violin_plot">Milo by cell type<a class="headerlink" href="#milo_violin_plot" title="Permanent link">&para;</a></h2>
 <p>In which cell types does abundance change, and which way?</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">milo_violin_plot</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">milo</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_milo_violin.png"><img alt="Fold change of the Milo neighbourhoods of eight cell types" height="368" src="../../img/basic_milo_violin.png" width="590" /></a></p>

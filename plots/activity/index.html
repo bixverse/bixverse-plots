@@ -1237,19 +1237,20 @@ page. Run this block once, then the others from top to bottom.</p>
 
 <span class="n">k</span> <span class="o">=</span> <span class="n">kang_activity</span><span class="p">()</span>
 
-<span class="n">scores</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">scores</span>  <span class="c1"># a row per factor and cell type</span>
-<span class="n">targets</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">targets</span>  <span class="c1"># a row per factor and target gene</span>
+<span class="c1"># a row per factor and cell type</span>
+<span class="n">scores</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">scores</span>
+<span class="c1"># a row per factor and target gene</span>
+<span class="n">targets</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">targets</span>
 <span class="n">cells</span> <span class="o">=</span> <span class="n">k</span><span class="o">.</span><span class="n">cells</span>  <span class="c1"># a row per cell</span>
 </code></pre></div>
 <p>The scores come from a univariate linear model (ULM): a t value that is high when the targets
 of a factor rise more than other genes. For single cells that is
-<code>bixverse.pathways.lm_activity</code>. For the contrasts, <code>data.py</code> tests every gene with edgeR and
+<code>bixverse.pathways.lm_activity</code>. For the contrasts, <code>data.py</code> tests every gene and
 fits the same model on the z values.</p>
 </details>
 <h2 id="activity_heatmap_plot">Activity by contrast<a class="headerlink" href="#activity_heatmap_plot" title="Permanent link">&para;</a></h2>
 <p>Which factors respond, and in which cell types? It needs the <code>heatmap</code> extra, see
 <a href="../../learn/first_plot/#install">Install</a>.</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">activity_heatmap_plot</span><span class="p">(</span>
     <span class="n">scores</span><span class="p">,</span> <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span> <span class="n">score</span><span class="o">=</span><span class="s2">"score"</span>
 <span class="p">)</span>
@@ -1273,7 +1274,13 @@ before you compare columns. The colour is not a p-value.</p>
 <p>They are drawn in the order you give.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">activity_heatmap_plot</span><span class="p">(</span>
     <span class="n">scores</span><span class="p">,</span>
-    <span class="n">sources</span><span class="o">=</span><span class="p">[</span><span class="s2">"STAT1"</span><span class="p">,</span> <span class="s2">"STAT2"</span><span class="p">,</span> <span class="s2">"IRF9"</span><span class="p">,</span> <span class="s2">"NFKB1"</span><span class="p">,</span> <span class="s2">"MYC"</span><span class="p">],</span>
+    <span class="n">sources</span><span class="o">=</span><span class="p">[</span>
+        <span class="s2">"STAT1"</span><span class="p">,</span>
+        <span class="s2">"STAT2"</span><span class="p">,</span>
+        <span class="s2">"IRF9"</span><span class="p">,</span>
+        <span class="s2">"NFKB1"</span><span class="p">,</span>
+        <span class="s2">"MYC"</span><span class="p">,</span>
+    <span class="p">],</span>
     <span class="n">contrast</span><span class="o">=</span><span class="s2">"cell_type"</span><span class="p">,</span>
     <span class="n">score</span><span class="o">=</span><span class="s2">"score"</span><span class="p">,</span>
 <span class="p">)</span>
@@ -1397,7 +1404,6 @@ is below 1.</p>
 </div></details>
 <h2 id="bar_plot">Strongest factors<a class="headerlink" href="#bar_plot" title="Permanent link">&para;</a></h2>
 <p>Which factors stand out in one comparison?</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">monocytes</span> <span class="o">=</span> <span class="n">scores</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">cell_type</span><span class="o">=</span><span class="s2">"CD14 mono"</span><span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">bar_plot</span><span class="p">(</span><span class="n">monocytes</span><span class="p">,</span> <span class="n">score</span><span class="o">=</span><span class="s2">"score"</span><span class="p">)</span>
 </code></pre></div>
@@ -1560,11 +1566,10 @@ below 1.</p>
 <h2 id="activity_target_plot">Genes behind a score<a class="headerlink" href="#activity_target_plot" title="Permanent link">&para;</a></h2>
 <p>Do many genes agree on a score, or does one of them drive it? Look at this before you trust a
 factor.</p>
-<h3 id="basic_2">Basic<a class="headerlink" href="#basic_2" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">stat1</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="s2">"STAT1"</span><span class="p">)</span>
 <span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">activity_target_plot</span><span class="p">(</span><span class="n">stat1</span><span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/basic_target.png"><img alt="The targets of STAT1, ranked" height="330" src="../../img/basic_target.png" width="440" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/basic_target.png"><img alt="The targets of STAT1, ranked" height="411" src="../../img/basic_target.png" width="480" /></a></p>
 <h3 id="how-to-read-it_2">How to read it<a class="headerlink" href="#how-to-read-it_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Each dot is a target gene of the factor, ranked from left to right.</li>
@@ -1579,9 +1584,11 @@ factor.</p>
 <h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
 <h4 id="a-score-that-rests-on-few-genes">A score that rests on few genes<a class="headerlink" href="#a-score-that-rests-on-few-genes" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">sin3a</span> <span class="o">=</span> <span class="n">targets</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="s2">"SIN3A"</span><span class="p">)</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">activity_target_plot</span><span class="p">(</span><span class="n">sin3a</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"SIN3A"</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">activity_target_plot</span><span class="p">(</span><span class="n">sin3a</span><span class="p">)</span><span class="o">.</span><span class="n">title</span><span class="p">(</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"SIN3A"</span>
+<span class="p">)</span>
 </code></pre></div>
-<p><a class="glightbox" data-type="image" href="../../img/target_few.png"><img alt="The six targets of SIN3A" height="356" src="../../img/target_few.png" width="440" /></a></p>
+<p><a class="glightbox" data-type="image" href="../../img/target_few.png"><img alt="The six targets of SIN3A" height="437" src="../../img/target_few.png" width="480" /></a></p>
 <p>SIN3A has a score above zero in all five cell types that have one. But only six targets were
 measured, and three of them, IFITM1 to IFITM3, are one family of interferon genes. Without
 them the score falls from 2.5 to 0.1. Treat such a score as a hint.</p>
@@ -1712,7 +1719,7 @@ suffix, unless two genes would then share a name.</p>
             –
           <div class="doc-md-description">
             <p>If a column or a highlighted gene is missing, there are no
-targets, or a gene has two rows.</p>
+targets, a gene has two rows, or <code>n_genes</code> is below 0.</p>
           </div>
         </li>
     </ul>
@@ -1733,7 +1740,10 @@ targets, or a gene has two rows.</p>
 <a href="../embeddings/#embedding_plot"><code>embedding_plot</code></a> draws it. <code>cmap="diverging"</code> puts grey at
 zero.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">embedding_plot</span><span class="p">(</span>
-    <span class="n">cells</span><span class="p">,</span> <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span> <span class="n">colour_by</span><span class="o">=</span><span class="s2">"STAT1 activity"</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"diverging"</span>
+    <span class="n">cells</span><span class="p">,</span>
+    <span class="n">embedding</span><span class="o">=</span><span class="s2">"umap"</span><span class="p">,</span>
+    <span class="n">colour_by</span><span class="o">=</span><span class="s2">"STAT1 activity"</span><span class="p">,</span>
+    <span class="n">cmap</span><span class="o">=</span><span class="s2">"diverging"</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/activity_map.png"><img alt="The activity of STAT1 in every cell" height="597" src="../../img/activity_map.png" width="620" /></a></p>

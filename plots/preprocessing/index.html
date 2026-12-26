@@ -1173,7 +1173,6 @@ components.</p>
 <h2 id="hvg_plot">Variable genes<a class="headerlink" href="#hvg_plot" title="Permanent link">&para;</a></h2>
 <p>Which genes differ most between cells? The PCA, and with it the map and the clusters, sees
 only these. Like <code>VariableFeaturePlot</code> in Seurat.</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">hvg_plot</span><span class="p">(</span><span class="n">sc</span><span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_hvg.png"><img alt="Mean against variance of every gene, the selected ones coloured and ten named" height="311" src="../../img/basic_hvg.png" width="410" /></a></p>
@@ -1299,13 +1298,17 @@ package.</p>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">elbow</span><span class="p">(</span><span class="n">ax</span><span class="p">):</span>
     <span class="n">number</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">spread</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">spread</span><span class="p">,</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#33383b"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+        <span class="n">number</span><span class="p">,</span> <span class="n">spread</span><span class="p">,</span> <span class="s2">"o-"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#33383b"</span>
+    <span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Principal component"</span><span class="p">)</span>
     <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Standard deviation"</span><span class="p">)</span>
 
 
-<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">elbow</span><span class="p">,</span> <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mf">2.4</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.8</span><span class="p">)</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">panel</span><span class="p">(</span><span class="n">elbow</span><span class="p">,</span> <span class="n">letters</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">(</span>
+    <span class="n">width</span><span class="o">=</span><span class="mf">2.4</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.8</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_elbow.png"><img alt="Standard deviation of 30 principal components, falling and then flat" height="255" src="../../img/basic_elbow.png" width="340" /></a></p>
 <ul>

@@ -1212,8 +1212,9 @@ differ in how deeply they were sequenced.</p>
 bixverse writes both while loading.</p>
 <h2 id="density_plot">Density by sample<a class="headerlink" href="#density_plot" title="Permanent link">&para;</a></h2>
 <p>Do the samples look alike, and which cells lie far from the rest?</p>
-<h3 id="basic">Basic<a class="headerlink" href="#basic" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">density_plot</span><span class="p">(</span><span class="n">four</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">density_plot</span><span class="p">(</span>
+    <span class="n">four</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"nnz"</span>
+<span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/basic_density.png"><img alt="Genes per cell in four samples, with cutoffs" height="320" src="../../img/basic_density.png" width="490" /></a></p>
 <h3 id="how-to-read-it">How to read it<a class="headerlink" href="#how-to-read-it" title="Permanent link">&para;</a></h3>
@@ -1225,7 +1226,8 @@ bixverse writes both while loading.</p>
   deviations (MAD) from the median. The MAD is like a standard deviation that a few extreme
   cells cannot move.</li>
 <li>Each short red dash below a hill is one cell beyond a cutoff. The red column counts them.</li>
-<li>The x axis is logarithmic.</li>
+<li>The x axis is logarithmic. A column named <code>mito</code> stays linear: it is a share, can be zero,
+  and its upper cutoffs are then those of <a href="#mito_plot"><code>mito_plot</code></a>.</li>
 </ul>
 <p>These four samples are fine: their hills lie above each other, and at most six cells are
 flagged. A second hump on the right is usual in blood, since monocytes have more genes than
@@ -1247,6 +1249,11 @@ genes.</p>
 <p>The name of 101 ctrl is now red. That is a check of the samples, not the cells: its median,
 534 genes, lies more than two MADs below the others, which have 541 to 546. Among only four
 samples that happens easily, and the hills show that nothing is wrong.</p>
+<p>To keep every cell under a cutoff of your own, give it as <code>hard_threshold</code>, in the units of
+the column. It takes the place of the MADs, so nothing under it is flagged:
+<code>hard_threshold=15</code> for a <code>pct_mt</code> column in percent, <code>0.15</code> for <code>mito</code>.
+The plot removes no cells. To filter the same way, give <code>bixverse.qc.run_cell_qc</code> the cutoff in
+<code>hard_thresholds</code> with <code>mad=False</code>.</p>
 <details class="info">
 <summary>All arguments of <code>density_plot</code></summary>
 
@@ -1324,6 +1331,19 @@ sets the order.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
+            <b><code>hard_threshold</code></b>
+              (<code><span title="float">float</span> | <span title="int">int</span> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Table only: one cutoff for all samples, in the units of
+the column, in place of the MADs. Cells above it are flagged, or
+below it with <code>direction="below"</code>. No sample is marked as an
+outlier then.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
             <b><code>log_scale</code></b>
               (<code><span title="bool">bool</span> | None</code>, default:
                   <code>None</code>
@@ -1331,8 +1351,9 @@ sets the order.</p>
           –
           <div class="doc-md-description">
             <p>Draw log10 of the values; a table is then called on it too, so
-a zero is below every cutoff. <code>None</code> does for a table, unless the
-column name starts with <code>log10</code>, and not for a CellQc.</p>
+a zero is below every cutoff. <code>None</code> does for a table, except for
+<code>mito</code>, which is a share, and a column name that starts with <code>log10</code>,
+and not for a CellQc.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1377,9 +1398,11 @@ column name starts with <code>log10</code>, and not for a CellQc.</p>
             –
           <div class="doc-md-description">
             <p>If <code>variable</code> is not a metric, a table comes without
-<code>sample_key</code> and <code>variable</code>, <code>colours</code> misses a sample, the
-metric has no value that can be drawn, or a table on a log scale has
-a negative value or a sample that is half zeros.</p>
+<code>sample_key</code> and <code>variable</code>, a CellQc with <code>direction</code>, <code>threshold</code>
+or <code>hard_threshold</code>,
+<code>colours</code> misses a sample, the metric has no value that can be drawn,
+or a table on a log scale has a negative value or a sample that is
+half zeros.</p>
           </div>
         </li>
     </ul>
@@ -1403,7 +1426,6 @@ a negative value or a sample that is half zeros.</p>
 of mitochondrial counts goes up while the number of genes goes down.</p>
 <p>The data above has no mitochondrial genes. These are blood cells from 10x Genomics, before
 any quality filter.</p>
-<h3 id="basic_1">Basic<a class="headerlink" href="#basic_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">two</span> <span class="o">=</span> <span class="n">pbmc</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
     <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"sample"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"Multiome 3k"</span>
 <span class="p">)</span>
@@ -1426,7 +1448,7 @@ mito_genes})</code> writes it.</p>
 </ul>
 <h3 id="go-further_1">Go further<a class="headerlink" href="#go-further_1" title="Permanent link">&para;</a></h3>
 <h4 id="a-sample-that-is-different">A sample that is different<a class="headerlink" href="#a-sample-that-is-different" title="Permanent link">&para;</a></h4>
-<p>Each sample gets its own cutoff. The third one holds nuclei, prepared in another way, and
+<p>Each sample gets its own cutoff. The first one holds nuclei, prepared in another way, and
 here it has a much larger share than the other two. Their cutoff would throw most of it
 away.</p>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span><span class="n">pbmc</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">)</span>
@@ -1434,7 +1456,9 @@ away.</p>
 <p><a class="glightbox" data-type="image" href="../../img/mito.png"><img alt="Three samples, each with its own cutoff" height="246" src="../../img/mito.png" width="700" /></a></p>
 <h4 id="one-cutoff-for-all">One cutoff for all<a class="headerlink" href="#one-cutoff-for-all" title="Permanent link">&para;</a></h4>
 <div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">pl</span><span class="o">.</span><span class="n">mito_plot</span><span class="p">(</span>
-    <span class="n">two</span><span class="p">,</span> <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span> <span class="n">hard_threshold</span><span class="o">=</span><span class="mf">0.05</span>
+    <span class="n">two</span><span class="p">,</span>
+    <span class="n">sample_key</span><span class="o">=</span><span class="s2">"sample"</span><span class="p">,</span>
+    <span class="n">hard_threshold</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
 <p><a class="glightbox" data-type="image" href="../../img/mito_hard.png"><img alt="Two samples with the same cutoff at 5%" height="274" src="../../img/mito_hard.png" width="520" /></a></p>
@@ -1562,7 +1586,8 @@ MADs, on the scale of <code>variable</code>.</p>
               <code><span title="ValueError">ValueError</span></code>
             –
           <div class="doc-md-description">
-            <p>If a column or metric is missing, or no cell has genes.</p>
+            <p>If a column or metric is missing, a CellQc comes with
+<code>threshold</code> or <code>hard_threshold</code>, or no cell has genes.</p>
           </div>
         </li>
     </ul>
